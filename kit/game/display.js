@@ -47,6 +47,7 @@ art('flag',(r,p,s)=>{
  s(15,11);
 });
 Object.assign(symbols,{
+ close:'M4 4l12 12M4 16L16 4',
  search:'M14 14l4.5 4.5M9 2a7 7 0 1 0 .01 0',
  list:'M7 5h11M7 10h11M7 15h11M2 5h1M2 10h1M2 15h1',
  back:'M13 4l-6 6 6 6'
@@ -111,16 +112,19 @@ function paint(){
   const x=Math.round(left+r.x*k),y=Math.round(top+r.y*k),key=inPlay(r);
   if(x<0||x>=vw||y<0||y>=vh)continue;
   const label=r.n,showFlag=r===capital||(!capital&&r===selected);
-  const textY=y+(showFlag?13:0);
+  const block=sites.get(r.id);
+  const showBuilding=block&&s>=2&&Math.sqrt(r.size)*k>=74;
+  const textY=y+(showBuilding?22:showFlag?13:0);
   ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px Thonburi, "Leelawadee UI", system-ui, sans-serif';
   const half=ctx.measureText(label).width/2+6;
   if(!showFlag&&r!==selected&&(Math.sqrt(r.size)*k<Math.max(52,half*1.3)||s<1.55))continue;
   if(used.some(b=>Math.abs(x-b.x)<b.half+half&&Math.abs(textY-b.y)<b.h+13))continue;
-  if(showFlag)flag(ctx,x,y,3);
+  if(showBuilding)drawSite(ctx,block,x,y,showFlag);
+  else if(showFlag)flag(ctx,x,y,3);
   if(s<1.5&&showFlag)continue;
   if(x<half||x>vw-half||textY<9||textY>vh-10)continue;
   const plus=r!==selected&&front.has(r.id);
-  used.push({x,y:textY,half,h:showFlag?44:plus?30:13});
+  used.push({x,y:textY,half:showBuilding?Math.max(half,48):half,h:showBuilding?64:showFlag?44:plus?30:13});
   if(plus){
    ctx.fillStyle='#105b50';ctx.fillRect(x-7,y-26,14,14);
    ctx.fillStyle='#bdffde';ctx.fillRect(x-4,y-20,8,2);ctx.fillRect(x-1,y-23,2,8);

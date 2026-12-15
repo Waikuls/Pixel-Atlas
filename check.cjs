@@ -20,6 +20,10 @@ async function test(p,snap){
  });
  assert.deepEqual(stats,[2955,172,70,[],0]);
  assert.deepEqual(await layers(),{borders:false,owned:false});
+ await p.click('#build');
+ assert.equal(await p.locator('#catalog button').count(),9);
+ assert(await p.evaluate(()=>Object.values(sprites).every(img=>img.naturalWidth===64&&img.naturalHeight===56)));
+ await p.keyboard.press('Escape');
  await search(p,'ไทย');
  assert.deepEqual(await layers(),{borders:true,owned:false});
  assert.equal(await p.locator('#results button').count(),70);
@@ -39,7 +43,13 @@ async function test(p,snap){
   assert.equal(await p.textContent('#title'),name);
   await p.click('#confirm');
  }
+ assert.equal(await p.textContent('#troops'),'1,000');
+ await p.click('#build');
+ await p.click('[data-type="house"]');
+ await p.click('#construct');
+ assert.equal(await p.evaluate(()=>sites.get(capital.id).join()),'house');
  await mapClick('ลำพูน');
+ assert.equal(await p.textContent('#troops'),'800');
  await mapClick('ลำปาง');
  await p.mouse.move(0,0);
  await p.click('#near');
@@ -58,7 +68,22 @@ async function test(p,snap){
  assert.equal(await p.textContent('#owned'),'4');
  await search(p,'Shan State');
  await p.click('#confirm');assert.equal(await p.textContent('#owned'),'5');
+ await search(p,'แพร่');await p.click('#confirm');
+ assert.equal(await p.textContent('#troops'),'0');
+ await search(p,'พะเยา');
+ assert(await p.isDisabled('#confirm'));
+ assert.equal(await p.evaluate(()=>{capture();return owned.size}),6);
+ await p.click('#strength');
+ assert.equal(await p.textContent('#buildingName'),'ค่ายทหาร');
+ await p.click('#construct');
+ assert.equal(await p.textContent('#construct'),'เติมกำลังพล +500');
+ await p.click('#construct');
+ assert.equal(await p.textContent('#troops'),'500');
+ await p.click('#confirm');
+ assert.equal(await p.textContent('#troops'),'300');
+ assert.equal(await p.textContent('#owned'),'7');
  await p.click('#restart');await p.click('#yes');
+ assert(await p.evaluate(()=>sites.size===0&&troops===startingTroops));
  await search(p,'California');await p.click('#confirm');
  assert(await p.evaluate(()=>[...front].some(i=>regions[i].n==='Nevada')));
  await p.click('#restart');await p.click('#yes');

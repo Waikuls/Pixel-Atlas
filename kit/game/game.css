@@ -124,3 +124,64 @@ form{justify-content:flex-end;margin-top:22px}
  .actions button{padding:0 8px;height:35px;font-size:13px}#confirm{min-width:0}
 }
 #near.prominent{background:#76e2bf;border-color:#2c7059;color:#0f3d39;box-shadow:inset 0 3px #b0ffe0,0 3px #34776c,0 5px #071522}
+
+/* Province buildings and available personnel */
+#management{position:absolute;bottom:15px;left:16px;display:flex;align-items:stretch;gap:9px}
+#management button{padding:4px 13px 4px 8px;border:1px solid #54758e;background:#102639f7;box-shadow:0 3px #071927;gap:9px}
+#management button:hover{background:#204664}
+#build{color:var(--gold);font-size:15px}
+#strength span{display:flex;flex-direction:column;text-align:left;line-height:1.24;font-size:12px;color:var(--muted)}
+#strength b{font:700 18px var(--mono);color:var(--paper);margin-top:2px}
+#strength i{width:20px;height:20px;background:#205444;color:#94ffbd;border:1px solid #5fb897;border-radius:4px}
+#strength.low b{color:#ff9986}
+#management #strength.low{border-color:#ff9676}
+#confirm:disabled{color:#dfe6f2;opacity:1;background:#374757;border:1px solid #718294;box-shadow:none;text-shadow:none}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden}
+#construction{width:min(810px,96vw);padding:0;max-height:94dvh;overflow:auto;background:#13273d;box-shadow:0 5px #091829,0 15px 55px #020e1d66,inset 0 3px #bce3ff1c}
+.workTop{padding:15px 20px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#294963,#1c364f);border-bottom:2px solid #41617a;gap:12px}
+.workTop h2{margin:0;font-size:22px;text-shadow:0 2px #0c162e}
+#construction p{margin:0;font-weight:500;color:#bfd6e5}
+#closeBuild{width:44px;min-height:44px;background:#142d44;border-color:#4f7088}
+#closeBuild:hover{background:#30536c}
+.workBody{padding:18px;display:grid;grid-template-columns:1.85fr 1fr;gap:18px}
+#catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#catalog button{position:relative;flex-direction:column;gap:4px;background:linear-gradient(150deg,#294762,#1d334d);border:2px solid #375771;box-shadow:inset 0 2px #c2eaff11,0 3px #081c2e;padding:10px 0 7px;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+#catalog img{width:74%;max-width:112px;height:auto}
+#catalog button:hover{border-color:#85cbd2;background:#284c65}
+#catalog button[aria-pressed=true]{background:linear-gradient(160deg,#625135,#3f3332);color:#ffdc82;border-color:#ffce63;box-shadow:inset 0 0 0 2px #87562e,0 3px #091b2b}
+#catalog .built:after{content:'✓';position:absolute;right:5px;top:5px;color:#103830;background:#79e6ba;width:19px;line-height:19px;font-size:14px;border-radius:3px}
+#blueprint{background:#0b1d30;border:1px solid #355474;box-shadow:inset 0 2px #091526;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#plate{display:grid;place-items:center;background:linear-gradient(#83bff00f 1px,transparent 1px),linear-gradient(90deg,#83bff00f 1px,transparent 1px),radial-gradient(#2e5670,#132e46);background-size:22px 22px,22px 22px,100% 100%;border-bottom:1px solid #304d63;min-height:43%}
+#model{width:80%;max-width:192px;height:auto;filter:drop-shadow(0 5px #09233799)}
+.description{padding:18px 17px 8px}
+.description small{color:var(--mint);font-size:13px}
+#buildingName{margin:3px 0 6px;font-size:22px;line-height:1.35}
+#buildAction{padding:10px 16px 19px;display:grid;gap:9px;margin-top:auto;text-align:center}
+#buildAction #siteStatus{font-size:13px;color:#a6cadc}
+#construct{font-size:16px;min-height:45px;white-space:normal}
+@media(max-width:780px){
+ #management{left:9px;bottom:10px;gap:6px}#management button{font-size:13px;padding:4px 8px;gap:5px}
+ #build img{width:36px;height:auto}#strength img{width:29px;height:auto}#strength b{font-size:15px}
+ #toast{bottom:72px}
+ .workBody{gap:10px;padding:12px}#catalog{gap:7px}
+ #catalog button{font-size:13px}#construct{font-size:14px}
+}
+@media(max-width:640px){
+ .workTop{padding:10px 14px}.workTop h2{font-size:19px}
+ .workBody{display:flex;flex-direction:column;padding:11px}
+ #catalog button{font-size:12px;padding:5px 2px 6px}
+ #catalog img{width:min(75%,10dvh,90px)}
+ #blueprint{display:grid;grid-template-columns:30% 1fr}
+ #plate{border-bottom:0}#model{width:94%}
+ .description{padding:9px 10px;font-size:13px}#buildingName{font-size:18px;margin:1px 0 2px}
+ .description small{font-size:12px}
+ #buildAction{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:10px 9px 14px}
+ #buildAction #siteStatus{font-size:12px;text-align:left}#construct{flex:1;min-width:45%}
+}
+@media(max-height:560px) and (min-width:641px){
+ .workTop{padding:6px 14px}.workTop>div{display:flex;align-items:center;gap:10px}
+ #catalog button{flex-direction:row;gap:3px;font-size:12px;padding:4px}
+ #catalog img{width:45%}#plate{display:none}.description{padding:10px}
+ #buildAction{padding:6px 10px 12px}#buildingName{font-size:18px}
+}

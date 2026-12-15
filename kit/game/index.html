@@ -30,9 +30,15 @@
  </header>
  <section id="view">
   <canvas id="map" aria-label="แผนที่จังหวัด ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือสองนิ้วซูม หรือเลือกจังหวัดผ่านช่องค้นหา"></canvas>
-  <div class="hud" id="key" hidden><span></span>เขตของเรา<span></span>ยึดได้</div>
+  <div class="hud" id="key" hidden><span></span>เขตของเรา<span></span><b id="keyAction">ยึดได้</b></div>
   <div class="hud" id="tip" hidden></div>
   <div class="hud" id="toast" role="status" hidden></div>
+  <div id="management">
+   <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="assets/buildings/house.png"><span>สิ่งปลูกสร้าง</span></button>
+   <button id="strength" aria-haspopup="dialog" title="เปิดค่ายทหารเพื่อเติมกำลังพล" hidden>
+    <img id="soldier" alt="" width="36" height="36"><span>กำลังพล<b id="troops"></b></span><i data-i="plus"></i>
+   </button>
+  </div>
   <div class="hud" id="navigation">
    <button id="home" title="กลับไปยังเขตของเรา" aria-label="กลับไปยังเขตของเรา" hidden><i data-i="aim"></i></button>
    <button id="world" title="ดูทั้งโลก" aria-label="ดูทั้งโลก"><i data-i="world"></i></button>
@@ -53,6 +59,23 @@
   </div>
   <section id="frontier" class="list" hidden></section>
  </footer>
+ <dialog id="construction" aria-labelledby="buildTitle">
+  <div class="workTop">
+   <div><h2 id="buildTitle">สิ่งปลูกสร้าง</h2><p id="siteName"></p></div>
+   <button id="closeBuild" aria-label="ปิดหน้าสิ่งปลูกสร้าง" title="ปิด"><i data-i="close"></i></button>
+  </div>
+  <div class="workBody">
+   <div id="catalog"></div>
+   <div id="blueprint">
+    <div id="plate"><img id="model" alt="" width="192" height="168"></div>
+    <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><p id="purpose"></p></div>
+    <div id="buildAction">
+     <p role="status" id="siteStatus"></p>
+     <button id="construct" class="gold"></button>
+    </div>
+   </div>
+  </div>
+ </dialog>
  <dialog id="question" aria-labelledby="heading">
   <h2 id="heading"></h2><div id="explanation"></div>
   <form method="dialog"><button value="cancel">ยกเลิก</button><button value="accept" class="gold" id="yes"></button></form>
@@ -64,6 +87,7 @@
 <script src="regions.js"></script>
 <script src="logo.js"></script>
 <script src="display.js"></script>
+<script src="buildings.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
