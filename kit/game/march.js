@@ -5,8 +5,10 @@ soldiers.src='assets/soldiers.png';
 const voyageTime=()=>1000*(skill.voyage||5);
 function missionTiming(r){
  const sea=!front.has(r.id);
- const base=100000/attackPower(sea)*Math.min(7,1+(owned.size-1)/4)*(3+2.5*Math.log2(1+r.km/5000));
- const sailingTime=sea?voyageTime():0;
+ return travelTime(r,owned.size,attackPower(sea),sea?voyageTime():0);
+}
+function travelTime(r,count,power,sailingTime){
+ const base=100000/power*Math.min(7,1+(count-1)/4)*(3+2.5*Math.log2(1+r.km/5000));
  // Lengthen the march without shortening the time spent securing the province.
  const marchTime=Math.max(5000,base*.85),holdTime=base*.45;
  return {sailingTime,marchTime,holdTime,duration:sailingTime+marchTime+holdTime};
@@ -58,15 +60,17 @@ function clearMissions(){
 }
 // Include orders completed by the deadline even when animation frames were suspended.
 function settleCaptures(cutoff){
- for(const [id,m] of missions){
-  if(m.start+m.duration>cutoff)continue;
+ if(!missions.size)return;
+ const due=[...missions.values()].filter(m=>m.start+m.duration<=cutoff);
+ for(const m of due.sort((a,b)=>(a.start+a.duration)-(b.start+b.duration))){
+  settleThrough(m.start+m.duration-started);
   if(m.route)tech.ships++;
   if(m.back){
    const returned=Math.max(0,Math.min(m.back,troopLimit()-troops-(training?.count||0)));
    troops+=returned;civilians+=m.back-returned;
   }
   if(lab.open)showProjects();
-  missions.delete(id);m.card.remove();claim(m.to);
+  missions.delete(m.to.id);m.card.remove();claim(m.to);
   if(finished)return;
  }
 }

@@ -63,7 +63,7 @@
  #inspect{font-size:11px;padding:3px 5px}
 }
 @media(max-width:365px){
- #management #build,#management #research{padding:2px;width:38px}
+ #management:has(#organize:not([hidden])) #build,#management #research{padding:2px;width:38px}
  #strength img{display:none}
  #management #organize{padding-inline:6px}
 }

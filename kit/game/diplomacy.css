@@ -98,3 +98,32 @@
  #freightPanel{padding:7px;font-size:12px}
  #delegations{max-height:none}
 }
+
+/* Choose a pace before the flag is planted. */
+#botSettings{top:16px;left:16px;display:flex;align-items:center;padding:5px;gap:12px}
+#botSettings strong{margin-left:8px;color:var(--muted)}
+#botSettings div{display:flex;gap:2px}
+#botSettings button{min-height:34px;padding:4px 13px;color:var(--muted)}
+#botSettings [aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:inset 0 -3px #d8953a}
+#botBoard{background:#0e2235;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.botHeading,.botAction,#botLots{display:flex;gap:9px;align-items:center}
+.botHeading{justify-content:space-between;color:var(--muted);font-size:12px;flex-wrap:wrap;gap:2px 8px}
+.botHeading strong{color:var(--mint);font-size:13px}
+.botAction{margin-top:7px}
+#nextBuilding{width:42px;height:37px;object-fit:contain}
+.botAction div{display:grid;flex:1;gap:5px;font-size:13px}
+#botProgress{width:100%;accent-color:var(--mint);height:8px}
+#watchBot,#botLots button{background:#1b3d53;border:1px solid #44627a;color:var(--paper);font-size:12px;padding:5px 9px;min-height:35px}
+#botLots{overflow-x:auto;margin-top:9px;padding-bottom:3px;scrollbar-width:thin}
+#botLots:empty{display:none}
+#botLots button{flex:none;gap:6px;padding:3px 8px}
+#watchBot:hover,#botLots button:hover{border-color:var(--gold);color:var(--gold)}
+#botBoard img{image-rendering:pixelated}
+#botBoard,.delegation{min-width:0}
+@media(max-width:680px),(max-height:500px){
+ #botSettings{top:9px;left:9px;padding:4px;gap:7px;font-size:13px}
+ #botSettings button{padding:4px 10px}
+ #botBoard{padding:8px}
+ #nextBuilding{width:32px;height:28px}
+ #botLots{max-width:calc(96vw - 50px)}
+}

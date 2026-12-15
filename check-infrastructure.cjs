@@ -24,6 +24,16 @@ go(async p=>{
    cam.set(region.x/4,region.y/4,20);
    return region;
   }
+  // Mature border-trade scenarios need real depots. These fixtures put the
+  // factory on the closest legal lot to the player on the foreign side.
+  function depot(p){
+   const plan=findLot(p.region,'factory',null,{x:capital.x/4,y:capital.y/4});
+   check(plan,'Depot fits in '+p.region.n);
+   p.plan={id:'factory',level:1,region:p.region.id,...plan.point,end:0};
+   p.treasury+=balance.build.factory;
+   check(finishBotBuilding(p,0),'Build depot');
+   return p.hub;
+  }
   function advance(seconds){
    lastIncome=performance.now()-seconds*1000;
    settleIncome();
@@ -107,7 +117,7 @@ go(async p=>{
   report(false);
   check(!infrastructure.links()&&!infrastructure.routes()&&!treasury&&!remainder,'Reset');
   start('Montana');advance(600);
-  const partner=rivals[0],hub=partner.hub;
+  const partner=rivals[0],hub=depot(partner);
   check(partner.region.cc==='CAN','Adjacent country');
   cam.set(hub.x,hub.y+6,24);
   const house=put('house',hub.x,hub.y+5,null,true);
@@ -132,22 +142,25 @@ go(async p=>{
   advance(60);
   check(partner.war&&infrastructure.freight()===0&&partner.receipts===3828&&treasury-after===394,'War stops freight only');
   el('closeDiplomacy').click();report(false);
-  start('Chiang Mai');advance(90);
+  start('Chiang Mai');depot(rivals[0]);advance(90);
   site=capital;kind='house';beginPlacement();placeAtCenter();trip=null;
   check(infrastructure.routes()>0,'Asian border trade via center placement');
   const other=rivals.find(p=>p.routes.size);
   claim(other.region);
   check(!rivals.includes(other)&&!infrastructure.routes(),'Captured partner stops earning freight');
   report(false);
-  start('Chiang Rai');advance(600);
+  start('Chiang Rai');depot(rivals[0]);depot(rivals[1]);advance(600);
   site=capital;kind='mine';beginPlacement();placeAtCenter();trip=null;
   const partners=rivals.filter(p=>p.routes.size);
   check(partners.length===2&&infrastructure.freight()===48,'Two partners at one building');
   advance(60);
   check(partners.every(p=>p.receipts===24)&&treasury===3720-1560+360+48,'Separate partner accounts');
   claim(partners[0].region);
-  check(infrastructure.freight()===24&&buildPrice('mine')===2028,'Second partner still connected');
-  site=partners[0].region;kind='mine';beginPlacement();placeAtCenter();trip=null;
+  check(!rivals.includes(partners[0])&&partners[1].routes.has(sites.get(capital.id)[0]),'Second partner still connected');
+  check(partners[1].routes.has(sites.get(partners[0].region.id)[0])&&infrastructure.freight()===balance.freight(2)&&buildPrice('mine')===2028,'Captured factory is a second active route');
+  check(copies('factory')===1,'Acquired the former partner factory');
+  const newSite=all.find(r=>r.n==='Colorado');claim(newSite);
+  site=newSite;kind='mine';beginPlacement();placeAtCenter();trip=null;
   check(copies('mine')===2&&buildPrice('mine')===2496&&buildPrice('house')===660,'Count by owner across provinces');
   return {dense,partner:partner.region.cc,receipts:partner.receipts,partners:partners.map(p=>p.region.cc)};
  });

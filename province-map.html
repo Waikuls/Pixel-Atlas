@@ -312,7 +312,7 @@ dialog::backdrop{overflow:hidden}
  #inspect{font-size:11px;padding:3px 5px}
 }
 @media(max-width:365px){
- #management #build,#management #research{padding:2px;width:38px}
+ #management:has(#organize:not([hidden])) #build,#management #research{padding:2px;width:38px}
  #strength img{display:none}
  #management #organize{padding-inline:6px}
 }
@@ -650,6 +650,35 @@ dialog::backdrop{overflow:hidden}
  #freightPanel{padding:7px;font-size:12px}
  #delegations{max-height:none}
 }
+
+/* Choose a pace before the flag is planted. */
+#botSettings{top:16px;left:16px;display:flex;align-items:center;padding:5px;gap:12px}
+#botSettings strong{margin-left:8px;color:var(--muted)}
+#botSettings div{display:flex;gap:2px}
+#botSettings button{min-height:34px;padding:4px 13px;color:var(--muted)}
+#botSettings [aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:inset 0 -3px #d8953a}
+#botBoard{background:#0e2235;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.botHeading,.botAction,#botLots{display:flex;gap:9px;align-items:center}
+.botHeading{justify-content:space-between;color:var(--muted);font-size:12px;flex-wrap:wrap;gap:2px 8px}
+.botHeading strong{color:var(--mint);font-size:13px}
+.botAction{margin-top:7px}
+#nextBuilding{width:42px;height:37px;object-fit:contain}
+.botAction div{display:grid;flex:1;gap:5px;font-size:13px}
+#botProgress{width:100%;accent-color:var(--mint);height:8px}
+#watchBot,#botLots button{background:#1b3d53;border:1px solid #44627a;color:var(--paper);font-size:12px;padding:5px 9px;min-height:35px}
+#botLots{overflow-x:auto;margin-top:9px;padding-bottom:3px;scrollbar-width:thin}
+#botLots:empty{display:none}
+#botLots button{flex:none;gap:6px;padding:3px 8px}
+#watchBot:hover,#botLots button:hover{border-color:var(--gold);color:var(--gold)}
+#botBoard img{image-rendering:pixelated}
+#botBoard,.delegation{min-width:0}
+@media(max-width:680px),(max-height:500px){
+ #botSettings{top:9px;left:9px;padding:4px;gap:7px;font-size:13px}
+ #botSettings button{padding:4px 10px}
+ #botBoard{padding:8px}
+ #nextBuilding{width:32px;height:28px}
+ #botLots{max-width:calc(96vw - 50px)}
+}
 </style>
 <style>#cargoOpen,#ledgerRoutes,#terminalAccess{color:#9fe9ff;border-color:#397291;background:#163e58}
 #cargoOpen{position:relative;grid-column:1/-1;min-height:30px;padding:3px 7px;justify-content:space-between;gap:5px;font-size:12px}
@@ -745,6 +774,14 @@ dialog::backdrop{overflow:hidden}
  <section id="view">
   <canvas id="map" aria-label="Province map. Drag to pan. Scroll or pinch to zoom, or search for a province."></canvas>
   <div id="rivalMarks"></div>
+  <section id="botSettings" class="hud" aria-label="Bot difficulty">
+   <strong>Bots</strong>
+   <div role="group" aria-label="Difficulty">
+    <button data-skill="easy" aria-pressed="false">Easy</button>
+    <button data-skill="normal" aria-pressed="true">Normal</button>
+    <button data-skill="hard" aria-pressed="false">Hard</button>
+   </div>
+  </section>
   <canvas id="army" aria-hidden="true"></canvas>
   <button class="hud" id="newsBar" aria-haspopup="dialog" hidden><b>World News</b><span id="headline" aria-live="polite"></span><i data-i="list"></i></button>
   <section id="operations" aria-label="Capture in progress"></section>
@@ -1506,7 +1543,7 @@ if(typeof module!=='undefined')module.exports=balance;
 'use strict';
 const startingTroops=1000,reinforcements=500;
 let troops=startingTroops;
-const sites=new Map();
+const sites=new Map(),builtLots=new Set();
 const workshop=el('construction');
 const structures={
  house:['House','Community','Adds 250 civilians per level','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAMWklEQVR4Ae3Bf3Cb9WHA4Y9ev04aR1i2UkWRpszWTa5znUyGtvQ2EWEQzVpSh3S5sqFxbs9hfzjEjNuVkDBdm3g9CjkYvfVKk7saiWKKdoNLCKjm10UXUOLdLUfaYBVIo1ZO8vpVjBqfEY4SJ0KavoGXvdNJ8o8kLVx5Hj7zmT9uBj7BbG5/kVlIJ2IG5knmE8Tm9hfRUZ/3IthvHUb9wZ9R7vRTI3jeaOByyPyB2dz+Ih9Rn/eil7zrJT7UyOmnRrgaZH7PbG5/ER31eS+a8O2v4DMXEFw+By6fg2RcQfC80cDVYOAqs7n9Rcqoz3vRhG9/BZ+5gODyOdAk4wp6NyiNqN93ITwz8DbCPb+tJ52IGbgMMleJze0v8hH1eS96ybteQuMzg8vnQEjGFcopkzJXk8xVYHP7i5SofSb42z8nfPsr+MwF9Fw+B5pkXEEYyUh0WAookzIaR1Mel88BkSxXg8wVZnP7i5SofSZobyZ510v4zFzi8jnQ7N2j0mEpoNdcLzGSgQ5LHpfPgSYZV4BG/vOJYwh1XDkGriCb21+kRO0zEQ6N0bPWDp1mGJ5ASMYV9EYyEs31EhpHUx6Xz4GQjCtoRjISm6eNqN93ITwz8DbCPb+tR5NOxAzMg8QVYnP7i5SofSbCoTGE8JAKr02A10wyrqBRJmWUSZnmeglHU54b1y3jxnXLcPkc7N2jkowraJRJmeZ6iWped2QRbG5/kXkwcAXY3P4iJWqfiXBoDE0wZ+SBhil61tqh08yB+99CcDTlcfkcaJJxBb2RjERzvYTgaMrj8jmwR7JU8roji3CD0oiQTsQMzIGBy2Rz+4uUqH0mwqExNMGcEc0DDVP0rLVDpxmGJxCScYWRjESHpYBGmZTROJryuHwOhGRcoZwyKSM4mvJoblAaEdKJmIFZquMy2Nz+IiVqn4lwaAxNMGdEiAasPJ04S+ziAsyjZ7hugQw+M8mnjyNYFxcZyUhcvFhH9ryEoymPZ42d1nYj5pZGknGFiZNZRjIS1sVFlEmZ7HmJ7HkJR1Mezxo75pZGJk5mEXoapwlnF3LNUueOqXdT/cxCHfNkc/uLlKh9JsKhMTTBnBEhGrDi6e3mpunf8HTiLLGLCzCPnuG6BTLmO1p58+dnyJ6XaFvyAZ41dlrbjZhbGtm7R6X+d+8xcTKL5uLFOk68D21LPsCzxk5ruxFzSyPJuMLEySx6PY3ThLMLuWapc8fUu6l+ZmBgnmxuf1HtMxEOjaEJ5owI0YAVT283miO7B+mKjKNRv9EInWYYnkBIxhX0RjISzfUSGkdTHpfPgZCMK2hGMhIdlgLKpIzgaMqjuUFpREgnYgZqqGMebG5/kZJvf+lz/PIX7yMEc0aEaMCKp7cbPdtfreSm6d/wdOIswr+/Nc23FxfAZ4bli5g4NI6gTMpkz0ssqjPgaMrjWWOntd2IuaWRvXtU6n/3HhplUmZRnYET70Pbkg/wrLFjbmlk4mQWoadxmnB2Idcsde6YejfVTxUG5sjm9hcpUftMhENjCMGcESEasOLp7aaaI7sHEboi4wjqNxq5pNPMgfvfwtGUx+VzoEnGFfRGMhLN9RKCoymPy+dAk4wrVHKD0oiQTsQMVGBgDmxuf5EStc9EODSGJpgzEg1Y8fR2M5MjuwcRuiLjCA80TNGz1g6dZhieIBlXGMlIdFgKaJRJGY2jKY/L50BIxhXKKZMyQqpQQBPMGUknYgYqkJklm9tfpETtMxEOjaEJ5oxEA1Y8vd1o7J2PUIn62r14ers5snuQaMBKV2ScYM4IQyo9lHSaIa7QYSkwkpForpcQHE15XD4HmmRcQRjJSHRYCiiTMppUoYAmlW9gJjKzYHP7i5SofSbCoTE0wZyRaMCKp7ebcs8c+i+E6xed4NC5Fm67/u/ReHq7ObJ7kGjASldknGDOCEMqPYBr67UcuP8tOix5XD47mr17VDosBfSa6yVGMjBZV0AvlW9AGLggMROZGdjc/iIlap+JcGgMTTBnJBqwMl+e3m6EKIN0RcYJ5owwpNID3PjgF2F4gmRcQdNhgZGMRHO9hCZVKEAdl6TyDWgGLkho0omYgRpkarC5/UVK1D4T4dAYmmDOSDRgRfD0dlNJ+MAJhOtvgfCBE1Tj6e0myiBdkXGCOSPBZ7OolHSaIa4gKJMyQnM9pAoFNKl8A5qBCxJ66UTMwCxIVGFz+4uUqH0mwqExNMGckWjAiuDp7eZK8PR2Ew1Y0difzcJrE7i2XosyKeNoypMqFEgVCgipfAOpfAMDFyQGLkgMXJAQ9m9uZf/mVuZCpgKb21+kRO0zEQ6NoQnmjEQDVgRPbze1DAW3INiDzIqnt5sogwhdkXHsz2ZRgRsf/CLhrQlS+QY0Axck9PZvbmW+DFRgc/uLlDzQMIUmmDMSDVgRPL3dVHP8x2Fqaburh1qO7B5E6IqMI/zTggLCwAWJcvs3t/KzPSn07tjg5ObHRkknYgZmQWYWgjkj0YAVwXPvd6il7b5+Loent5sjuweJBqx0RcYZuCCht39zK3qhtAG9O5gbmRqCOSOarsg46mv3MqOD/8aMVn+XWjy93RzZPciPfI30xbMIG21FhJ/tSSHcscGJZsdzIYQdX9/IXMlUkE7EDJTY3P7iz+N/g/A1339zydQotUR+PMpMAn8xymzt39yKcPNjo+jdwZUhU4HN7S9S8pVwC5qvhFuwdz7CTJ7sauWb0Xc5urEevZdj49w3aubJrqXYOx+hmie7lvLlLd+kkh3PhRB2fH0jek89d5D5kqnCtGEJwg+TKhrThiW8t+cMwq74PoT1DafYl1uOsMm3Hk3/M9Po/fUS/p9d8X0I6xtOsS+3HGGTbz2/bzJVbL/TAJxFePndxczHF0I/Rfj1xm9xJTz13EGuNBkdm9tfpOS6R5cD56hlk289u+L7+CRIPhFivmTKfG+vk1oaumwIuWia9Q2nENY3nELYxOytbziFZn3DKYRNzE27tw3F24beseHjzIVMFYPHFvF/ClRy56vneHzNIu589RyV/Hrjt6jmzlfPITy+ZhF3vnqO2Ug+EULv2PBxqrnpvn8svjN0mnQiZqAGmTIPPn6edr/M5dp+20L0Xo4xb+3eNhRvG3rHho9T7u03J+iLZxHeGTqNYHP7i5SkEzEDFciUyUXT/CIKpg1LqCQXTaN5cdsW7NuYlxe3bUGwb2NGx4aPU8vbb06geeiFFvS2rTvBirXLAH+RknQiZkBH5iM2t7+Iznt7zlCN+saPqCnah55l0waI7UL4cv93UfupbWqUWm5+bJRqVt5qQm/lw8s5uuUUGpvbX6QknYgZKJHReeaFv2Q4lUHzg38+yX9czyX3HAL1tXu5ZGqUucjs2sPHpkaZja7IOJfEs2j2b27l7TcneOiFFvS2rTuBcPfgUmCa108vRG9xwMbZSJoVa5fxvU1/wm3r3kAjMwfxR3/C5Yo/+hNm46EXWtDbtu4ENz82irDyVhPCi+98DiHy8HKObjlFaKiOD+Wp5ju7xtCT+YT5h33vIaxc3YjeyoeXc3TLKe4eXApM8/rphZQ7G0lTyy1fXYDXaeG2odNoZObg6K+mmK2XY+NUcvRXU8zk7sGlwDT3f2E9t7z+EnqhoTo+lKeNKS45AosDNs5G0qxYuww9l3OKtnYz1cjMgXfV55mV5Dj3jZqpxLvq89SUHCc0VIcQGopS7mwkzUxczimEtnYzYKYWmRncc4iPdUXG0aj/sw7B/qUX0HQvr2dnZAvqZmraGniYwVMXqeZsJE0tK9Yuo5zLOcWHpmhrNzNbMmW8TgvCcCrDv/zwT3nxpQtU4t9xGGHF2mV8bOQMWwMPMxsr1i7jcrmcU+i1tZupxuu0UImMTv/Owwjbt67C67RwyVczCF6nBeF6q51D4yrDqQx6PYuuhb9jVv71lwdwMcWV0tZuphqv04Kmf+dhPiShkamgf+dhhO1bV+F1WhCGUxmE4VSGy9XWbuZq8zotaPp3HqYaGZ3EQQnBvbqA0L/zMML2ravwOi0Iw6kMlYTPvcnxYxPotbWbuRq8TguVDKcyeJ0WNP07D6OXOChRTqaCxEEJwb26gNC/8zDC9q2r8DotVON1WvhD8jotCP07D6OXOChRjYEyNre/SBn36gKfRomDEuXSiZgBHQNV2Nz+ImXcqwt8GiQOSpRLJ2IGKjAwA5vbX+RTLJ2IGajBwCzZ3P4inyLpRMzAZ2b2v3zlZTqtMoxHAAAAAElFTkSuQmCC'],
@@ -1530,15 +1567,18 @@ function copies(id){
 const buildPrice=id=>balance.price(id,copies(id));
 const upgradeCost=b=>balance.upgrade(b.level,copies(b.id));
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
+function activateCommander(b){
+ if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
+  skill=marshalSkills[commander];
+  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
+ }
+}
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
  b.level++;
  if(b.id==='house')civilians+=250;
- if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
-  skill=marshalSkills[commander];
-  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
- }
+ activateCommander(b);
  return true;
 }
 function marshalPassive(){
@@ -1568,7 +1608,7 @@ function showPrice(){
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
- if(b.id==='shipyard')text('siteStatus',!portOfDeparture()?'Capture a coastal province to sail.':tech.ships?'Ships ready '+tech.ships+' · See Available for coastal targets.':'Ships away. Build another in Research or wait for a return.');
+ if(b.id==='shipyard')text('siteStatus',!tech.shipyard?'Cargo port owned. Research shipyards to build ships.':!portOfDeparture()?'Capture a coastal province to sail.':tech.ships?'Ships ready '+tech.ships+' · See Available for coastal targets.':'Ships away. Build another in Research or wait for a return.');
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
  button.disabled=maxLevel(b)||treasury<cost;
@@ -1711,9 +1751,9 @@ function placementZoom(id){
 }
 function beginPlacement(moving){
  workshop.close();
- if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
+ if(!site||!owned.has(site.id)||!moving&&kind==='shipyard'&&!tech.shipyard)return;
  placement={id:kind,origin:site,moving,training:trainingView};
- placement.center=centerPlan();
+ placement.center=findLot(site,kind,moving);
  text('placeCenter',placement.id==='shipyard'?'Place near port':'Place at center');
  el('placeCenter').disabled=!placement.center;
  el('game').classList.add('placeActive');
@@ -1759,18 +1799,19 @@ function snapLot(point,id){
  const {w,h}=lots[id];
  return {x:(Math.round(point.x*4-w/2)+w/2)/4,y:(Math.round(point.y*4-h/2)+h/2)/4};
 }
-function lotError(region,point,id,moving){
+function lotError(region,point,id,moving,neighbors=builtLots){
  const {w,h}=lots[id];
  if(id==='shipyard'){
   if(!region.port)return 'Shipyards require a coastal province.';
   const water=cargo.dock(region);
   if(Math.hypot(water.x-point.x,water.y-point.y)>8)return 'Build near the coastal dock or use the port button.';
  }
- if(infrastructure.hubAt(point,w/8+1,h/8+1))return 'Leave room for the trade depot.';
  if(!borders.containsRect(region,point.x*4-w/2,point.y*4-h/2,w,h))
   return 'The whole lot must fit inside one gold province.';
- for(const items of sites.values())for(const b of items){
+ // The same lot, border and setback rules apply to every owner.
+ for(const b of neighbors){
   if(b===moving)continue;
+  if(Math.abs(point.x-b.x)>6||Math.abs(point.y-b.y)>6)continue;
   const other=lots[b.id],space=requiredGap(id,b.id);
   const dx=Math.abs(point.x-b.x)*4-(w+other.w)/2;
   const dy=Math.abs(point.y-b.y)*4-(h+other.h)/2;
@@ -1813,10 +1854,29 @@ function buildingClick(x,y,touch){
  if(cam.scale<=borderStart())return false;
  const marker=buildingAtScreen(x,y,touch);
  if(!marker)return false;
- if(marker.count>1)fly(marker.item.x,marker.item.y,22);
+ if(marker.count>1)fly(marker.item.x,marker.item.y,Math.max(22,cam.scale*2));
  else if(marker.partner)openDiplomacy(marker.partner);
  else openBuildings(false,regions[marker.region],marker.item);
  return true;
+}
+function addToProvince(region,b){
+ if(!sites.has(region.id))sites.set(region.id,[]);
+ sites.get(region.id).push(b);
+ builtLots.add(b);
+ infrastructure.connect(b);
+}
+function inheritBuildings(region,buildings){
+ for(const b of buildings){
+  // Transfer the existing lot, keeping coordinates and upgrades. Foreign
+  // terminal references must expire, even if this becomes a domestic route.
+  const building={id:b.id,level:b.level,x:b.x,y:b.y};
+  builtLots.delete(b);
+  addToProvince(region,building);
+  if(b.id==='house')civilians+=250*b.level;
+  activateCommander(building);
+ }
+ if(workshop.open)selectDesign(kind);
+ if(lab.open)showProjects();
 }
 function commitBuilding({region,point,upgrade}){
  const {id,moving,origin,training}=placement;
@@ -1834,9 +1894,7 @@ function commitBuilding({region,point,upgrade}){
    if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
   }
   building.x=point.x;building.y=point.y;
-  if(!sites.has(region.id))sites.set(region.id,[]);
-  sites.get(region.id).push(building);
-  infrastructure.connect(building);
+  addToProvince(region,building);
   if(cargo.minimum[id])cargo.sync(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
@@ -1857,20 +1915,21 @@ function placeAtCenter(){
  commitBuilding(plan);
  fly(x,y,zoom);
 }
-function centerPlan(){
- const {origin:r,moving,id}=placement;
+function findLot(r,id,moving,anchor,limitRadius=Infinity){
  const {w,h}=lots[id];
  const [left,top,right,bottom]=r.box;
  if(id==='shipyard'&&!r.port)return;
- const center=snapLot(id==='shipyard'?cargo.dock(r):{x:r.x/4,y:r.y/4},id);
- const maxRadius=id==='shipyard'?32:Math.max(right-left,bottom-top);
+ const center=snapLot(id==='shipyard'?cargo.dock(r):anchor||{x:r.x/4,y:r.y/4},id);
+ const maxRadius=id==='shipyard'?32:Math.min(limitRadius,Math.max(right-left,bottom-top));
+ const range=maxRadius/4+6;
+ const neighbors=[...builtLots].filter(b=>Math.abs(b.x-center.x)<=range&&Math.abs(b.y-center.y)<=range);
  if(right-left>=w&&bottom-top>=h&&r.size>=w*h){
   for(let radius=0;radius<=maxRadius;radius++){
    for(let dy=-radius;dy<=radius;dy++){
     const step=Math.abs(dy)===radius?1:2*radius;
     for(let dx=-radius;dx<=radius;dx+=step){
      const point={x:center.x+dx/4,y:center.y+dy/4};
-     if(lotError(r,point,id,moving))continue;
+     if(lotError(r,point,id,moving,neighbors))continue;
      return {region:r,point};
     }
    }
@@ -1914,7 +1973,7 @@ function buildingLayout(plan){
   for(const other of markers.values()){
    const dx=Math.abs(x-other.x),dy=Math.abs(y-other.y);
    if(dx>=size+9||dy>=size+9)continue;
-   if(overview&&Math.max(dx,dy)<32){
+   if((overview||partner&&partner===other.partner&&region===other.region)&&Math.max(dx,dy)<32){
     other.count++;return;
    }
    // The sprite corners are transparent. Leave room for the rest of the art.
@@ -1925,12 +1984,9 @@ function buildingLayout(plan){
   markers.set(item,marker);
  }
  for(const [region,items] of sites)for(const b of items)add(b,region);
- const ports=hasBuilding('shipyard');
  if(cam.scale>=5)for(const p of rivals){
-  const dock=ports&&p.harbor;
-  const close=dock&&Math.hypot(dock.x-p.hub.x,dock.y-p.hub.y)*cam.scale<45;
-  if(!close||transportView.follows(p.hub))add(p.hub,p.region.id,p);
-  if(dock&&(!close||!transportView.follows(p.hub)))add(dock,p.region.id,p);
+  if(p.plan)add(p.plan,p.plan.region,p);
+  for(const b of p.buildings)add(b,b.region,p);
  }
  if(plan?.region&&!plan.upgrade)add(plan.point,plan.region.id);
  return markers;
@@ -1950,7 +2006,7 @@ function drawBuildings(ctx,result,markers){
  if(cam.scale<=borderStart()&&!placement)return;
  const cell=cam.scale/4;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.textAlign='center';ctx.textBaseline='middle';
- function drawLot({x,y,side,count,partner},id,level,preview){
+ function drawLot({x,y,side,count,partner,item},id,level,preview){
   const lot=lots[id],exact=placement&&!partner;
   const w=exact?lot.w*cell:side,h=exact?lot.h*cell:side;
   const left=x-w/2,top=y-h/2;
@@ -1965,6 +2021,18 @@ function drawBuildings(ctx,result,markers){
    for(let i=0;i<lots[id].w/2;i++)ctx.fillRect(left+(i*2+.5)*cell,top+h*.69,cell,Math.max(1,cell*.22));
   }
   if(sprite.naturalWidth)ctx.drawImage(sprite,x-width/2,top,width,height);
+  if(partner){
+   const pending=partner.plan===item;
+   const label=pending?(w>=55?'Building':'…'):count>1?'×'+count:w>=75?partner.cc+' · LV '+level:w>=46?partner.cc+' '+level:partner.cc;
+   const width=Math.min(w,10+label.length*7);
+   ctx.globalAlpha=1;
+   ctx.fillStyle='#102638';ctx.fillRect(x-width/2,top+h-14,width,14);
+   ctx.fillStyle=pending?'#ffda71':partner.war?'#ff9b82':'#fff7e4';
+   ctx.font='bold 11px monospace';
+   ctx.fillText(label,x,top+h-6,width-4);
+   ctx.fillStyle=partner.color;ctx.fillRect(x-width/2,top+h,width,2);
+   return;
+  }
   const group=count>1;
   if(group||level>1||h>=30){
    const compact=w<42||h<35;
@@ -2000,15 +2068,17 @@ function drawBuildings(ctx,result,markers){
  for(const marker of ordered){
   const {item:b,x,y,side,partner}=marker;
   if(b===result?.point)continue;
-  ctx.globalAlpha=placement?.moving===b ? .4 : 1;
+  const pending=partner&&partner.plan===b;
+  ctx.globalAlpha=pending ? .55:placement?.moving===b ? .4 : 1;
   drawLot(marker,b.id,b.level||1);
   if(partner){
+   ctx.globalAlpha=1;
    if(transportView.follows(b))continue;
-   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':b.id==='shipyard'?' · Port':b.id==='airport'?' · Air':' · Trade');
-   ctx.font='bold 12px monospace';
-   const w=ctx.measureText(title).width+12;
-   ctx.fillStyle='#152939';ctx.fillRect(x-w/2,y-side/2-19,w,18);
-   ctx.fillStyle=partner.war?'#ff9b82':'#ffe28a';ctx.fillText(title,x,y-side/2-10);
+   if(pending){
+    const left=x-side/2,top=y+side/2;
+    ctx.fillStyle='#11283c';ctx.fillRect(left,top,side,5);
+    ctx.fillStyle='#ffda71';ctx.fillRect(left,top,side*limit((matchElapsed()/1000-b.start)/(b.end-b.start),0,1),4);
+   }
   }else if(placement&&!placement.moving&&placement.id===b.id){
    const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
    const w=lots[b.id].w*cell,top=y-lots[b.id].h*cell/2;
@@ -2044,7 +2114,7 @@ function drawBuildings(ctx,result,markers){
 // All building centers use world coordinates. The economy and the map share
 // this graph, with one undirected edge per pair, even across province borders.
 const infrastructure=(()=>{
- const depotSize=2,radius=8;
+ const radius=8;
  let edges=[];
  const lanes=[];
  const links=()=>edges.length;
@@ -2052,32 +2122,12 @@ const infrastructure=(()=>{
  const touchesRadius=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2<=radius**2;
  const routes=()=>rivals.reduce((sum,p)=>sum+(p.war?0:p.routes.size),0);
  const freight=()=>rivals.reduce((sum,p)=>sum+(p.war?0:balance.freight(p.routes.size)),0);
- const hubAt=(point,dx=depotSize/2,dy=dx)=>rivals.find(p=>Math.abs(p.hub.x-point.x)<dx&&Math.abs(p.hub.y-point.y)<dy);
- function register(p,index){
-  Object.assign(p,{routes:new Set(),treasury:balance.initial,receipts:0,carry:0});
-  relocate(p,['factory','mine','airport'][index%3]);
- }
- function relocate(p,id=p.hub.id){
-  const r=p.region;
-  // Put the depot just inside the boundary facing the capital. All checks
-  // use the actual land mask and province, even for narrow coastal regions.
-  const hub={id,x:r.x/4,y:r.y/4};
-  const dx=capital.x-r.x,dy=capital.y-r.y,len=Math.hypot(dx,dy);
-  const extent=Math.hypot(r.box[2]-r.box[0],r.box[3]-r.box[1]);
-  let edge;
-  for(let d=Math.min(len,extent);d>0;d-=2){
-   const x=r.x+dx*d/len,y=r.y+dy*d/len;
-   if(!cam.isLand(x/4,y/4)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
-   if(hubAt({x:x/4,y:y/4},depotSize))continue;
-   if(!edge)edge={x:x/4,y:y/4};
-   // Leave space for the sprite and for construction at a small capital.
-   if(Math.abs(capital.x-x)<depotSize*4&&Math.abs(capital.y-y)<depotSize*4)continue;
-   hub.x=x/4;hub.y=y/4;
-   if(Math.hypot(hub.x-edge.x,hub.y-edge.y)>=depotSize/2)break;
-  }
-  p.hub=hub;
+ // A foreign trade route only exists while the partner owns a real depot.
+ function refreshDepot(p){
+  p.hub=p.buildings.find(b=>['factory','mine','airport'].includes(b.id));
   p.routes.clear();
-  if(!p.war)for(const building of nearby(hub))if(!cargo.minimum[building.id])p.routes.add(building);
+  if(!p.hub||p.war)return;
+  for(const b of nearby(p.hub))if(!cargo.minimum[b.id])p.routes.add(b);
  }
  function payPartners(ticks){
   for(const p of rivals){
@@ -2102,7 +2152,7 @@ const infrastructure=(()=>{
  function connect(building){
   for(const p of rivals){
    p.routes.delete(building);
-   if(!cargo.minimum[building.id]&&!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
+   if(p.hub&&!cargo.minimum[building.id]&&!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
   }
   edges=edges.filter(pair=>!touches(pair,building));
   for(const other of nearby(building,building))edges.push([building,other]);
@@ -2121,7 +2171,7 @@ const infrastructure=(()=>{
  function describe(b){
   const n=b?degree(b):0;
   const marginal=balance.bonus(links()+1)-bonus();
-  const partners=rivals.filter(p=>!p.war&&p.routes.has(b)).map(p=>p.region.cc);
+  const partners=rivals.filter(p=>!p.war&&p.routes.has(b)).map(p=>p.cc);
   text('infraDesign',b?count(n)+' · '+perMinute(bonus()-balance.bonus(links()-n))+(partners.length?' · Freight '+partners.join(', '):''):'Next link '+perMinute(marginal));
  }
  // Compare the proposed links with those that would be removed by a move.
@@ -2134,7 +2184,7 @@ const infrastructure=(()=>{
   const partners=[];
   let change=0,lost=false;
   for(const p of rivals){
-   if(p.war)continue;
+   if(p.war||!p.hub)continue;
    const inRange=!cargo.minimum[placement.id]&&touchesRadius(p.hub,plan.point);
    if(inRange)partners.push(p);
    const diff=Number(inRange)-Number(p.routes.has(item));
@@ -2155,7 +2205,7 @@ const infrastructure=(()=>{
   if(el('infraNearby').textContent!==message)text('infraNearby',message);
   el('freightPreview').hidden=!info||(!info.partners.length&&!info.change);
   if(!el('freightPreview').hidden){
-   const codes=info.partners.map(p=>p.region.cc);
+   const codes=info.partners.map(p=>p.cc);
    text('routePreview',info.lost?'Net freight':codes.length===1?codes[0]+' · each':codes.length+' partners');
    text('freightDelta',perMinute(info.change));
   }
@@ -2220,7 +2270,7 @@ const infrastructure=(()=>{
   }
   // Gold is reserved for freight. Two moving parcels show two-way flow.
   for(const p of rivals){
-   if(p.war)continue;
+   if(p.war||!p.hub)continue;
    const hub=pos(p.hub);
    if(!visible(hub))continue;
    const lane=(item,draft)=>{
@@ -2239,7 +2289,7 @@ const infrastructure=(()=>{
   }
   ctx.restore();
  }
- return {register,relocate,hubAt,routes,freight,payPartners,links,bonus,connect,clear,summary,describe,draw,drawParcels,preview,radius};
+ return {refreshDepot,routes,freight,payPartners,links,bonus,connect,clear,summary,describe,draw,drawParcels,preview,radius};
 })();
 
 </script>
@@ -2288,13 +2338,32 @@ function updateEconomy(){
  el('trainees').hidden=!training;
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
+function creditIncome(until){
+ const ticks=Math.floor((until-lastIncome)/1000);
+ if(ticks<=0)return;
+ [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
+ cargo.advance(ticks);
+ infrastructure.payPartners(ticks);
+ lastIncome+=ticks*1000;
+}
 function settleIncome(){
- const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
- if(ticks>0){
-  [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
-  cargo.advance(ticks);
-  infrastructure.payPartners(ticks);
-  lastIncome+=ticks*1000;
+ if(!capital||finished)return;
+ const elapsed=Math.min(matchElapsed(),matchDuration);
+ // A paused tab can resume with several completed captures. Apply those
+ // changes of ownership at their deadlines before crediting the rest.
+ if(missions.size)settleCaptures(started+elapsed);
+ if(!finished)settleThrough(elapsed);
+}
+function settleThrough(elapsed){
+ const second=Math.floor(elapsed/1000),now=started+elapsed,previous=lastIncome;
+ let changed=false;
+ if(second>lastBotSecond){
+  lastBotSecond=second;
+  changed=advanceRivals(elapsed,goal);
+ }
+ creditIncome(started+elapsed);
+ const ticks=lastIncome!==previous;
+ if(ticks){
   if(lab.open&&!project)showProjects();
   if(workshop.open)showPrice();
   if(isPlacing())render();
@@ -2305,11 +2374,12 @@ function settleIncome(){
   training=null;
   if(workshop.open&&kind==='camp')selectDesign(kind);
   update();
- }else if(ticks||training)updateEconomy();
+ }else if(ticks||training||changed)updateEconomy();
+ if(changed){if(selected)update();else render()}
 }
 function settleProvince(){
  if(owned.size===1){
-  lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
+  lastIncome=started;incomeClock=setInterval(settleIncome,250);
   civilians=balance.population;treasury=balance.initial;remainder=0;
  }else{
   civilians+=500;
@@ -2421,32 +2491,34 @@ const rivals=[];
 const rivalAt=r=>r&&rivals.find(p=>p.provinces.has(r.id));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function populateRivals(){
- rivals.length=0;
+ rivals.length=0;lastBotSecond=0;
  el('rivalMarks').replaceChildren();
+ const fits=r=>!!findLot(r,'house',null,null,36);
  const names=['Cedar','Mango','Quartz','Orion','Seabird','Violet','Sora','Nova'];
  const colors=['#fa7876','#ec9a47','#76b5ff','#ad94ff','#43d5c7','#f08acd','#a2d851','#efbf62'];
  // Prefer adjacent foreign provinces so trade can start at the border.
  const byDistance=all.slice().sort((a,b)=>Number(capital.adj.includes(b.id))-Number(capital.adj.includes(a.id))||distance(a,capital)-distance(b,capital));
  const taken=new Set([capital.cc]);
  const nearby=byDistance.filter(r=>{
-  if(taken.has(r.cc)||!r.adj.length)return false;
+  if(taken.has(r.cc)||!r.adj.length||!fits(r))return false;
   taken.add(r.cc);return true;
  }).slice(0,3);
  for(const cc of ['USA','BRA','FRA','JPN','AUS','ZAF','IND','EGY','CAN']){
   if(nearby.length>=names.length)break;
-  if(cc!==capital.cc&&!nearby.some(r=>r.cc===cc))nearby.push(countries.get(cc).items[0]);
+  if(cc===capital.cc||nearby.some(r=>r.cc===cc))continue;
+  const site=countries.get(cc).items.find(fits);
+  if(site)nearby.push(site);
  }
  // Fill the remaining seats with one simulated partner per country.
  const included=new Set([capital.cc,...nearby.map(r=>r.cc)]);
  for(const r of byDistance){
   if(nearby.length>=49)break;
-  if(!included.has(r.cc)){included.add(r.cc);nearby.push(r)}
+  if(!included.has(r.cc)&&fits(r)){included.add(r.cc);nearby.push(r)}
  }
  nearby.forEach((region,i)=>{
-  const interval=i<names.length?45000+i*1000:Infinity;
-  const player={id:region.id,region,provinces:new Set([region.id]),interval,nextTurn:interval,name:names[i]||region.cc+' Guild',color:colors[i%8],pm:leaders[i%8],marshal:leaders[i%8+8],
-   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-(i%8)*20,fuel:140+i*22}};
-  infrastructure.register(player,i);cargo.register(player);
+  const player={id:region.id,cc:region.cc,country:region.country,region,provinces:new Set([region.id]),name:names[i]||region.cc+' Guild',
+   color:colors[i%8],pm:leaders[i%8],marshal:leaders[i%8+8],ally:false,war:false,stock:diplomacy.newStock()};
+  startBot(player,i);
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -2457,44 +2529,6 @@ function populateRivals(){
   player.pin=pin;
   el('rivalMarks').append(pin);
  });
-}
-function rivalTarget(p){
- const free=id=>id!==capital.id&&!owned.has(id)&&!missions.has(id)&&!rivalAt(regions[id]);
- let coast;
- for(const id of p.provinces){
-  const r=regions[id],next=r.adj.find(free);
-  if(next!==undefined)return next;
-  if(!coast&&r.port)coast=r;
- }
- // Island starts can reach another port once the land frontier runs out.
- if(!coast)return;
- let nearest,best=Infinity;
- for(const r of all){
-  if(!r.port||!free(r.id))continue;
-  const d=distance(coast,r);
-  if(d<best){nearest=r.id;best=d}
- }
- return nearest;
-}
-function advanceRivals(elapsedMs,goal){
- if(!capital||!Number.isFinite(elapsedMs)||owned.size>=goal||rivals.some(p=>p.provinces.size>=goal))return false;
- let changed=false;
- // Replay missed turns chronologically, breaking simultaneous ties in roster order.
- while(true){
-  let next;
-  for(const p of rivals)if(p.nextTurn<=elapsedMs&&(!next||p.nextTurn<next.nextTurn))next=p;
-  if(!next)return changed;
-  const id=rivalTarget(next);
-  if(id===undefined){
-   // The other bots can only take more land during this catch-up.
-   next.nextTurn=(Math.floor(elapsedMs/next.interval)+1)*next.interval;
-   continue;
-  }
-  next.nextTurn+=next.interval;
-  next.provinces.add(id);
-  changed=true;
-  if(next.provinces.size>=goal)return true;
- }
 }
 function openDiplomacy(p){
  if(isPlacing()||!capital)return;
@@ -2508,8 +2542,11 @@ function positionRivals(markers){
   const pin=p.pin;
   const {x,y}=cam.worldToScreen(p.region.x/4,p.region.y/4);
   const near=cam.scale>=4;
-  const depot=markers.get(p.hub);
-  const atDepot=transportView.follows(p.harbor)||transportView.follows(p.hub)||depot&&Math.abs(x-depot.x)<depot.side/2+48&&Math.abs(y-depot.y)<depot.side/2+50;
+  const coversPin=b=>{
+   const m=markers.get(b);
+   return transportView.follows(b)||m&&Math.abs(x-m.x)<m.side/2+48&&Math.abs(y-m.y)<m.side/2+50;
+  };
+  const atDepot=coversPin(p.plan)||p.buildings.some(coversPin);
   pin.hidden=atDepot||isPlacing()||(cam.scale<2&&index>=8)||x<9||x>cam.vw-9||y<(near?45:26)||y>cam.vh+15||
     used.some(q=>Math.abs(q.x-x)<(near?85:26)&&Math.abs(q.y-y)<36);
   if(pin.hidden)continue;
@@ -2523,19 +2560,229 @@ function positionRivals(markers){
 }
 function removeRival(r){
  const player=rivalAt(r);
- if(!player)return;
+ if(!player)return [];
+ const captured=player.buildings.filter(b=>b.region===r.id);
+ player.buildings=player.buildings.filter(b=>b.region!==r.id);
  player.provinces.delete(r.id);
+ player.civilians=Math.max(0,player.civilians-500);
+ player.blocked.clear();
+ if(player.plan?.region===r.id)player.plan=null;
+ if(player.order?.from===r.id)player.order=null;
  const pin=player.pin;
  if(!player.provinces.size){
   rivals.splice(rivals.indexOf(player),1);
   pin.remove();
  }else if(player.region.id===r.id){
   player.region=regions[player.provinces.values().next().value];
-  infrastructure.relocate(player);cargo.register(player);
   pin.setAttribute('aria-label','View player '+player.name+' · '+player.region.n);
  }
- cargo.sync();
+ if(captured.length){
+  loseBuildings(player,captured);
+  inheritBuildings(r,captured);
+  cargo.sync();
+ }
  diplomacy.refresh();
+ return captured;
+}
+
+</script>
+<script>
+'use strict';
+// Delays are in match seconds. Skill changes planning, never starting assets or prices.
+const botStyles={
+ easy:{name:'Easy',think:20,build:12,rest:90,opening:['house','mine','camp','factory','lab']},
+ normal:{name:'Normal',think:8,build:7,rest:32,opening:['house','camp','mine','lab','factory']},
+ hard:{name:'Hard',think:4,build:4,rest:8,opening:['house','camp','mine','factory','lab']}
+};
+let botStyle=botStyles.normal,lastBotSecond=0;
+const skillButtons=el('botSettings').querySelectorAll('button');
+for(const button of skillButtons)button.onclick=()=>{
+ if(capital)return;
+ botStyle=botStyles[button.dataset.skill];
+ for(const other of skillButtons)other.setAttribute('aria-pressed',String(button===other));
+};
+function startBot(p,index){
+ const offset=1+index%botStyle.think;
+ Object.assign(p,{style:botStyle,index,blocked:new Set(),power:startingTroops,civilians:balance.population,
+  treasury:balance.initial,receipts:0,carry:0,deliveryGold:0,remainder:0,paidThrough:0,
+  buildings:[],routes:new Set(),links:0,ships:0,shipyard:false,plan:null,order:null,training:null,
+  nextTurn:offset,thinkAt:offset,expandAt:offset+(botStyle===botStyles.easy?30:10)});
+}
+const botCount=(p,id)=>p.buildings.filter(b=>b.id===id).length;
+const botRate=p=>balance.rate(p.civilians,p.links,0);
+function payBot(p,second){
+ if(second<=p.paidThrough)return;
+ [p.treasury,p.remainder]=balance.credit(p.treasury,p.remainder,botRate(p),second-p.paidThrough);
+ p.paidThrough=second;
+}
+function refreshBotBuildings(p){
+ p.links=0;
+ p.buildings.forEach((a,i)=>{
+  for(let j=0;j<i;j++){
+   const b=p.buildings[j];
+   if(Math.hypot(a.x-b.x,a.y-b.y)<=infrastructure.radius)p.links++;
+  }
+ });
+ infrastructure.refreshDepot(p);
+}
+function loseBuildings(p,items){
+ for(const b of items){
+  if(b.id==='house')p.civilians=Math.max(0,p.civilians-b.level*250);
+  if(b.id==='shipyard')p.ships=Math.max(0,p.ships-1);
+ }
+ if(!botCount(p,'lab'))p.researchEnd=null;
+ refreshBotBuildings(p);
+}
+function botGoal(p){
+ const has=id=>p.buildings.some(b=>b.id===id);
+ const coastal=[...p.provinces].some(id=>regions[id].port);
+ // An isolated start needs a working port before it can expand.
+ const island=coastal&&![...p.provinces].some(id=>regions[id].adj.some(a=>!p.provinces.has(a)));
+ const order=island?['house','lab','shipyard',...p.style.opening]:p.style.opening;
+ const options=[...order,'shipyard','airport'].filter(id=>!p.blocked.has(id)&&
+  (id!=='shipyard'||coastal&&(p.shipyard||has('lab'))));
+ let id=options.find(id=>!has(id));
+ const upgrade=p.buildings.find(b=>b.level===1&&(b.id==='house'||b.id==='camp'));
+ if(upgrade&&p.style!==botStyles.easy&&(!id||p.buildings.length>=3)){
+  return {id:upgrade.id,upgrade,price:balance.upgrade(1,botCount(p,upgrade.id))};
+ }
+ if(!id){
+  const more=options.filter(id=>!cargo.minimum[id]&&id!=='lab');
+  id=more[(p.buildings.length+p.index)%more.length];
+ }
+ if(!id){
+  // Small islands can still invest in an existing building.
+  const home=p.buildings.find(b=>b.id==='house');
+  if(!home)return null;
+  return {id:home.id,upgrade:home,price:balance.upgrade(home.level,botCount(p,home.id))};
+ }
+ if(id==='shipyard'&&!p.shipyard)return {id:'research',price:balance.research.shipyard[0]};
+ return {id,price:balance.price(id,botCount(p,id))};
+}
+function botLot(p,id){
+ // Reserve land only when the placement is complete. All owners use findLot.
+ const zones=[...p.provinces].map(i=>regions[i]).filter(r=>id!=='shipyard'||r.port);
+ const count=r=>p.buildings.filter(b=>b.region===r.id).length;
+ if(p.style===botStyles.easy)zones.sort((a,b)=>count(a)-count(b));
+ else if(p.style===botStyles.hard)zones.sort((a,b)=>count(b)-count(a)||b.size-a.size);
+ for(const r of zones){
+  const anchor=p.buildings.find(b=>b.region===r.id);
+  const plan=findLot(r,id,null,anchor,36);
+  if(plan)return {id,region:r.id,...plan.point,level:1};
+ }
+}
+function planBotBuilding(p,now){
+ if(p.plan||p.researchEnd)return;
+ const goal=botGoal(p);
+ if(!goal||p.treasury<goal.price)return;
+ if(goal.id==='research'){
+  p.treasury-=goal.price;p.researchEnd=now+3;return;
+ }
+ if(goal.upgrade){
+  p.treasury-=goal.price;goal.upgrade.level++;
+  if(goal.id==='house')p.civilians+=250;
+  return true;
+ }
+ const lot=botLot(p,goal.id);
+ if(!lot){p.blocked.add(goal.id);return}
+ p.plan={...lot,start:now,end:now+p.style.build};
+ return true;
+}
+function finishBotBuilding(p,now){
+ const b=p.plan;
+ if(!b||b.end>now)return;
+ p.plan=null;
+ const price=balance.price(b.id,botCount(p,b.id));
+ if(!p.provinces.has(b.region)||price>p.treasury||lotError(regions[b.region],b,b.id))return;
+ p.treasury-=price;
+ p.buildings.push(b);builtLots.add(b);
+ if(b.id==='house')p.civilians+=250;
+ if(b.id==='shipyard')p.ships++;
+ refreshBotBuildings(p);
+ return b;
+}
+function botTarget(p,occupied){
+ const free=id=>!occupied.has(id)&&!missions.has(id);
+ let best;
+ for(const from of p.provinces)for(const id of regions[from].adj){
+  if(!free(id))continue;
+  const r=regions[id];
+  if(p.style!==botStyles.hard)return {from,to:r,sea:false};
+  // Prioritise shorter, connected moves, and secure a coast early.
+  const score=Math.log2(1+r.km/5000)-r.adj.length*.15-(r.port&&!p.ships?1:0);
+  if(!best||score<best.score)best={from,to:r,sea:false,score};
+ }
+ if(best||!p.ships)return best;
+ const port=p.buildings.find(b=>b.id==='shipyard');
+ if(!port)return;
+ const from=port.region;
+ for(const to of all){
+  if(!to.port||!free(to.id))continue;
+  const score=distance(regions[from],to);
+  if(!best||score<best.score)best={from,to,sea:true,score};
+ }
+ return best;
+}
+function botTurn(p,now,occupied){
+ if(!p.training&&p.power<captureCost*2&&botCount(p,'camp')){
+  const count=Math.min(reinforcements,p.civilians);
+  if(count){p.civilians-=count;p.training={count,end:now+4}}
+ }
+ if(p.order||p.power<captureCost||now<p.expandAt)return;
+ const move=botTarget(p,occupied);
+ if(!move){p.expandAt=now+30;return}
+ const timing=travelTime(move.to,p.provinces.size,100,move.sea?5000:0);
+ p.power-=captureCost;
+ if(move.sea)p.ships--;
+ p.order={...move,end:now+Math.ceil(timing.duration/1000)};
+ occupied.add(move.to.id);
+}
+function advanceRivals(elapsedMs,goal){
+ if(!capital||!Number.isFinite(elapsedMs)||owned.size>=goal)return false;
+ const until=Math.floor(elapsedMs/1000),occupied=new Set(owned);
+ let changed=false;
+ for(const p of rivals){
+  for(const id of p.provinces)occupied.add(id);
+  if(p.order)occupied.add(p.order.to.id);
+  if(p.plan)changed=true;
+ }
+ // Process only scheduled events, in the same order for normal and skipped frames.
+ while(true){
+  let p;
+  for(const bot of rivals)if(bot.nextTurn<=until&&(!p||bot.nextTurn<p.nextTurn))p=bot;
+  if(!p)break;
+  const now=p.nextTurn;
+  // Close the old ledger before changing a trade link or a destination.
+  // This also lets a bot spend an incoming payment on its next decision.
+  if(p.plan?.end<=now||p.routes.size||cargo.services.size)creditIncome(started+now*1000);
+  payBot(p,now);
+  if(p.training?.end<=now){p.power+=p.training.count;p.training=null}
+  if(p.researchEnd&&p.researchEnd<=now){p.shipyard=true;p.researchEnd=null}
+  if(p.order?.end<=now){
+   const {from,to,sea}=p.order;
+   if(sea&&botCount(p,'shipyard'))p.ships++;
+   if(p.provinces.has(from)&&!owned.has(to.id)&&!missions.has(to.id)&&!rivalAt(to)){
+    p.provinces.add(to.id);p.civilians+=500;p.blocked.clear();
+   }
+   p.order=null;p.expandAt=now+p.style.rest;changed=true;
+  }
+  const b=finishBotBuilding(p,now);
+  if(b&&cargo.minimum[b.id]&&cargo.services.size)cargo.sync();
+  if(b&&placement){
+   placement.center=findLot(placement.origin,placement.id,placement.moving);
+   if(!placement.pin)el('placeCenter').disabled=!placement.center;
+  }
+  if(now>=p.thinkAt){
+   if(planBotBuilding(p,now))changed=true;
+   botTurn(p,now,occupied);
+   p.thinkAt=now+p.style.think;
+  }
+  if(b)changed=true;
+  p.nextTurn=Math.min(p.thinkAt,p.order?.end??Infinity,p.plan?.end??Infinity,p.training?.end??Infinity,p.researchEnd??Infinity);
+  if(p.provinces.size>=goal)break;
+ }
+ for(const p of rivals)payBot(p,until);
+ return changed;
 }
 
 </script>
@@ -2569,6 +2816,12 @@ const diplomacy=(()=>{
     <div class="leaders">
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
+    </div>
+    <div id="botBoard">
+     <div class="botHeading"><strong id="botLevel"></strong><span id="botEconomy"></span></div>
+     <div class="botAction"><img id="nextBuilding" alt=""><div><b id="botPlan"></b><progress id="botProgress" max="1" aria-label="Building progress"></progress></div>
+      <button id="watchBot">View map</button></div>
+     <div id="botLots" aria-label="Buildings by province"></div>
     </div>
     <div id="freightPanel">
      <div><strong id="freightStatus"></strong><small id="partnerBalance"></small></div>
@@ -2614,7 +2867,7 @@ const diplomacy=(()=>{
   choice.hidden=!visible;
   war.setAttribute('aria-expanded',String(visible));
   if(visible){
-   get('warTarget').textContent='Declare war on '+current.name+' · '+current.region.country+'?';
+   get('warTarget').textContent='Declare war on '+current.name+' · '+current.country+'?';
    get('warCancel').focus();choice.scrollIntoView({block:'nearest'});
   }
  }
@@ -2628,7 +2881,7 @@ const diplomacy=(()=>{
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
   settleIncome();current.war=true;current.routes.clear();cargo.sync();
-  publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
+  publish('War',capital.country+' declared war on '+current.country+' ('+current.name+')');
   showWar(false);showRelations();update();
   status('War declared on '+current.name+'.');
  };
@@ -2658,23 +2911,63 @@ const diplomacy=(()=>{
  function showFreight(){
   if(!panel.open||!active(current))return;
   const p=current,n=p.routes.size;
-  get('freightStatus').textContent=p.war?'Freight suspended':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
-  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Local freight '+fmt(p.receipts)+' · Cargo '+fmt(p.deliveryGold);
+  get('findDepot').hidden=!p.hub;
+  get('freightStatus').textContent=p.war?'Freight suspended':!p.hub?'No trade depot yet':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
+  get('partnerBalance').textContent=p.cc+' treasury '+fmt(p.treasury)+' · Local freight '+fmt(p.receipts)+' · Cargo '+fmt(p.deliveryGold);
  }
  get('findDepot').onclick=()=>{
   const p=current;
-  if(!active(p))return;
+  if(!active(p)||!p.hub)return;
   panel.close();fly(p.hub.x,p.hub.y,Math.min(28,cam.vw/19));
-  notice(p.region.country+' · '+(p.war?'Trade closed':'Build within range on your land'));
+  notice(p.country+' · '+(p.war?'Trade closed':'Build within range on your land'));
  };
+ function watch(b){
+  if(!active(current))return;
+  const r=b?regions[b.region]:current.region;
+  panel.close();choose(r,false);
+  fly(b?.x??r.x/4,b?.y??r.y/4,Math.min(38,cam.vw/12));
+ }
+ get('watchBot').onclick=()=>watch(current.plan||current.buildings.at(-1));
+ let shownBot,shownLots;
+ function showBot(p){
+  const goal=botGoal(p),b=p.plan,now=matchElapsed()/1000;
+  const id=b?.id||(goal?.id==='research'?'shipyard':goal?.id||'house');
+  const name=structures[id][0];
+  get('playerPower').textContent=fmt(p.power);
+  get('botLevel').textContent=p.style.name+' · '+p.buildings.length+(p.buildings.length===1?' building':' buildings');
+  get('botEconomy').textContent=fmt(p.civilians)+' civilians · +'+fmt(botRate(p)+balance.freight(p.routes.size))+'/min';
+  if(get('nextBuilding').dataset.id!==id){
+   get('nextBuilding').src=sprites[id].src;get('nextBuilding').dataset.id=id;
+  }
+  const left=t=>Math.max(0,Math.ceil(t-now))+'s';
+  get('botPlan').textContent=b?'Building '+name+' · '+regions[b.region].n+' · '+left(b.end):
+   p.researchEnd?'Researching shipyards · '+left(p.researchEnd):
+   !goal?'No space for a building':
+   p.treasury>=goal.price?'Planning '+name+' · '+left(p.thinkAt):
+   (goal.upgrade?'Upgrade ':goal.id==='research'?'Research ':'Next: ')+name+' · '+fmt(p.treasury)+' / '+fmt(goal.price);
+  get('botProgress').value=b?(now-b.start)/(b.end-b.start):p.researchEnd?1-(p.researchEnd-now)/3:goal?p.treasury/goal.price:0;
+  const lots=get('botLots'),key=p.buildings.map(b=>b.region+'-'+b.id+'-'+b.level).join(',');
+  if(shownBot===p&&shownLots===key)return;
+  shownBot=p;shownLots=key;
+  lots.replaceChildren();
+  for(const item of p.buildings.slice().reverse()){
+   const button=document.createElement('button'),image=new Image(28,25);
+   image.src=sprites[item.id].src;image.alt='';
+   button.append(image,structures[item.id][0]+' LV '+item.level+' · '+regions[item.region].n);
+   button.onclick=()=>watch(item);
+   lots.append(button);
+  }
+  lots.scrollLeft=0;
+ }
  function showRelations(){
-  get('playerRegion').textContent=current.region.n+' · '+current.region.country+' · '+provinceCount(current.provinces.size);
+  showBot(current);
+  get('playerRegion').textContent=current.region.n+' · '+current.country+' · '+provinceCount(current.provinces.size);
   showFreight();
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.querySelector('b').textContent=p.name+' · '+p.provinces.size;
    row.setAttribute('aria-pressed',String(p===current));
-   row.querySelector('small').textContent=(p.ally?'Allies':p.war?'Enemy':p.region.country)+(cargo.airPartner(p)?' · Air':'');
+   row.querySelector('small').textContent=(p.ally?'Allies':p.war?'Enemy':p.country)+(cargo.airPartner(p)?' · Air':'');
    row.classList.toggle('atWar',!!p.war);
    row.classList.toggle('allied',p.ally);
   }
@@ -2710,7 +3003,6 @@ const diplomacy=(()=>{
   current=p;
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
-  get('playerPower').textContent=fmt(p.power);
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
    get(role+'Face').src=p[role].src;
@@ -2746,6 +3038,7 @@ const diplomacy=(()=>{
   refresh(p);
  }
  function reset(){
+  shownBot=null;get('botLots').replaceChildren();
   panel.close();
   for(const timer of pending.values())clearTimeout(timer);
   pending.clear();
@@ -2764,7 +3057,7 @@ const diplomacy=(()=>{
    if(!active(p))return refresh();
    if(canAlly(p)){
     p.ally=true;
-    publish('Allies',capital.country+' and '+p.region.country+' ('+p.name+') are now allies.');
+    publish('Allies',capital.country+' and '+p.country+' ('+p.name+') are now allies.');
     update();
     if(panel.open&&current===p&&form.hidden)status(p.name+' accepted your alliance request.');
    }
@@ -2809,7 +3102,7 @@ const diplomacy=(()=>{
   stock[from]-=n;current.stock[from]+=n;
   const outbound=exporting;
   if(!outbound){current.stock[to]-=n;stock[to]+=n}
-  publish('Trade',capital.country+(outbound?' exported '+goods[from]+' '+fmt(n)+' to ':' traded resources with ')+current.region.country);
+  publish('Trade',capital.country+(outbound?' exported '+goods[from]+' '+fmt(n)+' to ':' traded resources with ')+current.country);
   showStocks();toggleTrade(false);
   status(outbound?'Exported '+goods[from]+' '+fmt(n)+' to '+current.name+'.':
     'Trade complete · Sent '+goods[from]+' '+fmt(n)+' · Received '+goods[to]+' '+fmt(n));
@@ -2817,7 +3110,7 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset,showFreight,updateScores(){if(panel.open&&current)showRelations()}};
+ return {open,refresh,reset,showFreight,newStock:()=>({...startingStock}),updateScores(){if(panel.open&&current)showRelations()}};
 })();
 
 </script>
@@ -3061,8 +3354,10 @@ soldiers.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABACAYAAAD1Xam+
 const voyageTime=()=>1000*(skill.voyage||5);
 function missionTiming(r){
  const sea=!front.has(r.id);
- const base=100000/attackPower(sea)*Math.min(7,1+(owned.size-1)/4)*(3+2.5*Math.log2(1+r.km/5000));
- const sailingTime=sea?voyageTime():0;
+ return travelTime(r,owned.size,attackPower(sea),sea?voyageTime():0);
+}
+function travelTime(r,count,power,sailingTime){
+ const base=100000/power*Math.min(7,1+(count-1)/4)*(3+2.5*Math.log2(1+r.km/5000));
  // Lengthen the march without shortening the time spent securing the province.
  const marchTime=Math.max(5000,base*.85),holdTime=base*.45;
  return {sailingTime,marchTime,holdTime,duration:sailingTime+marchTime+holdTime};
@@ -3114,15 +3409,17 @@ function clearMissions(){
 }
 // Include orders completed by the deadline even when animation frames were suspended.
 function settleCaptures(cutoff){
- for(const [id,m] of missions){
-  if(m.start+m.duration>cutoff)continue;
+ if(!missions.size)return;
+ const due=[...missions.values()].filter(m=>m.start+m.duration<=cutoff);
+ for(const m of due.sort((a,b)=>(a.start+a.duration)-(b.start+b.duration))){
+  settleThrough(m.start+m.duration-started);
   if(m.route)tech.ships++;
   if(m.back){
    const returned=Math.max(0,Math.min(m.back,troopLimit()-troops-(training?.count||0)));
    troops+=returned;civilians+=m.back-returned;
   }
   if(lab.open)showProjects();
-  missions.delete(id);m.card.remove();claim(m.to);
+  missions.delete(m.to.id);m.card.remove();claim(m.to);
   if(finished)return;
  }
 }
@@ -3393,12 +3690,6 @@ const cargo=(()=>{
  const services=new Map(),paths=new Map();
  let clock=0,earned=0,delivered=0,latest=null;
  const dock=r=>({x:r.port%cam.width+.5,y:Math.floor(r.port/cam.width)+.5});
- function register(p){
-  p.deliveryGold??=0;
-  // Each simulated coastal operator has one physical port, independent
-  // of its inland trade depot. Only actual airport depots serve flights.
-  p.harbor=p.region.port?{id:'shipyard',...dock(p.region)}:null;
- }
  function terminal(b,r,partner=null){
   return {b,r,partner,point:b.id==='shipyard'?dock(r):{x:b.x,y:b.y}};
  }
@@ -3412,8 +3703,7 @@ const cargo=(()=>{
   }
   for(const p of rivals){
    if(p.war)continue;
-   const dest=from.b.id==='shipyard'?p.harbor:p.hub;
-   if(dest?.id===from.b.id)consider(terminal(dest,p.region,p));
+   for(const b of p.buildings)if(b.id===from.b.id)consider(terminal(b,regions[b.region],p));
   }
   for(const service of services.values())consider(service.from);
   const near=(a,b)=>a.distance-b.distance;
@@ -3448,7 +3738,7 @@ const cargo=(()=>{
  }
  function schedule(service){
   const {from,foreign,local,turn}=service;
-  const home=domesticSlot(foreign.length,turn);
+  const home=domesticSlot(new Set(foreign.map(v=>v.to.partner)).size,turn);
   // Keep regular traffic regional. Every fifth sailing/flight offers
   // a longer route without locking any eligible operator out of rotation.
   const regional=foreign.length>4&&turn%5!==3;
@@ -3526,7 +3816,7 @@ const cargo=(()=>{
   services.clear();paths.clear();clock=earned=delivered=0;latest=null;
   transportView.reset();
  }
- return {services,register,sync,advance,reset,minimum,dock,preview,airPartner,
+ return {services,sync,advance,reset,minimum,dock,preview,airPartner,
   get clock(){return clock},get earned(){return earned},get delivered(){return delivered},get latest(){return latest}};
 })();
 
@@ -3833,10 +4123,16 @@ function hideLists(){
  el('near').setAttribute('aria-expanded','false');
 }
 const captureCost=balance.captureTroops,maxMissions=2;
+function buildingNames(items){
+ const counts=new Map();
+ for(const {id} of items)counts.set(id,(counts.get(id)||0)+1);
+ return [...counts].map(([id,n])=>structures[id][0]+(n>1?' ×'+n:'')).join(', ');
+}
 function update(){
  updateEconomy();
  const r=selected,info=r||last;
  const allowed=canTake(r),near=available(),player=rivalAt(r);
+ el('botSettings').hidden=!!capital;
  el('research').hidden=!hasBuilding('lab');
  el('inspect').hidden=!player;
  if(player){
@@ -3870,6 +4166,10 @@ function update(){
  if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
  if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
  if(busy)detail='Both missions are active. Wait for one to finish.';
+ if(player&&allowed&&!busy&&deployable&&troops>=cost){
+  const local=player.buildings.filter(b=>b.region===r.id);
+  if(local.length)detail+=' · Gain '+buildingNames(local);
+ }
  text('detail',detail);
  el('cancel').hidden=!r;
  el('near').hidden=!near.length&&!canSail;
@@ -3910,15 +4210,15 @@ function capture(){
  selected=null;update();
 }
 function claim(r){
- if(finished)return;
- if(capital&&owned.size)settleIncome();
- removeRival(r);
+ if(finished||owned.has(r.id))return;
  owned.add(r.id);front.delete(r.id);settleProvince();
+ const acquired=removeRival(r);
+ const gain=acquired.length?' · Gained '+buildingNames(acquired):'';
  for(const id of r.adj)if(!owned.has(id))front.add(id);
- publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
+ publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+gain+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
  if(owned.size>=goal){finishMatch();return}
- notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n+gain);
  if(dialog.open&&el('yes').onclick)roundSummary();
 }
 function matchElapsed(){
@@ -3932,10 +4232,8 @@ function tickMatch(){
   settleCaptures(started+matchDuration);
   if(finished)return;
  }
- if(advanceRivals(elapsed,goal)){
-  diplomacy.updateScores();
-  if(selected)update();else render();
- }
+ settleIncome();
+ diplomacy.updateScores();
  if(!left||rivals.some(p=>p.provinces.size>=goal))finishMatch();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickMatch()});
@@ -3977,7 +4275,7 @@ function report(exit){
  other.onclick=null;other.textContent='Cancel';
  cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
- diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
+ diplomacy.reset();rivals.length=0;builtLots.clear();el('rivalMarks').replaceChildren();
  if(!exit){
   sites.clear();troops=startingTroops;
   owned.clear();front.clear();capital=selected=last=null;
@@ -4065,8 +4363,10 @@ el('leave').onclick=()=>ask(true);
 el('help').onclick=()=>{
  text('heading','Province Conquest');
  text('explanation',[
-  '1. Tap a province or search by name, then plant your flag.',
+  '1. Pick Easy, Normal or Hard under Bots. Select a province, then plant your flag. All 49 bots start with the same resources as you.',
+  'Open Diplomacy and select a player to see their next building and progress. Tap View map to watch construction or pick a finished building to find it.',
   '2. Use Army to station or recall troops. Choose a mint-green neighbor and send 200 troops from reserves or an adjacent garrison. Capture starts on arrival. Up to two missions can run together.',
+  'Capture a rival province to keep its completed buildings and their levels. Unfinished construction is cancelled.',
   '3. Fit the entire lot in one gold province. Leave the larger of the two gaps between buildings. The Buildings menu shows how long you need at your current income. Use the menu or place the same type on top to upgrade. Upgrades cost 100 × current level² × the multiplier for that type.',
   'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',

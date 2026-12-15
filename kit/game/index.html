@@ -36,6 +36,14 @@
  <section id="view">
   <canvas id="map" aria-label="Province map. Drag to pan. Scroll or pinch to zoom, or search for a province."></canvas>
   <div id="rivalMarks"></div>
+  <section id="botSettings" class="hud" aria-label="Bot difficulty">
+   <strong>Bots</strong>
+   <div role="group" aria-label="Difficulty">
+    <button data-skill="easy" aria-pressed="false">Easy</button>
+    <button data-skill="normal" aria-pressed="true">Normal</button>
+    <button data-skill="hard" aria-pressed="false">Hard</button>
+   </div>
+  </section>
   <canvas id="army" aria-hidden="true"></canvas>
   <button class="hud" id="newsBar" aria-haspopup="dialog" hidden><b>World News</b><span id="headline" aria-live="polite"></span><i data-i="list"></i></button>
   <section id="operations" aria-label="Capture in progress"></section>
@@ -211,6 +219,7 @@
 <script src="infrastructure.js"></script>
 <script src="economy.js"></script>
 <script src="rivals.js"></script>
+<script src="bots.js"></script>
 <script src="diplomacy.js"></script>
 <script src="research.js"></script>
 <script src="sea.js"></script>

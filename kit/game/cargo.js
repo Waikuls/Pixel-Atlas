@@ -4,12 +4,6 @@ const cargo=(()=>{
  const services=new Map(),paths=new Map();
  let clock=0,earned=0,delivered=0,latest=null;
  const dock=r=>({x:r.port%cam.width+.5,y:Math.floor(r.port/cam.width)+.5});
- function register(p){
-  p.deliveryGold??=0;
-  // Each simulated coastal operator has one physical port, independent
-  // of its inland trade depot. Only actual airport depots serve flights.
-  p.harbor=p.region.port?{id:'shipyard',...dock(p.region)}:null;
- }
  function terminal(b,r,partner=null){
   return {b,r,partner,point:b.id==='shipyard'?dock(r):{x:b.x,y:b.y}};
  }
@@ -23,8 +17,7 @@ const cargo=(()=>{
   }
   for(const p of rivals){
    if(p.war)continue;
-   const dest=from.b.id==='shipyard'?p.harbor:p.hub;
-   if(dest?.id===from.b.id)consider(terminal(dest,p.region,p));
+   for(const b of p.buildings)if(b.id===from.b.id)consider(terminal(b,regions[b.region],p));
   }
   for(const service of services.values())consider(service.from);
   const near=(a,b)=>a.distance-b.distance;
@@ -59,7 +52,7 @@ const cargo=(()=>{
  }
  function schedule(service){
   const {from,foreign,local,turn}=service;
-  const home=domesticSlot(foreign.length,turn);
+  const home=domesticSlot(new Set(foreign.map(v=>v.to.partner)).size,turn);
   // Keep regular traffic regional. Every fifth sailing/flight offers
   // a longer route without locking any eligible operator out of rotation.
   const regional=foreign.length>4&&turn%5!==3;
@@ -137,6 +130,6 @@ const cargo=(()=>{
   services.clear();paths.clear();clock=earned=delivered=0;latest=null;
   transportView.reset();
  }
- return {services,register,sync,advance,reset,minimum,dock,preview,airPartner,
+ return {services,sync,advance,reset,minimum,dock,preview,airPartner,
   get clock(){return clock},get earned(){return earned},get delivered(){return delivered},get latest(){return latest}};
 })();

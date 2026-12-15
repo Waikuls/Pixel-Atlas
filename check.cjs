@@ -279,7 +279,17 @@ async function development(p){
  }),[[100,400,900,1600],500,3,true,899,true,true]);
  await p.click('#players');await p.click('#exportGoods');
  assert(await p.isHidden('#tradeForm'),'A depot without an airport cannot receive air exports');
- const receiver=await p.evaluate(()=>cargo.airPartner().id);
+ // No foreign airport exists at the start. Fund one real partner terminal.
+ const receiver=await p.evaluate(()=>{
+  for(const bot of rivals.slice(1)){
+   const lot=botLot(bot,'airport');
+   if(!lot)continue;
+   bot.treasury+=balance.build.airport;
+   bot.plan={...lot,end:0};finishBotBuilding(bot,0);cargo.sync();
+   if(cargo.airPartner())return cargo.airPartner().id;
+  }
+  throw Error('No eligible airport');
+ });
  await p.click('#delegations [data-player="'+receiver+'"]');
  const previous=await p.locator('#theirStock td').allTextContents();
  await p.click('#exportGoods');
@@ -370,7 +380,8 @@ async function development(p){
   return m.capturing&&m.card.textContent.includes('Capturing')&&!owned.has(m.to.id);
  }));
  await p.clock.fastForward(18000);
- assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,855,5500]);
+ const housing=await p.evaluate(()=>(sites.get(last.id)||[]).reduce((sum,b)=>sum+(b.id==='house'?250*b.level:0),0));
+ assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,855,5500+housing]);
  await p.click('#research');await p.click('[data-project="tank"]');await p.click('#closeLab');
  await p.click('#strength');await p.click('#placeRecruit');
  await p.click('#restart');await p.click('#yes');await p.clock.fastForward(10000);

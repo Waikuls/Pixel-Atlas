@@ -28,6 +28,12 @@ const diplomacy=(()=>{
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
     </div>
+    <div id="botBoard">
+     <div class="botHeading"><strong id="botLevel"></strong><span id="botEconomy"></span></div>
+     <div class="botAction"><img id="nextBuilding" alt=""><div><b id="botPlan"></b><progress id="botProgress" max="1" aria-label="Building progress"></progress></div>
+      <button id="watchBot">View map</button></div>
+     <div id="botLots" aria-label="Buildings by province"></div>
+    </div>
     <div id="freightPanel">
      <div><strong id="freightStatus"></strong><small id="partnerBalance"></small></div>
      <button id="findDepot">View depot</button>
@@ -72,7 +78,7 @@ const diplomacy=(()=>{
   choice.hidden=!visible;
   war.setAttribute('aria-expanded',String(visible));
   if(visible){
-   get('warTarget').textContent='Declare war on '+current.name+' · '+current.region.country+'?';
+   get('warTarget').textContent='Declare war on '+current.name+' · '+current.country+'?';
    get('warCancel').focus();choice.scrollIntoView({block:'nearest'});
   }
  }
@@ -86,7 +92,7 @@ const diplomacy=(()=>{
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
   settleIncome();current.war=true;current.routes.clear();cargo.sync();
-  publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
+  publish('War',capital.country+' declared war on '+current.country+' ('+current.name+')');
   showWar(false);showRelations();update();
   status('War declared on '+current.name+'.');
  };
@@ -116,23 +122,63 @@ const diplomacy=(()=>{
  function showFreight(){
   if(!panel.open||!active(current))return;
   const p=current,n=p.routes.size;
-  get('freightStatus').textContent=p.war?'Freight suspended':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
-  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Local freight '+fmt(p.receipts)+' · Cargo '+fmt(p.deliveryGold);
+  get('findDepot').hidden=!p.hub;
+  get('freightStatus').textContent=p.war?'Freight suspended':!p.hub?'No trade depot yet':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
+  get('partnerBalance').textContent=p.cc+' treasury '+fmt(p.treasury)+' · Local freight '+fmt(p.receipts)+' · Cargo '+fmt(p.deliveryGold);
  }
  get('findDepot').onclick=()=>{
   const p=current;
-  if(!active(p))return;
+  if(!active(p)||!p.hub)return;
   panel.close();fly(p.hub.x,p.hub.y,Math.min(28,cam.vw/19));
-  notice(p.region.country+' · '+(p.war?'Trade closed':'Build within range on your land'));
+  notice(p.country+' · '+(p.war?'Trade closed':'Build within range on your land'));
  };
+ function watch(b){
+  if(!active(current))return;
+  const r=b?regions[b.region]:current.region;
+  panel.close();choose(r,false);
+  fly(b?.x??r.x/4,b?.y??r.y/4,Math.min(38,cam.vw/12));
+ }
+ get('watchBot').onclick=()=>watch(current.plan||current.buildings.at(-1));
+ let shownBot,shownLots;
+ function showBot(p){
+  const goal=botGoal(p),b=p.plan,now=matchElapsed()/1000;
+  const id=b?.id||(goal?.id==='research'?'shipyard':goal?.id||'house');
+  const name=structures[id][0];
+  get('playerPower').textContent=fmt(p.power);
+  get('botLevel').textContent=p.style.name+' · '+p.buildings.length+(p.buildings.length===1?' building':' buildings');
+  get('botEconomy').textContent=fmt(p.civilians)+' civilians · +'+fmt(botRate(p)+balance.freight(p.routes.size))+'/min';
+  if(get('nextBuilding').dataset.id!==id){
+   get('nextBuilding').src=sprites[id].src;get('nextBuilding').dataset.id=id;
+  }
+  const left=t=>Math.max(0,Math.ceil(t-now))+'s';
+  get('botPlan').textContent=b?'Building '+name+' · '+regions[b.region].n+' · '+left(b.end):
+   p.researchEnd?'Researching shipyards · '+left(p.researchEnd):
+   !goal?'No space for a building':
+   p.treasury>=goal.price?'Planning '+name+' · '+left(p.thinkAt):
+   (goal.upgrade?'Upgrade ':goal.id==='research'?'Research ':'Next: ')+name+' · '+fmt(p.treasury)+' / '+fmt(goal.price);
+  get('botProgress').value=b?(now-b.start)/(b.end-b.start):p.researchEnd?1-(p.researchEnd-now)/3:goal?p.treasury/goal.price:0;
+  const lots=get('botLots'),key=p.buildings.map(b=>b.region+'-'+b.id+'-'+b.level).join(',');
+  if(shownBot===p&&shownLots===key)return;
+  shownBot=p;shownLots=key;
+  lots.replaceChildren();
+  for(const item of p.buildings.slice().reverse()){
+   const button=document.createElement('button'),image=new Image(28,25);
+   image.src=sprites[item.id].src;image.alt='';
+   button.append(image,structures[item.id][0]+' LV '+item.level+' · '+regions[item.region].n);
+   button.onclick=()=>watch(item);
+   lots.append(button);
+  }
+  lots.scrollLeft=0;
+ }
  function showRelations(){
-  get('playerRegion').textContent=current.region.n+' · '+current.region.country+' · '+provinceCount(current.provinces.size);
+  showBot(current);
+  get('playerRegion').textContent=current.region.n+' · '+current.country+' · '+provinceCount(current.provinces.size);
   showFreight();
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.querySelector('b').textContent=p.name+' · '+p.provinces.size;
    row.setAttribute('aria-pressed',String(p===current));
-   row.querySelector('small').textContent=(p.ally?'Allies':p.war?'Enemy':p.region.country)+(cargo.airPartner(p)?' · Air':'');
+   row.querySelector('small').textContent=(p.ally?'Allies':p.war?'Enemy':p.country)+(cargo.airPartner(p)?' · Air':'');
    row.classList.toggle('atWar',!!p.war);
    row.classList.toggle('allied',p.ally);
   }
@@ -168,7 +214,6 @@ const diplomacy=(()=>{
   current=p;
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
-  get('playerPower').textContent=fmt(p.power);
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
    get(role+'Face').src=p[role].src;
@@ -204,6 +249,7 @@ const diplomacy=(()=>{
   refresh(p);
  }
  function reset(){
+  shownBot=null;get('botLots').replaceChildren();
   panel.close();
   for(const timer of pending.values())clearTimeout(timer);
   pending.clear();
@@ -222,7 +268,7 @@ const diplomacy=(()=>{
    if(!active(p))return refresh();
    if(canAlly(p)){
     p.ally=true;
-    publish('Allies',capital.country+' and '+p.region.country+' ('+p.name+') are now allies.');
+    publish('Allies',capital.country+' and '+p.country+' ('+p.name+') are now allies.');
     update();
     if(panel.open&&current===p&&form.hidden)status(p.name+' accepted your alliance request.');
    }
@@ -267,7 +313,7 @@ const diplomacy=(()=>{
   stock[from]-=n;current.stock[from]+=n;
   const outbound=exporting;
   if(!outbound){current.stock[to]-=n;stock[to]+=n}
-  publish('Trade',capital.country+(outbound?' exported '+goods[from]+' '+fmt(n)+' to ':' traded resources with ')+current.region.country);
+  publish('Trade',capital.country+(outbound?' exported '+goods[from]+' '+fmt(n)+' to ':' traded resources with ')+current.country);
   showStocks();toggleTrade(false);
   status(outbound?'Exported '+goods[from]+' '+fmt(n)+' to '+current.name+'.':
     'Trade complete · Sent '+goods[from]+' '+fmt(n)+' · Received '+goods[to]+' '+fmt(n));
@@ -275,5 +321,5 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset,showFreight,updateScores(){if(panel.open&&current)showRelations()}};
+ return {open,refresh,reset,showFreight,newStock:()=>({...startingStock}),updateScores(){if(panel.open&&current)showRelations()}};
 })();

@@ -21,6 +21,18 @@ go(async p=>{
    const r=all.find(r=>r.n===province);
    choose(r,false);capture();clearInterval(incomeClock);
    check(rivals.length===49,'Expected the player and 49 simulated countries');
+   // Isolate delivery accounting from the bot clock. Fund completed,
+   // geographically valid terminals without changing the starting balance.
+   clearInterval(matchClock);
+   for(const [i,p] of rivals.entries()){
+    for(const id of ['shipyard','airport']){
+     if(id==='airport'&&i%3!==2)continue;
+     const lot=botLot(p,id);
+     if(!lot)continue;
+     p.plan={...lot,end:0};p.treasury+=balance.build[id];
+     check(finishBotBuilding(p,0),'Build partner terminal');
+    }
+   }
    treasury=80000;tech.shipyard=1;return r;
   }
   function build(r,id,moving,origin){
@@ -60,10 +72,8 @@ go(async p=>{
    tick(interrupted.duration-1);
    openDiplomacy(interrupted.to.partner);el('war').click();el('warConfirm').click();el('closeDiplomacy').click();
    tick(1);check(s.trip!==interrupted&&cargo.delivered===1&&s.trip?.to.partner!==interrupted.to.partner,'War cancels before settlement');
-   const target=s.trip.to.partner;
-   claim(target.region);check(!rivals.includes(target)&&s.trip.to.partner!==target,'Captured destination removed');
    const next=s.trip;
-   tick(next.duration-1);
+   tick(next.end-cargo.clock-1);
    const other=all.find(r=>r.n==='Western Australia');
    claim(other);build(other,id,b,r);tick(1);
    check(s.trip!==next&&cargo.delivered===1,'Move aborts stale payment');
@@ -91,6 +101,16 @@ go(async p=>{
    check(!cargo.delivered&&[...cargo.services.values()].every(s=>!s.trip),'Nearby terminals must remain idle, even without foreign partners');
    report(false);
   }
+  // Capture is a separate scenario: the acquired terminal now earns its own income.
+  for(const id of ['shipyard','airport']){
+   const r=start(),s=cargo.services.get(build(r,id)),target=s.trip.to.partner;
+   const dest=target.region;
+   claim(dest);
+   check(!rivals.includes(target)&&s.trip?.to.partner!==target,'Captured destination removed');
+   const terminal=sites.get(dest.id).find(b=>b.id===id);
+   check(cargo.services.has(terminal)&&!s.foreign.some(v=>v.to.partner===target),'Acquired a working terminal');
+   report(false);
+  }
   // A rival that loses its capital may keep playing from an inland province.
   for(const id of ['shipyard','airport']){
    const r=start(),service=cargo.services.get(build(r,id)),old=service.trip;
@@ -98,7 +118,7 @@ go(async p=>{
    partner.provinces.add(inland.id);
    partner.deliveryGold=17;
    claim(partner.region);
-   check(rivals.includes(partner)&&partner.region===inland&&!partner.harbor,'Relocate terminal to surviving province');
+   check(rivals.includes(partner)&&partner.region===inland&&!partner.buildings.length&&!partner.hub,'Move capital without duplicating terminals');
    check(partner.deliveryGold===17,'Keep prior delivery revenue on relocation');
    check(service.trip!==old&&!service.foreign.some(v=>v.to.b===old.to.b),'Retire route to old capital');
    report(false);

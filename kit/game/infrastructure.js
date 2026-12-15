@@ -2,7 +2,7 @@
 // All building centers use world coordinates. The economy and the map share
 // this graph, with one undirected edge per pair, even across province borders.
 const infrastructure=(()=>{
- const depotSize=2,radius=8;
+ const radius=8;
  let edges=[];
  const lanes=[];
  const links=()=>edges.length;
@@ -10,32 +10,12 @@ const infrastructure=(()=>{
  const touchesRadius=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2<=radius**2;
  const routes=()=>rivals.reduce((sum,p)=>sum+(p.war?0:p.routes.size),0);
  const freight=()=>rivals.reduce((sum,p)=>sum+(p.war?0:balance.freight(p.routes.size)),0);
- const hubAt=(point,dx=depotSize/2,dy=dx)=>rivals.find(p=>Math.abs(p.hub.x-point.x)<dx&&Math.abs(p.hub.y-point.y)<dy);
- function register(p,index){
-  Object.assign(p,{routes:new Set(),treasury:balance.initial,receipts:0,carry:0});
-  relocate(p,['factory','mine','airport'][index%3]);
- }
- function relocate(p,id=p.hub.id){
-  const r=p.region;
-  // Put the depot just inside the boundary facing the capital. All checks
-  // use the actual land mask and province, even for narrow coastal regions.
-  const hub={id,x:r.x/4,y:r.y/4};
-  const dx=capital.x-r.x,dy=capital.y-r.y,len=Math.hypot(dx,dy);
-  const extent=Math.hypot(r.box[2]-r.box[0],r.box[3]-r.box[1]);
-  let edge;
-  for(let d=Math.min(len,extent);d>0;d-=2){
-   const x=r.x+dx*d/len,y=r.y+dy*d/len;
-   if(!cam.isLand(x/4,y/4)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
-   if(hubAt({x:x/4,y:y/4},depotSize))continue;
-   if(!edge)edge={x:x/4,y:y/4};
-   // Leave space for the sprite and for construction at a small capital.
-   if(Math.abs(capital.x-x)<depotSize*4&&Math.abs(capital.y-y)<depotSize*4)continue;
-   hub.x=x/4;hub.y=y/4;
-   if(Math.hypot(hub.x-edge.x,hub.y-edge.y)>=depotSize/2)break;
-  }
-  p.hub=hub;
+ // A foreign trade route only exists while the partner owns a real depot.
+ function refreshDepot(p){
+  p.hub=p.buildings.find(b=>['factory','mine','airport'].includes(b.id));
   p.routes.clear();
-  if(!p.war)for(const building of nearby(hub))if(!cargo.minimum[building.id])p.routes.add(building);
+  if(!p.hub||p.war)return;
+  for(const b of nearby(p.hub))if(!cargo.minimum[b.id])p.routes.add(b);
  }
  function payPartners(ticks){
   for(const p of rivals){
@@ -60,7 +40,7 @@ const infrastructure=(()=>{
  function connect(building){
   for(const p of rivals){
    p.routes.delete(building);
-   if(!cargo.minimum[building.id]&&!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
+   if(p.hub&&!cargo.minimum[building.id]&&!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
   }
   edges=edges.filter(pair=>!touches(pair,building));
   for(const other of nearby(building,building))edges.push([building,other]);
@@ -79,7 +59,7 @@ const infrastructure=(()=>{
  function describe(b){
   const n=b?degree(b):0;
   const marginal=balance.bonus(links()+1)-bonus();
-  const partners=rivals.filter(p=>!p.war&&p.routes.has(b)).map(p=>p.region.cc);
+  const partners=rivals.filter(p=>!p.war&&p.routes.has(b)).map(p=>p.cc);
   text('infraDesign',b?count(n)+' · '+perMinute(bonus()-balance.bonus(links()-n))+(partners.length?' · Freight '+partners.join(', '):''):'Next link '+perMinute(marginal));
  }
  // Compare the proposed links with those that would be removed by a move.
@@ -92,7 +72,7 @@ const infrastructure=(()=>{
   const partners=[];
   let change=0,lost=false;
   for(const p of rivals){
-   if(p.war)continue;
+   if(p.war||!p.hub)continue;
    const inRange=!cargo.minimum[placement.id]&&touchesRadius(p.hub,plan.point);
    if(inRange)partners.push(p);
    const diff=Number(inRange)-Number(p.routes.has(item));
@@ -113,7 +93,7 @@ const infrastructure=(()=>{
   if(el('infraNearby').textContent!==message)text('infraNearby',message);
   el('freightPreview').hidden=!info||(!info.partners.length&&!info.change);
   if(!el('freightPreview').hidden){
-   const codes=info.partners.map(p=>p.region.cc);
+   const codes=info.partners.map(p=>p.cc);
    text('routePreview',info.lost?'Net freight':codes.length===1?codes[0]+' · each':codes.length+' partners');
    text('freightDelta',perMinute(info.change));
   }
@@ -178,7 +158,7 @@ const infrastructure=(()=>{
   }
   // Gold is reserved for freight. Two moving parcels show two-way flow.
   for(const p of rivals){
-   if(p.war)continue;
+   if(p.war||!p.hub)continue;
    const hub=pos(p.hub);
    if(!visible(hub))continue;
    const lane=(item,draft)=>{
@@ -197,5 +177,5 @@ const infrastructure=(()=>{
   }
   ctx.restore();
  }
- return {register,relocate,hubAt,routes,freight,payPartners,links,bonus,connect,clear,summary,describe,draw,drawParcels,preview,radius};
+ return {refreshDepot,routes,freight,payPartners,links,bonus,connect,clear,summary,describe,draw,drawParcels,preview,radius};
 })();

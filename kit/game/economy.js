@@ -42,13 +42,32 @@ function updateEconomy(){
  el('trainees').hidden=!training;
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
+function creditIncome(until){
+ const ticks=Math.floor((until-lastIncome)/1000);
+ if(ticks<=0)return;
+ [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
+ cargo.advance(ticks);
+ infrastructure.payPartners(ticks);
+ lastIncome+=ticks*1000;
+}
 function settleIncome(){
- const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
- if(ticks>0){
-  [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
-  cargo.advance(ticks);
-  infrastructure.payPartners(ticks);
-  lastIncome+=ticks*1000;
+ if(!capital||finished)return;
+ const elapsed=Math.min(matchElapsed(),matchDuration);
+ // A paused tab can resume with several completed captures. Apply those
+ // changes of ownership at their deadlines before crediting the rest.
+ if(missions.size)settleCaptures(started+elapsed);
+ if(!finished)settleThrough(elapsed);
+}
+function settleThrough(elapsed){
+ const second=Math.floor(elapsed/1000),now=started+elapsed,previous=lastIncome;
+ let changed=false;
+ if(second>lastBotSecond){
+  lastBotSecond=second;
+  changed=advanceRivals(elapsed,goal);
+ }
+ creditIncome(started+elapsed);
+ const ticks=lastIncome!==previous;
+ if(ticks){
   if(lab.open&&!project)showProjects();
   if(workshop.open)showPrice();
   if(isPlacing())render();
@@ -59,11 +78,12 @@ function settleIncome(){
   training=null;
   if(workshop.open&&kind==='camp')selectDesign(kind);
   update();
- }else if(ticks||training)updateEconomy();
+ }else if(ticks||training||changed)updateEconomy();
+ if(changed){if(selected)update();else render()}
 }
 function settleProvince(){
  if(owned.size===1){
-  lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
+  lastIncome=started;incomeClock=setInterval(settleIncome,250);
   civilians=balance.population;treasury=balance.initial;remainder=0;
  }else{
   civilians+=500;

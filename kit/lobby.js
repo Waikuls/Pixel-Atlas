@@ -373,6 +373,7 @@ function settings(){
 function help(){
  show('help','How to play',[
  ['flag','Pick a starting province','Search for a country or province, or tap the map to see its borders. Plant your flag when you’re ready.'],
+ ['team','Watch your rivals','Choose a bot difficulty before planting your flag. All 49 rivals start with the same resources as you. Open Diplomacy to follow construction. Capture a province to keep its finished buildings and levels.'],
  ['task','Expand your gold territory','Use Army to station troops. Send 200 from reserves or a nearby garrison to a mint-green province. Capture starts on arrival.'],
  ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians generate income or train as troops. Level 5 barracks activate your marshal’s skill.'],
  ['task','Build infrastructure','Place buildings within the circle to connect them. Each extra copy increases build and upgrade prices for that type up to 2.5×. Gold routes to foreign depots pay both countries. Tap Treasury to check your income.'],

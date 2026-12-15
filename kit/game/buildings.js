@@ -1,7 +1,7 @@
 'use strict';
 const startingTroops=1000,reinforcements=500;
 let troops=startingTroops;
-const sites=new Map();
+const sites=new Map(),builtLots=new Set();
 const workshop=el('construction');
 const structures={
  house:['House','Community','Adds 250 civilians per level','assets/buildings/house.png'],
@@ -25,15 +25,18 @@ function copies(id){
 const buildPrice=id=>balance.price(id,copies(id));
 const upgradeCost=b=>balance.upgrade(b.level,copies(b.id));
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
+function activateCommander(b){
+ if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
+  skill=marshalSkills[commander];
+  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
+ }
+}
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
  b.level++;
  if(b.id==='house')civilians+=250;
- if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
-  skill=marshalSkills[commander];
-  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
- }
+ activateCommander(b);
  return true;
 }
 function marshalPassive(){
@@ -63,7 +66,7 @@ function showPrice(){
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
- if(b.id==='shipyard')text('siteStatus',!portOfDeparture()?'Capture a coastal province to sail.':tech.ships?'Ships ready '+tech.ships+' · See Available for coastal targets.':'Ships away. Build another in Research or wait for a return.');
+ if(b.id==='shipyard')text('siteStatus',!tech.shipyard?'Cargo port owned. Research shipyards to build ships.':!portOfDeparture()?'Capture a coastal province to sail.':tech.ships?'Ships ready '+tech.ships+' · See Available for coastal targets.':'Ships away. Build another in Research or wait for a return.');
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
  button.disabled=maxLevel(b)||treasury<cost;
@@ -206,9 +209,9 @@ function placementZoom(id){
 }
 function beginPlacement(moving){
  workshop.close();
- if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
+ if(!site||!owned.has(site.id)||!moving&&kind==='shipyard'&&!tech.shipyard)return;
  placement={id:kind,origin:site,moving,training:trainingView};
- placement.center=centerPlan();
+ placement.center=findLot(site,kind,moving);
  text('placeCenter',placement.id==='shipyard'?'Place near port':'Place at center');
  el('placeCenter').disabled=!placement.center;
  el('game').classList.add('placeActive');
@@ -254,18 +257,19 @@ function snapLot(point,id){
  const {w,h}=lots[id];
  return {x:(Math.round(point.x*4-w/2)+w/2)/4,y:(Math.round(point.y*4-h/2)+h/2)/4};
 }
-function lotError(region,point,id,moving){
+function lotError(region,point,id,moving,neighbors=builtLots){
  const {w,h}=lots[id];
  if(id==='shipyard'){
   if(!region.port)return 'Shipyards require a coastal province.';
   const water=cargo.dock(region);
   if(Math.hypot(water.x-point.x,water.y-point.y)>8)return 'Build near the coastal dock or use the port button.';
  }
- if(infrastructure.hubAt(point,w/8+1,h/8+1))return 'Leave room for the trade depot.';
  if(!borders.containsRect(region,point.x*4-w/2,point.y*4-h/2,w,h))
   return 'The whole lot must fit inside one gold province.';
- for(const items of sites.values())for(const b of items){
+ // The same lot, border and setback rules apply to every owner.
+ for(const b of neighbors){
   if(b===moving)continue;
+  if(Math.abs(point.x-b.x)>6||Math.abs(point.y-b.y)>6)continue;
   const other=lots[b.id],space=requiredGap(id,b.id);
   const dx=Math.abs(point.x-b.x)*4-(w+other.w)/2;
   const dy=Math.abs(point.y-b.y)*4-(h+other.h)/2;
@@ -308,10 +312,29 @@ function buildingClick(x,y,touch){
  if(cam.scale<=borderStart())return false;
  const marker=buildingAtScreen(x,y,touch);
  if(!marker)return false;
- if(marker.count>1)fly(marker.item.x,marker.item.y,22);
+ if(marker.count>1)fly(marker.item.x,marker.item.y,Math.max(22,cam.scale*2));
  else if(marker.partner)openDiplomacy(marker.partner);
  else openBuildings(false,regions[marker.region],marker.item);
  return true;
+}
+function addToProvince(region,b){
+ if(!sites.has(region.id))sites.set(region.id,[]);
+ sites.get(region.id).push(b);
+ builtLots.add(b);
+ infrastructure.connect(b);
+}
+function inheritBuildings(region,buildings){
+ for(const b of buildings){
+  // Transfer the existing lot, keeping coordinates and upgrades. Foreign
+  // terminal references must expire, even if this becomes a domestic route.
+  const building={id:b.id,level:b.level,x:b.x,y:b.y};
+  builtLots.delete(b);
+  addToProvince(region,building);
+  if(b.id==='house')civilians+=250*b.level;
+  activateCommander(building);
+ }
+ if(workshop.open)selectDesign(kind);
+ if(lab.open)showProjects();
 }
 function commitBuilding({region,point,upgrade}){
  const {id,moving,origin,training}=placement;
@@ -329,9 +352,7 @@ function commitBuilding({region,point,upgrade}){
    if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
   }
   building.x=point.x;building.y=point.y;
-  if(!sites.has(region.id))sites.set(region.id,[]);
-  sites.get(region.id).push(building);
-  infrastructure.connect(building);
+  addToProvince(region,building);
   if(cargo.minimum[id])cargo.sync(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
@@ -352,20 +373,21 @@ function placeAtCenter(){
  commitBuilding(plan);
  fly(x,y,zoom);
 }
-function centerPlan(){
- const {origin:r,moving,id}=placement;
+function findLot(r,id,moving,anchor,limitRadius=Infinity){
  const {w,h}=lots[id];
  const [left,top,right,bottom]=r.box;
  if(id==='shipyard'&&!r.port)return;
- const center=snapLot(id==='shipyard'?cargo.dock(r):{x:r.x/4,y:r.y/4},id);
- const maxRadius=id==='shipyard'?32:Math.max(right-left,bottom-top);
+ const center=snapLot(id==='shipyard'?cargo.dock(r):anchor||{x:r.x/4,y:r.y/4},id);
+ const maxRadius=id==='shipyard'?32:Math.min(limitRadius,Math.max(right-left,bottom-top));
+ const range=maxRadius/4+6;
+ const neighbors=[...builtLots].filter(b=>Math.abs(b.x-center.x)<=range&&Math.abs(b.y-center.y)<=range);
  if(right-left>=w&&bottom-top>=h&&r.size>=w*h){
   for(let radius=0;radius<=maxRadius;radius++){
    for(let dy=-radius;dy<=radius;dy++){
     const step=Math.abs(dy)===radius?1:2*radius;
     for(let dx=-radius;dx<=radius;dx+=step){
      const point={x:center.x+dx/4,y:center.y+dy/4};
-     if(lotError(r,point,id,moving))continue;
+     if(lotError(r,point,id,moving,neighbors))continue;
      return {region:r,point};
     }
    }
@@ -409,7 +431,7 @@ function buildingLayout(plan){
   for(const other of markers.values()){
    const dx=Math.abs(x-other.x),dy=Math.abs(y-other.y);
    if(dx>=size+9||dy>=size+9)continue;
-   if(overview&&Math.max(dx,dy)<32){
+   if((overview||partner&&partner===other.partner&&region===other.region)&&Math.max(dx,dy)<32){
     other.count++;return;
    }
    // The sprite corners are transparent. Leave room for the rest of the art.
@@ -420,12 +442,9 @@ function buildingLayout(plan){
   markers.set(item,marker);
  }
  for(const [region,items] of sites)for(const b of items)add(b,region);
- const ports=hasBuilding('shipyard');
  if(cam.scale>=5)for(const p of rivals){
-  const dock=ports&&p.harbor;
-  const close=dock&&Math.hypot(dock.x-p.hub.x,dock.y-p.hub.y)*cam.scale<45;
-  if(!close||transportView.follows(p.hub))add(p.hub,p.region.id,p);
-  if(dock&&(!close||!transportView.follows(p.hub)))add(dock,p.region.id,p);
+  if(p.plan)add(p.plan,p.plan.region,p);
+  for(const b of p.buildings)add(b,b.region,p);
  }
  if(plan?.region&&!plan.upgrade)add(plan.point,plan.region.id);
  return markers;
@@ -445,7 +464,7 @@ function drawBuildings(ctx,result,markers){
  if(cam.scale<=borderStart()&&!placement)return;
  const cell=cam.scale/4;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.textAlign='center';ctx.textBaseline='middle';
- function drawLot({x,y,side,count,partner},id,level,preview){
+ function drawLot({x,y,side,count,partner,item},id,level,preview){
   const lot=lots[id],exact=placement&&!partner;
   const w=exact?lot.w*cell:side,h=exact?lot.h*cell:side;
   const left=x-w/2,top=y-h/2;
@@ -460,6 +479,18 @@ function drawBuildings(ctx,result,markers){
    for(let i=0;i<lots[id].w/2;i++)ctx.fillRect(left+(i*2+.5)*cell,top+h*.69,cell,Math.max(1,cell*.22));
   }
   if(sprite.naturalWidth)ctx.drawImage(sprite,x-width/2,top,width,height);
+  if(partner){
+   const pending=partner.plan===item;
+   const label=pending?(w>=55?'Building':'…'):count>1?'×'+count:w>=75?partner.cc+' · LV '+level:w>=46?partner.cc+' '+level:partner.cc;
+   const width=Math.min(w,10+label.length*7);
+   ctx.globalAlpha=1;
+   ctx.fillStyle='#102638';ctx.fillRect(x-width/2,top+h-14,width,14);
+   ctx.fillStyle=pending?'#ffda71':partner.war?'#ff9b82':'#fff7e4';
+   ctx.font='bold 11px monospace';
+   ctx.fillText(label,x,top+h-6,width-4);
+   ctx.fillStyle=partner.color;ctx.fillRect(x-width/2,top+h,width,2);
+   return;
+  }
   const group=count>1;
   if(group||level>1||h>=30){
    const compact=w<42||h<35;
@@ -495,15 +526,17 @@ function drawBuildings(ctx,result,markers){
  for(const marker of ordered){
   const {item:b,x,y,side,partner}=marker;
   if(b===result?.point)continue;
-  ctx.globalAlpha=placement?.moving===b ? .4 : 1;
+  const pending=partner&&partner.plan===b;
+  ctx.globalAlpha=pending ? .55:placement?.moving===b ? .4 : 1;
   drawLot(marker,b.id,b.level||1);
   if(partner){
+   ctx.globalAlpha=1;
    if(transportView.follows(b))continue;
-   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':b.id==='shipyard'?' · Port':b.id==='airport'?' · Air':' · Trade');
-   ctx.font='bold 12px monospace';
-   const w=ctx.measureText(title).width+12;
-   ctx.fillStyle='#152939';ctx.fillRect(x-w/2,y-side/2-19,w,18);
-   ctx.fillStyle=partner.war?'#ff9b82':'#ffe28a';ctx.fillText(title,x,y-side/2-10);
+   if(pending){
+    const left=x-side/2,top=y+side/2;
+    ctx.fillStyle='#11283c';ctx.fillRect(left,top,side,5);
+    ctx.fillStyle='#ffda71';ctx.fillRect(left,top,side*limit((matchElapsed()/1000-b.start)/(b.end-b.start),0,1),4);
+   }
   }else if(placement&&!placement.moving&&placement.id===b.id){
    const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
    const w=lots[b.id].w*cell,top=y-lots[b.id].h*cell/2;
