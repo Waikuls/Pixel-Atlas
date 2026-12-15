@@ -5,6 +5,27 @@ soldiers.src='assets/soldiers.png';
 const captureTime=(r,sea=false)=>100000/attackPower(sea)*(3+2.5*Math.log2(1+r.km/5000));
 const voyageTime=()=>1000*(skill.voyage||5);
 const timeLabel=r=>((front.has(r.id)?captureTime(r):captureTime(r,true)+voyageTime())/1000).toFixed(1)+' s';
+// Neutral parties stay on the roster while away, but cannot be sent twice.
+function readyTroops(){
+ let ready=troops;
+ for(const m of missions.values())if(m.neutral)ready-=m.remaining;
+ return ready;
+}
+const returnBonus=()=>(tech.equipped?40:0)+(skill.back||0);
+// Scale with the span of the province: 10,000 km² needs 100 troops.
+const minimumTroops=r=>Math.ceil(Math.sqrt(r.km));
+function lossRange(r,sent,sea=false){
+ const need=minimumTroops(r);
+ if(sent<need)return null;
+ // A thin party has more ground to cover per person. A very large one
+ // carries its own overhead. The lowest expected loss is near 3x the minimum.
+ const exposure=need*(.18+.20*need/sent)+.025*sent;
+ const base=exposure*Math.sqrt(100/attackPower(sea));
+ // Protection has diminishing returns so small journeys still have a cost.
+ const expected=base*base/(base+returnBonus());
+ const low=Math.max(1,Math.floor(expected*.88));
+ return {low,high:Math.min(sent-1,Math.max(low+1,Math.ceil(expected*1.12)))};
+}
 let marchFrame;
 function follow({from,to,route,start,sailingTime}){
  if(route){
@@ -16,7 +37,9 @@ function follow({from,to,route,start,sailingTime}){
  const s=Math.min(cam.max,cam.vw*2.25/Math.max(1,Math.abs(from.x-to.x)),cam.vh*2/Math.max(1,Math.abs(from.y-to.y)));
  fly((from.x+to.x)/8,(from.y+to.y)/8,s);
 }
-function dispatch(to){
+function dispatch(to,sent){
+ if(!Number.isSafeInteger(sent)||sent>readyTroops())return false;
+ if(sent<minimumTroops(to)){notice('At least '+formatCount(minimumTroops(to))+' troops needed');return false}
  const sea=!front.has(to.id);
  const from=sea?portOfDeparture():to.adj.filter(id=>owned.has(id)).map(id=>regions[id]).sort((a,b)=>distance(a,to)-distance(b,to))[0];
  const route=sea?seaRoute(from.port,to.port):null;
@@ -27,8 +50,13 @@ function dispatch(to){
  card.querySelector('strong').textContent=to.n;
  card.title='View route from '+from.n+'  to '+to.n;
  const sailingTime=sea?voyageTime():0;
- const back=(tech.equipped?40:0)+(skill.back||0);
- const m={from,to,card,route,sailingTime,back,start:performance.now(),duration:captureTime(to,sea)+sailingTime};
+ const landMs=captureTime(to,sea),neutral=!rivalAt(to);
+ // Roll once per successful dispatch, never when redrawing the preview.
+ const range=neutral?lossRange(to,sent,sea):null;
+ const losses=range?range.low+Math.floor(Math.random()*(range.high-range.low+1)):0;
+ const m={from,to,card,route,sailingTime,neutral,start:performance.now(),duration:landMs+sailingTime,
+  sent,remaining:sent,losses,back:neutral?0:Math.min(sent,returnBonus())};
+ if(!neutral)troops-=sent;
  if(sea)tech.ships--;
  if(tech.tanks)tech.tanks--;
  missions.set(to.id,m);
@@ -52,6 +80,17 @@ function tickMarch(now){
  for(const [id,m] of missions){
   const {to,from,card,start,duration,sailingTime}=m;
   const elapsed=Math.max(0,now-start),progress=elapsed/duration;
+  const landProgress=limit((elapsed-sailingTime)/(duration-sailingTime),0,1);
+  // Derive cumulative losses from elapsed time, including skipped frames.
+  if(m.losses){
+   const remaining=m.sent-Math.floor(m.losses*landProgress);
+   if(remaining<m.remaining){
+    troops-=m.remaining-remaining;
+    m.remaining=remaining;
+    text('troops',formatCount(troops));
+    if(workshop.open&&kind==='camp'&&!el('trainControls').hidden)updateBatch();
+   }
+  }
   if(progress>=1){
    if(m.route)tech.ships++;
    if(m.back){
@@ -59,14 +98,13 @@ function tickMarch(now){
     troops+=returned;civilians+=m.back-returned;
    }
    if(lab.open)showProjects();
-   missions.delete(id);card.remove();claim(to);continue;
+   missions.delete(id);card.remove();claim(to,m);continue;
   }
   const sailing=m.route&&elapsed<sailingTime;
-  const landProgress=m.route?(elapsed-sailingTime)/(duration-sailingTime):progress;
   const walking=landProgress<.55;
   const countdown=Math.ceil((duration-elapsed)/1000)+' s';
   if(card.children[2].textContent!==countdown)card.children[2].textContent=countdown;
-  const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+captureCost+' troops';
+  const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+formatCount(m.remaining)+(m.remaining===1?' troop':' troops');
   if(card.children[3].textContent!==status)card.children[3].textContent=status;
   card.lastChild.style.transform='scaleX('+progress+')';
   if(sailing){sail(m,elapsed);continue}

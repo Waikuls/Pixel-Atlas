@@ -274,7 +274,7 @@ function settings(){
 function help(){
  show('help','How to play',[
  ['flag','Pick a starting province','Search for a country or province, or tap the map to see its borders. Plant your flag when you’re ready.'],
- ['task','Expand your gold territory','Send 200 troops to a neighboring mint-green province. Larger provinces take longer.'],
+ ['task','Expand your gold territory','Select a mint-green neighbor, then choose what percentage of your ready troops to send. Larger provinces take longer.'],
  ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians generate income or train as troops. Level 5 barracks activate your marshal’s skill.'],
  ['task','Research and sail','Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
  ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],

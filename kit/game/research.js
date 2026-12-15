@@ -2,7 +2,7 @@
 const tech={gun:0,armor:0,tank:0,nuclear:0,shipyard:0,equipped:0,tanks:0,stockpile:0,ships:0};
 const projects={
  gun:['Infantry',()=> 'Power '+(10+(skill.gun||0))+' per level · Faster captures','lab',4],
- armor:['Armor','Return 40 troops after capture','camp',1,'equipped','Produce armor'],
+ armor:['Armor','Save up to 40 troops per capture','camp',1,'equipped','Produce armor'],
  tank:['Tank',()=> 'Power '+(25+(skill.tank||0))+' · Cost 1 per capture','factory',1,'tanks','Produce tank'],
  shipyard:['Shipyard','Transport troops between coastal provinces.','shipyard',1,'ships','Build ship'],
  nuclear:['Nuclear','Unlock production for your stockpile.','nuclear',1,'stockpile','Produce nuclear unit']

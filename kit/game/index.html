@@ -49,7 +49,7 @@
   <div id="management">
    <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="assets/buildings/house.png"><span>Buildings</span></button>
    <button id="strength" aria-haspopup="dialog" title="Open the barracks to train civilians" hidden>
-    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b></span><i data-i="plus"></i>
+    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b><small id="readyCount" hidden></small></span><i data-i="plus"></i>
    </button>
    <button id="research" title="Research and Production" aria-label="Research and Production" aria-haspopup="dialog" hidden><img src="assets/buildings/lab.png" alt=""><span>Research</span></button>
   </div>
@@ -68,6 +68,13 @@
    <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>View player</button></div><p id="detail"></p></div>
   </div>
   <div class="actions">
+   <div id="troopShare" role="group" aria-label="Percentage of ready troops to send" hidden>
+    <button value="15">15%</button>
+    <button value="35">35%</button>
+    <button value="50">50%</button>
+    <button value="75">75%</button>
+    <button value="100">100%</button>
+   </div>
    <button id="cancel" hidden>Cancel</button>
    <button id="near" aria-expanded="false" aria-controls="frontier" hidden><i data-i="list"></i><span id="neighborCount"></span></button>
    <button id="confirm" class="gold"></button>
@@ -90,7 +97,7 @@
    </div>
    <div id="blueprint">
     <div id="plate"><img id="model" alt="" width="192" height="168"></div>
-    <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><p id="purpose"></p></div>
+    <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><div id="lotInfo"></div><p id="purpose"></p></div>
     <div id="buildAction">
      <p role="status" id="siteStatus"></p>
      <div id="trainControls" hidden>
