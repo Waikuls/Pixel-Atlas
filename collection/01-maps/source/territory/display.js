@@ -103,12 +103,12 @@ class Display {
     box.width=100*(Math.min(1,(c.vw-c.left)/s/W)-Math.max(0,-c.left/s/W))+'%';box.height=100*(Math.min(1,(c.vh-c.top)/s/H)-Math.max(0,-c.top/s/H))+'%';
     pin.left=(g.started?g.me.ax:origin.x)*100/W+'%';
     pin.top=(g.started?g.me.ay:origin.y)*100/H+'%';
-    el('level').textContent=s<=c.fit+.001?'พอดี':Number(s.toFixed(1))+'×';
+    el('level').textContent=s<=c.fit+.001?'Fit':Number(s.toFixed(1))+'×';
     el('out').disabled=s<=c.fit+.001;el('in').disabled=s>=c.max;
   }
   badge(x,y,t,color,font){
     const k=this.cam.ctx;
-    k.font='bold '+font+'px Arial, Thonburi, sans-serif';
+    k.font='bold '+font+'px Arial, sans-serif';
     const w=k.measureText(t).width+16;
     k.fillStyle='#102436ee';k.beginPath();k.roundRect(x-w/2,y-font/2-4,w,font+8,5);k.fill();
     k.fillStyle=color;k.textAlign='center';k.textBaseline='middle';k.fillText(t,x,y+.7);
@@ -122,7 +122,7 @@ class Display {
     if(font<8.4)return;
     const size=Math.round(font);
     const line=(v,yy,h)=>{
-      k.font='900 '+h+'px Arial, Thonburi, sans-serif';
+      k.font='900 '+h+'px Arial, sans-serif';
       k.textAlign='center';k.textBaseline='middle';k.lineJoin='round';
       k.strokeStyle=f.human?'#ffd780ca':'#ffffff64';k.lineWidth=Math.max(1.4,h*.11);
       k.strokeText(v,x,yy);k.fillStyle=f.ink;k.fillText(v,x,yy);

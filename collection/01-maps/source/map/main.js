@@ -51,17 +51,17 @@ const pinch = () => {
 function updatePoint(){
   const p=pointer && camera.screenToWorld(pointer.x,pointer.y);
   const ok=p&&camera.contains(p.x,p.y);
-  el('coords').textContent=ok ? 'X '+String(Math.floor(p.x)).padStart(4,'0')+'  Y '+String(Math.floor(p.y)).padStart(3,'0') : p ? 'นอกแผนที่' : camera.width+' × '+camera.height+' px';
+  el('coords').textContent=ok ? 'X '+String(Math.floor(p.x)).padStart(4,'0')+'  Y '+String(Math.floor(p.y)).padStart(3,'0') : p ? 'Off map' : camera.width+' × '+camera.height+' px';
   const kind=ok ? (camera.isLand(p.x,p.y)?'land':'water') : '';
   el('terrain').dataset.kind=kind;
-  el('terrain').textContent=kind==='land'?'แผ่นดิน':kind==='water'?'น้ำ':'';
+  el('terrain').textContent=kind==='land'?'Land':kind==='water'?'Water':'';
 }
 function draw(){
   frame=0;
   camera.draw();
   const c=camera, fit=c.scale<=c.fit+.00001;
   board.classList.toggle('grab',!fit);
-  el('level').textContent=fit?'พอดี':Number(c.scale.toFixed(2))+'×';
+  el('level').textContent=fit?'Fit':Number(c.scale.toFixed(2))+'×';
   el('in').disabled=c.scale>=c.max-.00001;
   el('out').disabled=fit;
   if(fit) preset='world';
@@ -126,7 +126,7 @@ function start(){
     } catch { el('full').style.display='none'; }
   };
   document.addEventListener('fullscreenchange',()=>{
-    const name=document.fullscreenElement?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ';
+    const name=document.fullscreenElement?'Exit full screen':'Full screen';
     el('full').title=name+' (F)';el('full').setAttribute('aria-label',name);
   });
   overview.onpointerdown=e=>{overview.setPointerCapture(e.pointerId);trackMini(e)};

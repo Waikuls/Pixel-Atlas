@@ -53,12 +53,12 @@ function updatePoint(){
   el('terrain').dataset.kind='';
   if(actor){
     el('coords').textContent=actor.name;
-    el('terrain').textContent=(actor.kind==='player'?'ผู้เล่น':'บอต')+' · '+actor.score.toLocaleString('en-US')+' คะแนน';
+    el('terrain').textContent=(actor.kind==='player'?'Player':'Bot')+' · '+actor.score.toLocaleString('en-US')+' points';
   } else if(at && camera.contains(at.x,at.y)){
     el('coords').textContent='X '+Math.floor(at.x)+'  Y '+Math.floor(at.y);
-    el('terrain').textContent='คลิกจุดเพื่อซูม';
+    el('terrain').textContent='Click a marker to zoom';
   } else {
-    el('coords').textContent='คลิกจุดเพื่อซูม';
+    el('coords').textContent='Click a marker to zoom';
     el('terrain').textContent='';
   }
 }
@@ -68,7 +68,7 @@ function draw(){
   layer.draw(camera);
   const c=camera, fit=c.scale<=c.fit+.00001;
   board.classList.toggle('grab',!fit);
-  el('level').textContent=fit?'พอดี':Number(c.scale.toFixed(2))+'×';
+  el('level').textContent=fit?'Fit':Number(c.scale.toFixed(2))+'×';
   el('in').disabled=c.scale>=c.max-.00001;
   el('out').disabled=fit;
   if(fit){preset='world';focusID=null;}
@@ -148,7 +148,7 @@ function start(){
     } catch { el('full').style.display='none'; }
   };
   document.addEventListener('fullscreenchange',()=>{
-    const name=document.fullscreenElement?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ';
+    const name=document.fullscreenElement?'Exit full screen':'Full screen';
     el('full').title=name+' (F)';el('full').setAttribute('aria-label',name);
   });
   overview.onpointerdown=e=>{overview.setPointerCapture(e.pointerId);trackMini(e)};
@@ -254,7 +254,7 @@ function setPlaying(next){
   playing=next;
   const b=el('play');
   b.setAttribute('aria-pressed',String(playing));
-  b.querySelector('span').textContent=playing?'หยุดชั่วคราว':model.frame?'จำลองต่อ':'เริ่มจำลอง';
+  b.querySelector('span').textContent=playing?'Pause':model.frame?'Resume':'Start';
   b.querySelector('path').setAttribute('d',playing?'M2 1h4v14H2zM10 1h4v14h-4z':'M3 1h2v2h3v2h3v2h3v2h-3v2H8v2H5v2H3z');
   schedule();
 }
@@ -298,5 +298,5 @@ function setupControls(){
   document.addEventListener('visibilitychange',schedule);
 }
 image.onload=start;
-image.onerror=()=>{el('status').textContent='เปิดแผนที่ไม่ได้'};
+image.onerror=()=>{el('status').textContent='Could not load the map'};
 image.src='assets/world.png';

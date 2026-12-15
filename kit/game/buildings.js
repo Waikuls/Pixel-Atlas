@@ -4,15 +4,15 @@ let troops=startingTroops;
 const sites=new Map();
 const workshop=el('construction');
 const structures={
- house:['บ้าน','ชุมชน','ที่พักอาศัยของชาวเมือง','assets/buildings/house.png'],
- fort:['ป้อม','กองทัพ','ป้อมประจำจังหวัดและจุดสังเกตการณ์','assets/buildings/fort.png'],
- camp:['ค่ายทหาร','กองทัพ','เติมกำลังพลได้ครั้งละ 500 นาย สูงสุด 1,000 นาย','assets/buildings/camp.png'],
- factory:['โรงงาน','อุตสาหกรรม','แหล่งผลิตสินค้าของจังหวัด','assets/buildings/factory.png'],
- mine:['เหมือง','ทรัพยากร','แหล่งแร่และวัตถุดิบสำหรับโรงงาน','assets/buildings/mine.png'],
- lab:['ศูนย์วิจัย','วิทยาศาสตร์','ศูนย์พัฒนาเทคโนโลยีของเมือง','assets/buildings/lab.png'],
- nuclear:['โรงงานนิวเคลียร์','พลังงาน','โรงไฟฟ้านิวเคลียร์สำหรับชุมชนและอุตสาหกรรม','assets/buildings/nuclear.png'],
- shipyard:['อู่ต่อเรือ','คมนาคม','ท่าเรือสำหรับต่อและซ่อมเรือ','assets/buildings/shipyard.png'],
- airport:['สนามบิน','คมนาคม','ศูนย์การเดินทางและขนส่งทางอากาศ','assets/buildings/airport.png']
+ house:['House','Community','A home for local residents.','assets/buildings/house.png'],
+ fort:['Fort','Military','A fortified lookout for the province.','assets/buildings/fort.png'],
+ camp:['Barracks','Military','Recruit up to 500 troops at a time, to a maximum of 1,000.','assets/buildings/camp.png'],
+ factory:['Factory','Industry','Produces goods for the province.','assets/buildings/factory.png'],
+ mine:['Mine','Resources','Supplies ore and raw materials to factories.','assets/buildings/mine.png'],
+ lab:['Research Lab','Science','Develops new technology for the city.','assets/buildings/lab.png'],
+ nuclear:['Nuclear Plant','Energy','Generates power for homes and factories.','assets/buildings/nuclear.png'],
+ shipyard:['Shipyard','Transport','Builds and repairs ships.','assets/buildings/shipyard.png'],
+ airport:['Airport','Transport','Handles passenger flights and air freight.','assets/buildings/airport.png']
 };
 let site,kind;
 const sprites={};
@@ -51,21 +51,21 @@ function selectDesign(id){
  kind=id;
  const items=sites.get(site?.id)||[],done=items.includes(kind);
  const [name,category,desc,src]=structures[id];
- text('siteName',site?site.n+' · '+site.country+'   '+items.length+'/9':'เลือกชมอาคารก่อนปักธง');
+ text('siteName',site?site.n+' · '+site.country+'   '+items.length+'/9':'Preview buildings before planting your flag');
  for(const b of el('catalog').children){
   const has=items.includes(b.dataset.type);
   b.setAttribute('aria-pressed',b.dataset.type===id);
   b.classList.toggle('built',has);
-  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' สร้างแล้ว':''));
+  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' Built':''));
  }
  el('model').src=src;
  text('sector',category);text('buildingName',name);text('purpose',desc);
  const training=kind==='camp'&&done;
  const add=Math.min(reinforcements,startingTroops-troops);
- text('siteStatus',!site?'ปักธงก่อนสร้างอาคาร':id==='camp'?'กำลังพล '+troops.toLocaleString('en-US')+' / 1,000 นาย':done?'สร้างแล้วในจังหวัดนี้':'สร้างได้จังหวัดละ 1 แห่ง');
+ text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / 1,000':done?'Already built here':'Limit of 1 per province');
  const action=el('construct');
  action.disabled=done&&(!training||!add);
- action.textContent=!site?'กลับไปเลือกจังหวัด':!done?'สร้าง'+name:training?(add?'เติมกำลังพล +'+add:'กำลังพลเต็มแล้ว'):'สร้างแล้ว';
+ action.textContent=!site?'Choose province':!done?'Build '+name:training?(add?'Recruit +'+add:'At capacity'):'Built';
 }
 el('build').onclick=()=>openBuildings();
 el('strength').onclick=()=>openBuildings(true);
@@ -77,7 +77,7 @@ el('construct').onclick=()=>{
   if(kind!=='camp'||troops>=startingTroops)return;
   troops=Math.min(startingTroops,troops+reinforcements);
   workshop.close();update();
-  notice('กำลังพลพร้อมใช้งาน '+troops.toLocaleString('en-US')+' นาย');
+  notice(troops.toLocaleString('en-US')+' troops ready for duty.');
   return;
  }
  items.push(kind);sites.set(site.id,items);
@@ -87,7 +87,7 @@ el('construct').onclick=()=>{
  workshop.close();
  if(!selected||owned.has(selected.id))choose(site,cam.scale<3);
  else update();
- notice('สร้าง'+structures[kind][0]+'ที่'+site.n+'แล้ว');
+ notice('Built '+structures[kind][0]+' in '+site.n+'.');
 };
 function drawSite(ctx,ids,x,y,capitalFlag){
  const sprite=sprites[ids.at(-1)];

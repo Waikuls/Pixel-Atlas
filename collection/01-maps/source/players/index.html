@@ -1,74 +1,74 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102639">
-<title>Pixel Atlas · จำลองผู้เล่นและบอต</title>
+<title>Pixel Atlas · Player and Bot Simulation</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="atlas.css">
 </head>
 <body>
 <div class="app">
  <header>
-  <div class="brand" aria-label="Pixel Atlas โหมดจำลอง">
+  <div class="brand" aria-label="Pixel Atlas Simulation">
    <svg id="globe" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg>
    <svg id="wordmark" viewBox="0 0 66 7" aria-hidden="true" shape-rendering="crispEdges"></svg>
    <span class="tag">SIM</span>
   </div>
-  <nav aria-label="ไปยังพื้นที่">
-   <button data-view="world" aria-pressed="true">ทั้งโลก</button>
-   <button data-view="south">อเมริกาใต้</button>
-   <button data-view="brazil">บราซิล</button>
-   <button data-view="europe">ยุโรป</button>
-   <button data-view="thailand">ไทย</button>
+  <nav aria-label="Jump to">
+   <button data-view="world" aria-pressed="true">World</button>
+   <button data-view="south">South America</button>
+   <button data-view="brazil">Brazil</button>
+   <button data-view="europe">Europe</button>
+   <button data-view="thailand">Thailand</button>
   </nav>
   <div class="tools">
-   <button id="player" class="filter tool" title="แสดงหรือซ่อนผู้เล่น" aria-pressed="true" aria-label="ผู้เล่น">
+   <button id="player" class="filter tool" title="Show or hide players" aria-pressed="true" aria-label="Players">
      <svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#64edce" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#218b82" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/></svg>
-     <span>ผู้เล่น</span><b></b>
+     <span>Players</span><b></b>
    </button>
-   <button id="bot" class="filter tool" title="แสดงหรือซ่อนบอต" aria-pressed="true" aria-label="บอต">
+   <button id="bot" class="filter tool" title="Show or hide bots" aria-pressed="true" aria-label="Bots">
      <svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#c9c8c2" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#778286" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/></svg>
-     <span>บอต</span><b></b>
+     <span>Bots</span><b></b>
    </button>
-   <button id="save" class="tool" title="บันทึกเฉพาะจุดที่เปิดอยู่เป็น PNG โปร่งใส" aria-label="บันทึกเฉพาะชั้นจุด PNG">
+   <button id="save" class="tool" title="Save visible markers as a transparent PNG" aria-label="Save markers as PNG">
     <svg viewBox="0 0 20 20"><path d="M9 2h2v9h2V9h2V7h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V7h2v2h2v2h2zM2 14h2v3h12v-3h2v5H2z"/></svg>
    </button>
-   <button class="tool" id="full" aria-label="เต็มหน้าจอ" title="เต็มหน้าจอ (F)">
+   <button class="tool" id="full" aria-label="Full screen" title="Full screen (F)">
     <svg viewBox="0 0 20 20"><path d="M1 1h7v2H3v5H1zM12 1h7v7h-2V3h-5zM1 12h2v5h5v2H1zM17 12h2v7h-7v-2h5z"/></svg>
    </button>
   </div>
  </header>
  <main id="stage">
-  <canvas id="map" tabindex="0" aria-label="แผนที่โลกแบบพิกเซล ใช้ปุ่มลูกศรเพื่อเลื่อน เครื่องหมายบวกหรือลบเพื่อซูม และเลขศูนย์เพื่อดูทั้งโลก"></canvas>
+  <canvas id="map" tabindex="0" aria-label="Pixel world map. Pan with the arrow keys, zoom with plus or minus, and press zero for the world view."></canvas>
   <canvas id="actors" aria-hidden="true"></canvas>
   <div id="mini" hidden>
-   <canvas id="overview" width="480" height="239" aria-label="แผนที่ย่อ แตะเพื่อเลื่อนตำแหน่ง"></canvas>
+   <canvas id="overview" width="480" height="239" aria-label="Minimap. Tap to pan."></canvas>
    <div id="window"></div>
   </div>
-  <p id="status" role="status">กำลังเปิดแผนที่…</p>
+  <p id="status" role="status">Loading map…</p>
  </main>
  <footer>
   <div class="readout">
    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 0h2v4h-2zm0 16h2v4H9zM0 9h4v2H0zm16 0h4v2h-4zM4 4h4v2H6v2H4zm8 0h4v4h-2V6h-2zM4 12h2v2h2v2H4zm10 0h2v4h-4v-2h2zM9 9h2v2H9z"/></svg>
-   <output id="coords">คลิกจุดเพื่อซูม</output><span id="terrain"></span>
+   <output id="coords">Click a marker to zoom</output><span id="terrain"></span>
   </div>
   <div class="transport">
-   <button id="play" class="tool" aria-pressed="false" title="เริ่มหรือพักการจำลอง (Space)">
+   <button id="play" class="tool" aria-pressed="false" title="Start or pause simulation (Space)">
      <svg viewBox="0 0 16 16"><path d="M3 1h2v2h3v2h3v2h3v2h-3v2H8v2H5v2H3z"/></svg>
-     <span>เริ่มจำลอง</span>
+     <span>Start</span>
    </button>
-   <button id="speed" class="tool" aria-label="ความเร็วการจำลอง" title="เปลี่ยนความเร็วการจำลอง">1×</button>
-   <button id="reset" class="tool" title="คืนตำแหน่งและคะแนนเริ่มต้น" aria-label="เริ่มใหม่">
+   <button id="speed" class="tool" aria-label="Simulation speed" title="Change simulation speed">1×</button>
+   <button id="reset" class="tool" title="Reset positions and scores" aria-label="Restart">
     <svg viewBox="0 0 18 18"><path d="M7 2h6v2h2v2h2v7h-2v2h-2v2H6v-2H4v-2H2v-2h3v2h2v2h5v-2h2V7h-2V5H7v2h2v2H1V1h2v4h2V3h2z"/></svg>
    </button>
   </div>
   <div class="zoom">
-   <button id="out" aria-label="ซูมออก" title="ซูมออก (−)"><svg viewBox="0 0 16 16"><path d="M1 7h14v2H1z"/></svg></button>
-   <button id="level" title="ดูที่ขนาดพิกเซลจริง (1)" aria-label="ดูที่ขนาดพิกเซลจริง">พอดี</button>
-   <button id="in" aria-label="ซูมเข้า" title="ซูมเข้า (+)"><svg viewBox="0 0 16 16"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z"/></svg></button>
-   <button id="fit" title="ดูทั้งโลก (0)" aria-label="ดูทั้งโลก"><svg viewBox="0 0 20 20"><path d="M1 1h6v2H3v4H1zm12 0h6v6h-2V3h-4zM1 13h2v4h4v2H1zm16 0h2v6h-6v-2h4zM6 6h8v8H6z"/></svg></button>
+   <button id="out" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 16 16"><path d="M1 7h14v2H1z"/></svg></button>
+   <button id="level" title="Actual size (1)" aria-label="Actual size">Fit</button>
+   <button id="in" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 16 16"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z"/></svg></button>
+   <button id="fit" title="World view (0)" aria-label="World view"><svg viewBox="0 0 20 20"><path d="M1 1h6v2H3v4H1zm12 0h6v6h-2V3h-4zM1 13h2v4h4v2H1zm16 0h2v6h-6v-2h4zM6 6h8v8H6z"/></svg></button>
   </div>
  </footer>
 </div>

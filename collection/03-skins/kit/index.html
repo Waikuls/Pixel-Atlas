@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102433"><title>Pixel Atlas · Skin Collection</title><link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="gallery.css"></head><body><div id="status" role="status">กำลังเปิดคลังสกิน…</div><div id="collection">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102433"><title>Pixel Atlas · Skin Collection</title><link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="gallery.css"></head><body><div id="status" role="status">Loading skin collection…</div><div id="collection">
  <header class="skin-bar">
   <div class="skin-wrap">
    <div class="skin-brand" aria-label="Pixel Atlas">
@@ -8,50 +8,50 @@
     <span>SKIN COLLECTION</span>
    </div>
    <div class="skin-tools">
-    <button id="skin-card" title="ดาวน์โหลดภาพตัวละครพร้อมกรอบ PNG" aria-label="ดาวน์โหลดภาพพร้อมกรอบ PNG">
+    <button id="skin-card" title="Download framed character as a PNG" aria-label="Download framed portrait as a PNG">
      <svg viewBox="0 0 18 18" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h16v14H1zm2 2v10h12V4zM5 6h3v3H5zm-1 6h2v-1h2v1h1v-2h1V8h2v2h1v1h1v2H4z"/></svg>
-     <span>ภาพ PNG</span>
+     <span>Card PNG</span>
     </button>
-    <button id="skin-sheet" title="ดาวน์โหลดแผ่นสไปรต์พื้นใส 36 เฟรม" aria-label="ดาวน์โหลดแผ่นสไปรต์ PNG">
+    <button id="skin-sheet" title="Download transparent sprite sheet with 36 frames" aria-label="Download sprite sheet as a PNG">
      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 1h2v7h2V6h2v3h-2v2h-2v2H8v-2H6V9H4V6h2v2h2zM1 12h2v3h12v-3h2v5H1z"/></svg>
-     <span>สไปรต์ PNG</span>
+     <span>Sprite PNG</span>
     </button>
     <button id="skin-edit">
      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 7h2v4H1zm3-4h2v12H4zm4-2h2v16H8zm4 4h2v8h-2zm3 2h2v4h-2z"/></svg>
-     เปิดสตูดิโอ
+     Open studio
     </button>
    </div>
   </div>
  </header>
  <main class="skin-wrap skin-layout">
-  <div id="skin-categories" role="group" aria-label="หมวดตัวละคร">
+  <div id="skin-categories" role="group" aria-label="Character categories">
    <button data-category="marshal" aria-pressed="true">
-    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 1h2v3h2v2h5v2h-2v2h-2v3h1v4h-2v-2h-2v-1H8v1H6v2H4v-4h1v-3H3V8H1V6h5V4h2z"/></svg>จอมพล <small>9</small>
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 1h2v3h2v2h5v2h-2v2h-2v3h1v4h-2v-2h-2v-1H8v1H6v2H4v-4h1v-3H3V8H1V6h5V4h2z"/></svg>Marshals <small>9</small>
    </button>
    <button data-category="player" aria-pressed="false">
-    <svg viewBox="0 0 18 18" aria-hidden="true"><path fill-rule="evenodd" d="M8 1h2v2h2v2h2v2h2v1h1v2h-2v2h-2v2h-2v2h-1v1H8v-1H7v-2H5v-2H3v-2H1V8h1V7h2V5h2V3h2zM8 6H6v5h2v2h2v-2h2V6h-2V5H8z"/></svg>นายกฯ <small>9</small>
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path fill-rule="evenodd" d="M8 1h2v2h2v2h2v2h2v1h1v2h-2v2h-2v2h-2v2h-1v1H8v-1H7v-2H5v-2H3v-2H1V8h1V7h2V5h2V3h2zM8 6H6v5h2v2h2v-2h2V6h-2V5H8z"/></svg>PMs <small>9</small>
    </button>
   </div>
-  <div id="skin-roster" role="group" aria-label="เลือกตัวละคร"></div>
-  <section class="skin-hero" aria-label="ตัวอย่างสกิน">
+  <div id="skin-roster" role="group" aria-label="Characters"></div>
+  <section class="skin-hero" aria-label="Skin preview">
    <div class="skin-stage">
     <div class="skin-controls">
-     <button id="skin-compare" aria-pressed="false" aria-label="เทียบกับชุดเดิม">
-      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 3h6v2H3v8h4v2H1zm7-2h2v16H8zm3 2h6v12h-6v-2h4V5h-4z"/></svg><span>เทียบชุดเดิม</span>
+     <button id="skin-compare" aria-pressed="false" aria-label="Compare with default outfit">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 3h6v2H3v8h4v2H1zm7-2h2v16H8zm3 2h6v12h-6v-2h4V5h-4z"/></svg><span>Compare</span>
      </button>
      <button id="skin-background" aria-haspopup="dialog" aria-controls="skin-scenes" hidden>
-      <svg viewBox="0 0 18 18" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h16v14H1zm2 2v10h12V4zM5 6h3v3H5zm-1 6h2v-1h2v1h1v-2h1V8h2v2h1v1h1v2H4z"/></svg>เปลี่ยนฉาก
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h16v14H1zm2 2v10h12V4zM5 6h3v3H5zm-1 6h2v-1h2v1h1v-2h1V8h2v2h1v1h1v2H4z"/></svg>Background
      </button>
-     <button id="skin-motion" aria-label="พักภาพเคลื่อนไหว">
+     <button id="skin-motion" aria-label="Pause animation">
       <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h4v12H4zm6 0h4v12h-4z"/></svg>
      </button>
     </div>
     <div id="skin-crown" aria-hidden="true"></div>
     <div id="skin-showcase">
-     <button id="skin-prev" title="ตัวละครก่อนหน้า" aria-label="ตัวละครก่อนหน้า"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 1h3v3h-3v3H7v2h3v3h3v3h-3v-2H7v-2H4V5h3V3h3z"/></svg></button>
+     <button id="skin-prev" title="Previous character" aria-label="Previous character"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 1h3v3h-3v3H7v2h3v3h3v3h-3v-2H7v-2H4V5h3V3h3z"/></svg></button>
      <div id="skin-pair" hidden><canvas aria-hidden="true"></canvas><b>Default</b></div>
      <div id="skin-active"><canvas aria-hidden="true"></canvas><b></b></div>
-     <button id="skin-next" title="ตัวละครถัดไป" aria-label="ตัวละครถัดไป"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1H3v3h3v3h3v2H6v3H3v3h3v-2h3v-2h3V5H9V3H6z"/></svg></button>
+     <button id="skin-next" title="Next character" aria-label="Next character"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1H3v3h3v3h3v2H6v3H3v3h3v-2h3v-2h3V5H9V3H6z"/></svg></button>
     </div>
     <div class="skin-caption" aria-live="polite" aria-atomic="true">
      <div id="skin-tier"></div>
@@ -59,70 +59,70 @@
      <div id="skin-identity"></div>
     </div>
    </div>
-   <div id="skin-ranks" role="group" aria-label="เลือกระดับความหายาก"></div>
+   <div id="skin-ranks" role="group" aria-label="Choose rarity"></div>
   </section>
  </main>
  <dialog id="skin-scenes" aria-labelledby="skin-scenes-title">
   <div class="skin-scenes-bar">
-   <h2 id="skin-scenes-title">เปลี่ยนฉาก <small id="skin-scenes-tier"></small></h2>
-   <button id="skin-reset">ใช้ฉากเดิม</button>
-   <button id="skin-close" aria-label="ปิด" autofocus>
+   <h2 id="skin-scenes-title">Background <small id="skin-scenes-tier"></small></h2>
+   <button id="skin-reset">Reset</button>
+   <button id="skin-close" aria-label="Close" autofocus>
     <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3h3v2h2v2h2V5h2V3h3v3h-2v2h-2v2h2v2h2v3h-3v-2h-2v-2H8v2H6v2H3v-3h2v-2h2V8H5V6H3z"/></svg>
    </button>
   </div>
-  <div id="skin-options" role="group" aria-label="ฉากของตัวละครในระดับเดียวกัน"></div>
+  <div id="skin-options" role="group" aria-label="Backgrounds from the same tier"></div>
  </dialog>
 </div>
 <div id="studio" hidden>
 <header>
 <div class="top">
-<button id="back" aria-label="กลับไปคลังสกิน"><svg viewBox="0 0 16 16"><path d="M7 1v3H5v2H3v1h12v3H3v1h2v2h2v2H4v-2H2v-2H0V6h2V4h2V1Z"/></svg>คลังสกิน</button>
-<div class="save"><button id="still" title="บันทึกภาพที่แสดงอยู่เป็น PNG">บันทึกภาพ</button><a id="download" download title="ภาพ PNG พื้นใส รวมตาและปาก 36 เฟรม"><svg viewBox="0 0 20 20"><path d="M9 1h2v10h2V9h2V7h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V7h2v2h2v2h2zM2 15h2v2h12v-2h2v4H2z"/></svg><span>สไปรต์ </span>PNG</a></div>
+<button id="back" aria-label="Back to skin collection"><svg viewBox="0 0 16 16"><path d="M7 1v3H5v2H3v1h12v3H3v1h2v2h2v2H4v-2H2v-2H0V6h2V4h2V1Z"/></svg>Skins</button>
+<div class="save"><button id="still" title="Save the current image as a PNG">Save image</button><a id="download" download title="Transparent PNG with 36 eye and mouth animation frames"><svg viewBox="0 0 20 20"><path d="M9 1h2v10h2V9h2V7h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V7h2v2h2v2h2zM2 15h2v2h12v-2h2v4H2z"/></svg><span>Sprite </span>PNG</a></div>
 </div>
 </header>
 <main>
 <div class="workspace">
  <section class="preview">
-  <div class="modes" role="group" aria-label="รูปแบบภาพ">
-   <button data-bg="dialogue" class="on">บทสนทนา</button>
-   <button data-bg="portrait">เฉพาะกรอบ</button>
-   <button data-bg="clear">พื้นใส</button>
-   <button data-bg="green">ฉากเขียว</button>
+  <div class="modes" role="group" aria-label="Image format">
+   <button data-bg="dialogue" class="on">Dialogue</button>
+   <button data-bg="portrait">Framed</button>
+   <button data-bg="clear">Transparent</button>
+   <button data-bg="green">Green screen</button>
   </div>
   <div class="stage">
-   <canvas id="actor" width="1024" height="640" aria-label="ตัวอย่างภาพเคลื่อนไหวของตัวละคร"></canvas>
+   <canvas id="actor" width="1024" height="640" aria-label="Animated character preview"></canvas>
    
   </div>
   <div class="editor">
-   <label><span id="nameLabel">ชื่อในกรอบ</span><input id="display" maxlength="16" autocomplete="off"></label>
-   <label>บทพูด<textarea id="lines" rows="3" maxlength="150" spellcheck="false"></textarea></label>
+   <label><span id="nameLabel">Display name</span><input id="display" maxlength="16" autocomplete="off"></label>
+   <label>Dialogue<textarea id="lines" rows="3" maxlength="150" spellcheck="false"></textarea></label>
   </div>
   <div class="transport">
-   <button id="play" aria-label="พักการเล่น"></button>
-   <div class="line"><canvas id="wave" width="1040" height="64"></canvas><input type="range" id="seek" aria-label="ตำแหน่งเสียง" min="0" max="10000" value="0"></div>
+   <button id="play" aria-label="Pause"></button>
+   <div class="line"><canvas id="wave" width="1040" height="64"></canvas><input type="range" id="seek" aria-label="Audio position" min="0" max="10000" value="0"></div>
    <output id="time">0:00 / 0:10</output>
-   <button id="loop" title="เล่นวนซ้ำ" aria-label="เล่นวนซ้ำ" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12V9q0-4 4-4h12l-3-3m3 3-3 3M20 12v3q0 4-4 4H4l3-3m-3 3 3 3"/></svg></button>
+   <button id="loop" title="Loop" aria-label="Loop" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12V9q0-4 4-4h12l-3-3m3 3-3 3M20 12v3q0 4-4 4H4l3-3m-3 3 3 3"/></svg></button>
   </div>
  </section>
  <aside>
  <div id="studio-skin"><span id="rarity"></span><h1 id="skinName"></h1><strong id="baseName"></strong></div>
- <section><h2>สีหน้า</h2>
-    <div id="moods" role="group" aria-label="สีหน้า">
-      <button data-mood="auto" class="on">อัตโนมัติ</button><button data-mood="normal">ปกติ</button><button data-mood="smile">ยิ้ม</button><button data-mood="brow">สงสัย</button>
+ <section><h2>Expression</h2>
+    <div id="moods" role="group" aria-label="Expression">
+      <button data-mood="auto" class="on">Auto</button><button data-mood="normal">Neutral</button><button data-mood="smile">Smile</button><button data-mood="brow">Curious</button>
     </div>
   </section>
   <section id="audioarea">
-    <h2>เสียงพูด <button id="remove" hidden>ลบเสียง</button></h2>
+    <h2>Voice <button id="remove" hidden>Remove audio</button></h2>
     <input id="file" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
     <button id="pick">
      <svg viewBox="0 0 22 22"><path d="M1 9h2v5H1zm4-4h2v12H5zm4-4h2v20H9zm4 5h2v10h-2zm4 2h2v6h-2z"/></svg>
-     <b id="filename">เลือกหรือลากไฟล์เสียงมาวาง</b>
+     <b id="filename">Choose or drop an audio file</b>
      <small id="format">MP3 · WAV · M4A</small>
     </button>
   </section>
   <section class="export">
-   <button id="record" disabled><svg viewBox="0 0 20 20"><path d="M1 4h12v12H1zM14 8l5-3v10l-5-3z"/></svg><span>บันทึกวิดีโอพร้อมเสียง</span></button>
-   <div id="hint" role="status">นำเข้าเสียงพูด AI เพื่อให้ปากขยับตามเสียง</div>
+   <button id="record" disabled><svg viewBox="0 0 20 20"><path d="M1 4h12v12H1zM14 8l5-3v10l-5-3z"/></svg><span>Record video with audio</span></button>
+   <div id="hint" role="status">Import a voice clip to sync lip movement.</div>
   </section>
  </aside>
 </div>

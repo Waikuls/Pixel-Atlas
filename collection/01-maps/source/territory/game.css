@@ -1,6 +1,6 @@
 :root{--ink:#112637;--paper:#fff7e2;--muted:#bad0d9;--mint:#7be8bb;--gold:#ffcf69;--line:#375264;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;color:var(--paper);background:#1b1d21;font:600 14px/1.45 Thonburi,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+body{margin:0;color:var(--paper);background:#1b1d21;font:600 14px/1.45 system-ui,sans-serif;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
 #game{position:relative;height:100vh;height:100dvh;width:100%;overflow:hidden;user-select:none;-webkit-user-select:none;isolation:isolate;--gap:18px;--bottom:max(var(--gap),env(safe-area-inset-bottom));--top:max(var(--gap),env(safe-area-inset-top))}
 [hidden]{display:none!important}
 button,input{color:inherit;border:0;background:none;font:inherit;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
