@@ -87,7 +87,7 @@ function populateRivals(){
  }
  nearby.forEach((region,i)=>{
   const player={id:region.id,region,name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
-   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,fuel:140+i*22,...emptyOre,[oreOf(region)]:330-i*20}};
+   power:600+(i*370+120)%1400,ally:false,war:false,stock:{...emptyOre,[oreOf(region)]:330-i*20}};
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);

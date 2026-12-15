@@ -254,7 +254,7 @@ el('help').onclick=()=>{
   '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
   '5. Training costs 2 per civilian. Keep 100 civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
   '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
-  '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
+  '7. Tap a flag for diplomacy. Betray ally ends an alliance and declares war. Airports enable mineral exports. Tap World News for past events.',
   '8. Control '+goal+' provinces within 2 hours. Up to two missions can run together. The round ends on victory or timeout.',
   '', 'Drag to pan. Scroll or pinch to zoom.',
   '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Small neighboring provinces under 10,000 km² are grouped within each country. Search by any included province name.'

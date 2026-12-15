@@ -12,7 +12,7 @@ const structures={
  lab:['Research Lab','Science','One lab earns 1 research point per minute. Four labs earn 2 per minute.','assets/buildings/lab.png'],
  nuclear:['Nuclear Plant','Energy','Research at a lab, then produce a unit. Open province Details or Diplomacy to spend 6,000 and reset a province.','assets/buildings/nuclear.png'],
  shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','assets/buildings/shipyard.png'],
- airport:['Airport','Transport','Export resources to other countries through Diplomacy.','assets/buildings/airport.png']
+ airport:['Airport','Transport','Export minerals to other countries through Diplomacy.','assets/buildings/airport.png']
 };
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
@@ -93,7 +93,7 @@ el('soldier').src=iconBank.trooper;
 const lotSize=2;
 let inspected,placement,placePointer,trainingView;
 el('buildAction').insertAdjacentHTML('beforeend',`
- <button id="airportAccess" hidden>Export resources</button>
+ <button id="airportAccess" hidden>Export minerals</button>
  <button id="placeMove" hidden>Move</button>
 `);
 document.querySelector('#game footer').insertAdjacentHTML('beforeend',`

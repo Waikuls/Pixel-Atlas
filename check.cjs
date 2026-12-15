@@ -89,13 +89,48 @@ async function test(p,snap){
  assert(await p.evaluate(()=>el('playerPower').textContent===formatCount(rivals.at(-1).power)));
  assert.match(await p.textContent('#playerPopulation'),/^≈/);
  assert.equal(await p.textContent('#captureEstimate'),'200 troops');
- await p.click('#trade');await p.fill('#amount','140');
+ assert.deepEqual(await p.locator('#diplomacy thead th').allTextContents(),['Stock','Amber','Sapphire','Ruby']);
+ for(const id of ['give','receive'])assert.deepEqual(await p.locator('#'+id+' option').allTextContents(),['Amber','Sapphire','Ruby']);
+ assert(await p.evaluate(()=>[inventory,...rivals.map(r=>r.stock)].every(s=>Object.keys(s).join()===oreKeys.join())));
+ await p.click('#trade');
+ assert(await p.isDisabled('#exchange'));
+ assert.match(await p.textContent('#tradeHint'),/Build a mine/);
+ const [sent,received]=await p.evaluate(()=>{
+  const from=el('give').value,to=el('receive').value;
+  inventory[from]=15;
+  return [from,to];
+ });
+ assert.notEqual(sent,received);
+ await p.fill('#amount','16');
  assert(await p.isDisabled('#exchange'));
  await p.fill('#amount','10');await p.click('#exchange');
- assert.deepEqual(await p.evaluate(()=>[inventory.food,inventory.fuel,inventory[oreOf(rivals.at(-1).region)]]),[110,60,10]);
- await p.click('#ally');await p.waitForFunction(()=>rivals.at(-1).ally);
+ assert.deepEqual(await p.evaluate(([a,b])=>[inventory[a],inventory[b],rivals.at(-1).stock[a],rivals.at(-1).stock[b]],[sent,received]),[5,10,10,180]);
+ await p.click('#ally');
+ assert(await p.isDisabled('#war'));
+ await p.waitForFunction(()=>rivals.at(-1).ally);
  assert.equal(await p.textContent('#captureEstimate'),'Allied');
  assert(await p.evaluate(()=>{const r=rivals.at(-1).region;return countryIntel(r).targets===countries.get(r.cc).items.length-1}));
+ assert.equal(await p.textContent('#war'),'Betray ally');
+ assert(await p.isDisabled('#ally'));
+ const beforeBetrayal=await p.evaluate(()=>approval);
+ await p.click('#war');await p.click('#warCancel');
+ assert(await p.evaluate(()=>rivals.at(-1).ally&&!rivals.at(-1).war));
+ assert.equal(await p.evaluate(()=>approval),beforeBetrayal);
+ await p.click('#war');
+ assert.equal(await p.textContent('#warConfirm'),'Confirm betrayal');
+ await p.locator('#delegations button').first().click();
+ assert(await p.isHidden('#warChoice'));
+ await p.locator('#delegations button').last().click();
+ await p.click('#war');await p.click('#warConfirm');
+ assert(await p.evaluate(()=>{
+  const p=rivals.at(-1);
+  el('warConfirm').click();
+  return !p.ally&&p.war&&countryIntel(p.region).targets===countries.get(p.region.cc).items.length&&
+   ['trade','exportGoods','war','ally'].every(k=>el(k).disabled);
+ }));
+ assert.equal(await p.evaluate(()=>approval),beforeBetrayal-20);
+ assert.match(await p.textContent('#headline'),/betrayed its ally/);
+ assert.equal(await p.textContent('#captureEstimate'),'200 troops');
  await p.click('#closeDiplomacy');
  await p.evaluate(()=>focusOn(capital));await p.waitForFunction(()=>!trip);
  await mapClick('Lampang');
@@ -229,10 +264,13 @@ async function development(p){
   const exact=b.level===4&&treasury===0&&!isPlacing();
   return [prices,paid,beforeLevel,blocked,left,rejected,exact];
  }),[[500,1000,1500,2000],1500,3,true,1499,true,true]);
+ const local=await p.evaluate(()=>oreOf(capital));
+ const beforeExport=await p.evaluate(k=>{inventory[k]=11;return rivals[0].stock[k]},local);
  await p.click('#players');await p.click('#exportGoods');
+ assert.equal(await p.inputValue('#give'),local);
  assert(await p.isHidden('#receive'));await p.fill('#amount','11');await p.click('#exchange');
- assert.deepEqual(await p.locator('#ourStock td').allTextContents(),['109','60','0','0','0']);
- assert.deepEqual(await p.evaluate(()=>[rivals[0].stock.food,rivals[0].stock[oreOf(rivals[0].region)]]),[241,330]);
+ assert.deepEqual(await p.locator('#ourStock td').allTextContents(),['0','0','0']);
+ assert.equal(await p.evaluate(k=>rivals[0].stock[k],local),beforeExport+11);
  const target=await p.evaluate(()=>rivals.findIndex(r=>rivals.some(b=>r!==b&&oreOf(r.region)===oreOf(b.region))));
  await p.locator('#delegations button').nth(target).click();
  await p.click('#war');await p.click('#warCancel');assert(await p.evaluate(()=>approval===80&&!rivals.some(r=>r.war)));
@@ -261,11 +299,15 @@ async function development(p){
  await run('gun',1);
  assert(await p.isDisabled('[data-project="gun"]'));
  assert(await p.evaluate(()=>{const before=researchPoints;startProject('gun');return !project&&before===researchPoints}));
- await p.click('#closeLab');await p.click('#players');
+ await p.click('#closeLab');
+ await p.evaluate(k=>{inventory[k]=55},local);
+ await p.click('#players');
  for(const [key,n] of Object.entries({amber:15,sapphire:20,ruby:20})){
+  if(key===local)continue;
   const i=await p.evaluate(k=>rivals.findIndex(r=>!r.war&&oreOf(r.region)===k),key);
   await p.locator('#delegations button').nth(i).click();
   await p.click('#trade');assert.equal(await p.inputValue('#receive'),key);
+  assert.equal(await p.inputValue('#give'),local);
   await p.fill('#amount',String(n));await p.click('#exchange');
   assert.equal(await p.evaluate(k=>inventory[k],key),n);
  }
@@ -335,7 +377,7 @@ async function development(p){
  const deposits=await p.evaluate(()=>[...countries.values()].map(c=>c.ore));
  await p.click('#restart');await p.click('#yes');await p.clock.runFor(10000);
  assert.notDeepEqual(await p.evaluate(()=>[...countries.values()].map(c=>c.ore)),deposits);
- assert(await p.evaluate(()=>!researchPoints&&!labCount&&!progress&&approval===80&&inventory.food===120));
+ assert(await p.evaluate(()=>!researchPoints&&!labCount&&!progress&&approval===80&&oreKeys.every(k=>inventory[k]===0)));
  assert(await p.evaluate(()=>!fallout.size&&!project&&!training&&!rivals.length&&!el('headlines').childElementCount&&!civilians&&!treasury&&
   Object.values(tech).every(v=>!v)&&troops===startingTroops&&attackPower()===100));
  await search(p,'California');await p.click('#confirm');

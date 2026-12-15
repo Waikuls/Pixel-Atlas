@@ -29,7 +29,6 @@
 #diplomacy th,#diplomacy td{padding:5px 0;border-bottom:1px solid #2d4b62}
 #diplomacy th{font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 #diplomacy th:first-child{text-align:left;width:22%}
-#diplomacy th svg{display:inline;width:20px;height:20px;margin-right:5px;vertical-align:middle;shape-rendering:crispEdges}
 #diplomacy td{font:700 15px var(--mono)}
 #ourStock th:first-child{color:var(--mint)}
 #theirStock th:first-child{color:var(--flag)}
@@ -56,14 +55,12 @@
  .leaders figcaption{flex-direction:column;padding:3px 0;font-size:12px}
  .leaders b{font-size:15px}
  #diplomacy th,#tradeForm label,#tradeHint{font-size:12px}
- #diplomacy th svg{width:15px;height:15px;margin-right:2px}
  #diplomacy th:first-child{width:20%}
  #tradeForm select,#amount{font-size:16px;padding:0 3px}
  #exchange{grid-column:1/-1}
  #tradeHint{grid-column:1/-1;text-align:center}
 }
 @media(max-width:360px){
- #diplomacy th svg{display:block;margin:auto}
  #tradeForm select,#tradeForm label{font-size:12px}
 }
 @media(max-height:560px){
@@ -87,10 +84,8 @@
 #warChoice button{white-space:normal}
 #rivalMarks .atWar{--nation:#ff9b94!important;background:#682439}
 .nation.atWar span:before{content:"× "}
-#diplomacy th:first-child{width:17%}
-#diplomacy th:nth-child(3){width:22%}
 #diplomacy td{overflow-wrap:anywhere}
-@media(max-width:430px){#diplomacy td{font-size:12px}#diplomacy th svg{display:block;margin:auto}}
+@media(max-width:430px){#diplomacy td{font-size:12px}}
 #quickStats{font-size:12px;color:var(--mint);line-height:1.4;margin-top:3px;font-variant-numeric:tabular-nums}
 #countryPanel{padding:0;width:min(490px,94vw)}
 #countryBody{padding:14px}

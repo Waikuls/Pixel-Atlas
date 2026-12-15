@@ -1,6 +1,5 @@
 'use strict';
 const diplomacy=(()=>{
- const goods={food:'Food',fuel:'Fuel',...minerals};
  const stock=inventory,pending=new Map();
  const fmt=n=>n.toLocaleString('en-US');
  let current=null;
@@ -27,20 +26,18 @@ const diplomacy=(()=>{
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
     </div>
-    <table aria-label="Resources on both sides">
+    <table aria-label="Minerals on both sides">
      <thead><tr><th scope="col">Stock</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>Food</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#e66c4a" d="M2 2h10v10H2z"/><path fill="#ffa164" d="M3 2h5v10H3z"/><path fill="#b8d6ea" d="M2 1h10v2H2zM2 6h10v2H2zM2 11h10v2H2z"/><path fill="#fff5cb" d="M4 1h3v2H4zM4 6h3v2H4zM4 11h3v2H4z"/></svg>Fuel</th>
       ${oreKeys.map(k=>'<th scope="col" class="'+k+'">'+minerals[k]+'</th>').join('')}
      </tr></thead>
      <tbody>
-      <tr id="ourStock"><th scope="row">You</th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
-      <tr id="theirStock"><th scope="row"></th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
+      <tr id="ourStock"><th scope="row">You</th>${'<td></td>'.repeat(oreKeys.length)}</tr>
+      <tr id="theirStock"><th scope="row"></th>${'<td></td>'.repeat(oreKeys.length)}</tr>
      </tbody>
     </table>
     <div class="treatyActions">
      <button id="ally"></button>
-     <button id="trade" aria-expanded="false" aria-controls="tradeForm">Trade resources</button>
+     <button id="trade" aria-expanded="false" aria-controls="tradeForm">Trade minerals</button>
      <button id="war" aria-expanded="false" aria-controls="warChoice">Declare war</button>
      <button id="exportGoods" aria-expanded="false" aria-controls="tradeForm">Air export</button>
     </div>
@@ -67,11 +64,13 @@ const diplomacy=(()=>{
   choice.hidden=!visible;
   war.setAttribute('aria-expanded',String(visible));
   if(visible){
-   get('warTarget').textContent='Declare war on '+current.name+' · '+current.region.country+'?';
+   const target=current.name+' · '+current.region.country;
+   get('warTarget').textContent=current.ally?'Betray '+target+' and declare war?':'Declare war on '+target+'?';
+   get('warConfirm').textContent=current.ally?'Confirm betrayal':'Confirm declaration';
    get('warCancel').focus();choice.scrollIntoView({block:'nearest'});
   }
  }
- const canDeclare=p=>active(p)&&!p.ally&&!p.war&&!pending.has(p);
+ const canDeclare=p=>active(p)&&!p.war&&!pending.has(p);
  war.onclick=()=>{
   if(!canDeclare(current))return;
   const opening=choice.hidden;
@@ -79,21 +78,22 @@ const diplomacy=(()=>{
  };
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
-  if(choice.hidden||!canDeclare(current))return;
-  settleIncome();current.war=true;
-  publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
+  if(!panel.open||choice.hidden||!canDeclare(current))return;
+  const betrayal=current.ally;
+  settleIncome();current.ally=false;current.war=true;
+  publish('War',capital.country+(betrayal?' betrayed its ally and declared war on ':' declared war on ')+current.region.country+' ('+current.name+')');
   changeApproval(-20);
   showWar(false);showRelations();update();
-  status('War declared on '+current.name+'.');
+  status((betrayal?'Alliance ended. ':'')+'War declared on '+current.name+'.');
  };
  let exporting=false;
  const canExport=()=>!current.war&&hasBuilding('airport')&&current.region.cc!==capital.cc;
  const give=get('give'),receive=get('receive'),amount=get('amount');
- for(const [key,name] of Object.entries(goods)){
-  give.add(new Option(name,key));receive.add(new Option(name,key));
+ for(const key of oreKeys){
+  give.add(new Option(minerals[key],key));receive.add(new Option(minerals[key],key));
  }
  const active=p=>!!capital&&!!p&&rivals.includes(p);
- const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id);
+ const canAlly=p=>canDeclare(p)&&!p.ally&&!missions.has(p.region.id);
  function status(s){
   const message=get('diplomacyStatus');
   message.textContent=s;
@@ -103,7 +103,7 @@ const diplomacy=(()=>{
  function showStocks(){
   const ours=get('ourStock').cells,theirs=get('theirStock').cells;
   theirs[0].textContent=current.name;
-  Object.keys(goods).forEach((key,i)=>{
+  oreKeys.forEach((key,i)=>{
    ours[i+1].textContent=fmt(stock[key]);
    theirs[i+1].textContent=fmt(current.stock[key]);
   });
@@ -117,7 +117,7 @@ const diplomacy=(()=>{
    row.classList.toggle('allied',p.ally);
   }
   war.disabled=!canDeclare(current);
-  war.textContent=current.war?'At war':'Declare war';
+  war.textContent=current.war?'At war':current.ally?'Betray ally':'Declare war';
   trade.disabled=send.disabled=!!current.war;
   ally.disabled=!canAlly(current);
   ally.classList.toggle('gold',!ally.disabled);
@@ -134,11 +134,14 @@ const diplomacy=(()=>{
   get('amountLabel').textContent=exporting?'Amount to send':'Amount per side';
   get('exchange').textContent=exporting?'Confirm export':'Confirm trade';
   trade.setAttribute('aria-expanded',String(visible&&!exporting));
-  trade.textContent=visible&&!exporting?'Close trade':'Trade resources';
+  trade.textContent=visible&&!exporting?'Close trade':'Trade minerals';
   form.hidden=!visible;
   status('');
   if(visible){
-   give.value='food';receive.value=oreOf(current.region);amount.value=10;
+   receive.value=oreOf(current.region);
+   const options=oreKeys.filter(k=>exporting||k!==receive.value);
+   give.value=options.sort((a,b)=>stock[b]-stock[a])[0];
+   amount.value=Math.min(10,stock[give.value]||10);
    validate();
    form.scrollIntoView({block:'nearest'});
   }
@@ -215,14 +218,16 @@ const diplomacy=(()=>{
  };
 
  function validate(){
+  if(!oreKeys.includes(give.value)||!exporting&&!oreKeys.includes(receive.value))return false;
   const max=exporting?stock[give.value]:Math.min(stock[give.value],current.stock[receive.value]);
   amount.max=max;
   const n=amount.valueAsNumber;
   const error=exporting&&!canExport()?'You need an airport and a foreign partner.':
-    !exporting&&give.value===receive.value?'Choose two different resources.':
+    !exporting&&give.value===receive.value?'Choose two different minerals.':
     !Number.isSafeInteger(n)||n<1?'Enter a whole number of 1 or more.':
-    n>stock[give.value]?'You need more '+goods[give.value].toLowerCase()+'.':
-    !exporting&&n>current.stock[receive.value]?current.name+' needs more '+goods[receive.value].toLowerCase()+'.':'';
+    !oreKeys.some(k=>stock[k])&&!hasBuilding('mine')?'Build a mine to collect minerals.':
+    n>stock[give.value]?'You need more '+minerals[give.value].toLowerCase()+'.':
+    !exporting&&n>current.stock[receive.value]?current.name+' needs more '+minerals[receive.value].toLowerCase()+'.':'';
   get('tradeHint').textContent=error||(exporting?'Send to '+current.name+' without receiving anything in return.':'Rate 1 to 1')+' · Max '+fmt(max);
   get('tradeHint').classList.toggle('invalid',!!error);
   get('exchange').disabled=!!error;
@@ -233,7 +238,7 @@ const diplomacy=(()=>{
   if(!active(current))return refresh();
   if(!canExport()){
    toggleTrade(false);
-   return status(hasBuilding('airport')?'Select a player in another country.':'Build an airport in your territory to export resources.');
+   return status(hasBuilding('airport')?'Select a player in another country.':'Build an airport in your territory to export minerals.');
   }
   toggleTrade(!exporting,true);
  };
@@ -249,10 +254,10 @@ const diplomacy=(()=>{
   stock[from]-=n;current.stock[from]+=n;
   const outbound=exporting;
   if(!outbound){current.stock[to]-=n;stock[to]+=n}
-  publish('Trade',capital.country+(outbound?' exported '+goods[from]+' '+fmt(n)+' to ':' traded resources with ')+current.region.country);
+  publish('Trade',capital.country+(outbound?' exported '+minerals[from]+' '+fmt(n)+' to ':' traded minerals with ')+current.region.country);
   showStocks();toggleTrade(false);
-  status(outbound?'Exported '+goods[from]+' '+fmt(n)+' to '+current.name+'.':
-    'Trade complete · Sent '+goods[from]+' '+fmt(n)+' · Received '+goods[to]+' '+fmt(n));
+  status(outbound?'Exported '+minerals[from]+' '+fmt(n)+' to '+current.name+'.':
+    'Trade complete · Sent '+minerals[from]+' '+fmt(n)+' · Received '+minerals[to]+' '+fmt(n));
   (outbound?send:trade).focus();
  };
  get('closeDiplomacy').onclick=()=>panel.close();

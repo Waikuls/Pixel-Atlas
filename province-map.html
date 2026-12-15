@@ -486,7 +486,6 @@ dialog::backdrop{overflow:hidden}
 #diplomacy th,#diplomacy td{padding:5px 0;border-bottom:1px solid #2d4b62}
 #diplomacy th{font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 #diplomacy th:first-child{text-align:left;width:22%}
-#diplomacy th svg{display:inline;width:20px;height:20px;margin-right:5px;vertical-align:middle;shape-rendering:crispEdges}
 #diplomacy td{font:700 15px var(--mono)}
 #ourStock th:first-child{color:var(--mint)}
 #theirStock th:first-child{color:var(--flag)}
@@ -513,14 +512,12 @@ dialog::backdrop{overflow:hidden}
  .leaders figcaption{flex-direction:column;padding:3px 0;font-size:12px}
  .leaders b{font-size:15px}
  #diplomacy th,#tradeForm label,#tradeHint{font-size:12px}
- #diplomacy th svg{width:15px;height:15px;margin-right:2px}
  #diplomacy th:first-child{width:20%}
  #tradeForm select,#amount{font-size:16px;padding:0 3px}
  #exchange{grid-column:1/-1}
  #tradeHint{grid-column:1/-1;text-align:center}
 }
 @media(max-width:360px){
- #diplomacy th svg{display:block;margin:auto}
  #tradeForm select,#tradeForm label{font-size:12px}
 }
 @media(max-height:560px){
@@ -544,10 +541,8 @@ dialog::backdrop{overflow:hidden}
 #warChoice button{white-space:normal}
 #rivalMarks .atWar{--nation:#ff9b94!important;background:#682439}
 .nation.atWar span:before{content:"× "}
-#diplomacy th:first-child{width:17%}
-#diplomacy th:nth-child(3){width:22%}
 #diplomacy td{overflow-wrap:anywhere}
-@media(max-width:430px){#diplomacy td{font-size:12px}#diplomacy th svg{display:block;margin:auto}}
+@media(max-width:430px){#diplomacy td{font-size:12px}}
 #quickStats{font-size:12px;color:var(--mint);line-height:1.4;margin-top:3px;font-variant-numeric:tabular-nums}
 #countryPanel{padding:0;width:min(490px,94vw)}
 #countryBody{padding:14px}
@@ -1256,7 +1251,7 @@ const structures={
  lab:['Research Lab','Science','One lab earns 1 research point per minute. Four labs earn 2 per minute.','data:image/png;base64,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'],
  nuclear:['Nuclear Plant','Energy','Research at a lab, then produce a unit. Open province Details or Diplomacy to spend 6,000 and reset a province.','data:image/png;base64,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'],
  shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','data:image/png;base64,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'],
- airport:['Airport','Transport','Export resources to other countries through Diplomacy.','data:image/png;base64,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']
+ airport:['Airport','Transport','Export minerals to other countries through Diplomacy.','data:image/png;base64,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']
 };
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
@@ -1337,7 +1332,7 @@ el('soldier').src=iconBank.trooper;
 const lotSize=2;
 let inspected,placement,placePointer,trainingView;
 el('buildAction').insertAdjacentHTML('beforeend',`
- <button id="airportAccess" hidden>Export resources</button>
+ <button id="airportAccess" hidden>Export minerals</button>
  <button id="placeMove" hidden>Move</button>
 `);
 document.querySelector('#game footer').insertAdjacentHTML('beforeend',`
@@ -1600,7 +1595,7 @@ const formatCount=n=>n.toLocaleString('en-US');
 const minerals={amber:'Amber',sapphire:'Sapphire',ruby:'Ruby'};
 const oreKeys=Object.keys(minerals);
 const emptyOre={amber:0,sapphire:0,ruby:0};
-const supplies={food:120,fuel:60,...emptyOre},inventory={...supplies},mineWork={...emptyOre};
+const inventory={...emptyOre},mineWork={...emptyOre};
 const oreOf=r=>countries.get(r.cc).ore;
 function rollDeposits(){
  const bag=[];
@@ -1710,7 +1705,7 @@ function settleProvince(){
 }
 function clearEconomy(){
  clearInterval(incomeClock);training=null;civilians=treasury=0;
- reliefSeconds=0;approval=80;Object.assign(inventory,supplies);Object.assign(mineWork,emptyOre);
+ reliefSeconds=0;approval=80;Object.assign(inventory,emptyOre);Object.assign(mineWork,emptyOre);
  economyPanel.close();rollDeposits();
 }
 const batch=el('batch');
@@ -1836,7 +1831,7 @@ function populateRivals(){
  }
  nearby.forEach((region,i)=>{
   const player={id:region.id,region,name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
-   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,fuel:140+i*22,...emptyOre,[oreOf(region)]:330-i*20}};
+   power:600+(i*370+120)%1400,ally:false,war:false,stock:{...emptyOre,[oreOf(region)]:330-i*20}};
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -1914,7 +1909,6 @@ function removeRival(r){
 <script>
 'use strict';
 const diplomacy=(()=>{
- const goods={food:'Food',fuel:'Fuel',...minerals};
  const stock=inventory,pending=new Map();
  const fmt=n=>n.toLocaleString('en-US');
  let current=null;
@@ -1941,20 +1935,18 @@ const diplomacy=(()=>{
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
     </div>
-    <table aria-label="Resources on both sides">
+    <table aria-label="Minerals on both sides">
      <thead><tr><th scope="col">Stock</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>Food</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#e66c4a" d="M2 2h10v10H2z"/><path fill="#ffa164" d="M3 2h5v10H3z"/><path fill="#b8d6ea" d="M2 1h10v2H2zM2 6h10v2H2zM2 11h10v2H2z"/><path fill="#fff5cb" d="M4 1h3v2H4zM4 6h3v2H4zM4 11h3v2H4z"/></svg>Fuel</th>
       ${oreKeys.map(k=>'<th scope="col" class="'+k+'">'+minerals[k]+'</th>').join('')}
      </tr></thead>
      <tbody>
-      <tr id="ourStock"><th scope="row">You</th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
-      <tr id="theirStock"><th scope="row"></th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
+      <tr id="ourStock"><th scope="row">You</th>${'<td></td>'.repeat(oreKeys.length)}</tr>
+      <tr id="theirStock"><th scope="row"></th>${'<td></td>'.repeat(oreKeys.length)}</tr>
      </tbody>
     </table>
     <div class="treatyActions">
      <button id="ally"></button>
-     <button id="trade" aria-expanded="false" aria-controls="tradeForm">Trade resources</button>
+     <button id="trade" aria-expanded="false" aria-controls="tradeForm">Trade minerals</button>
      <button id="war" aria-expanded="false" aria-controls="warChoice">Declare war</button>
      <button id="exportGoods" aria-expanded="false" aria-controls="tradeForm">Air export</button>
     </div>
@@ -1981,11 +1973,13 @@ const diplomacy=(()=>{
   choice.hidden=!visible;
   war.setAttribute('aria-expanded',String(visible));
   if(visible){
-   get('warTarget').textContent='Declare war on '+current.name+' · '+current.region.country+'?';
+   const target=current.name+' · '+current.region.country;
+   get('warTarget').textContent=current.ally?'Betray '+target+' and declare war?':'Declare war on '+target+'?';
+   get('warConfirm').textContent=current.ally?'Confirm betrayal':'Confirm declaration';
    get('warCancel').focus();choice.scrollIntoView({block:'nearest'});
   }
  }
- const canDeclare=p=>active(p)&&!p.ally&&!p.war&&!pending.has(p);
+ const canDeclare=p=>active(p)&&!p.war&&!pending.has(p);
  war.onclick=()=>{
   if(!canDeclare(current))return;
   const opening=choice.hidden;
@@ -1993,21 +1987,22 @@ const diplomacy=(()=>{
  };
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
-  if(choice.hidden||!canDeclare(current))return;
-  settleIncome();current.war=true;
-  publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
+  if(!panel.open||choice.hidden||!canDeclare(current))return;
+  const betrayal=current.ally;
+  settleIncome();current.ally=false;current.war=true;
+  publish('War',capital.country+(betrayal?' betrayed its ally and declared war on ':' declared war on ')+current.region.country+' ('+current.name+')');
   changeApproval(-20);
   showWar(false);showRelations();update();
-  status('War declared on '+current.name+'.');
+  status((betrayal?'Alliance ended. ':'')+'War declared on '+current.name+'.');
  };
  let exporting=false;
  const canExport=()=>!current.war&&hasBuilding('airport')&&current.region.cc!==capital.cc;
  const give=get('give'),receive=get('receive'),amount=get('amount');
- for(const [key,name] of Object.entries(goods)){
-  give.add(new Option(name,key));receive.add(new Option(name,key));
+ for(const key of oreKeys){
+  give.add(new Option(minerals[key],key));receive.add(new Option(minerals[key],key));
  }
  const active=p=>!!capital&&!!p&&rivals.includes(p);
- const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id);
+ const canAlly=p=>canDeclare(p)&&!p.ally&&!missions.has(p.region.id);
  function status(s){
   const message=get('diplomacyStatus');
   message.textContent=s;
@@ -2017,7 +2012,7 @@ const diplomacy=(()=>{
  function showStocks(){
   const ours=get('ourStock').cells,theirs=get('theirStock').cells;
   theirs[0].textContent=current.name;
-  Object.keys(goods).forEach((key,i)=>{
+  oreKeys.forEach((key,i)=>{
    ours[i+1].textContent=fmt(stock[key]);
    theirs[i+1].textContent=fmt(current.stock[key]);
   });
@@ -2031,7 +2026,7 @@ const diplomacy=(()=>{
    row.classList.toggle('allied',p.ally);
   }
   war.disabled=!canDeclare(current);
-  war.textContent=current.war?'At war':'Declare war';
+  war.textContent=current.war?'At war':current.ally?'Betray ally':'Declare war';
   trade.disabled=send.disabled=!!current.war;
   ally.disabled=!canAlly(current);
   ally.classList.toggle('gold',!ally.disabled);
@@ -2048,11 +2043,14 @@ const diplomacy=(()=>{
   get('amountLabel').textContent=exporting?'Amount to send':'Amount per side';
   get('exchange').textContent=exporting?'Confirm export':'Confirm trade';
   trade.setAttribute('aria-expanded',String(visible&&!exporting));
-  trade.textContent=visible&&!exporting?'Close trade':'Trade resources';
+  trade.textContent=visible&&!exporting?'Close trade':'Trade minerals';
   form.hidden=!visible;
   status('');
   if(visible){
-   give.value='food';receive.value=oreOf(current.region);amount.value=10;
+   receive.value=oreOf(current.region);
+   const options=oreKeys.filter(k=>exporting||k!==receive.value);
+   give.value=options.sort((a,b)=>stock[b]-stock[a])[0];
+   amount.value=Math.min(10,stock[give.value]||10);
    validate();
    form.scrollIntoView({block:'nearest'});
   }
@@ -2129,14 +2127,16 @@ const diplomacy=(()=>{
  };
 
  function validate(){
+  if(!oreKeys.includes(give.value)||!exporting&&!oreKeys.includes(receive.value))return false;
   const max=exporting?stock[give.value]:Math.min(stock[give.value],current.stock[receive.value]);
   amount.max=max;
   const n=amount.valueAsNumber;
   const error=exporting&&!canExport()?'You need an airport and a foreign partner.':
-    !exporting&&give.value===receive.value?'Choose two different resources.':
+    !exporting&&give.value===receive.value?'Choose two different minerals.':
     !Number.isSafeInteger(n)||n<1?'Enter a whole number of 1 or more.':
-    n>stock[give.value]?'You need more '+goods[give.value].toLowerCase()+'.':
-    !exporting&&n>current.stock[receive.value]?current.name+' needs more '+goods[receive.value].toLowerCase()+'.':'';
+    !oreKeys.some(k=>stock[k])&&!hasBuilding('mine')?'Build a mine to collect minerals.':
+    n>stock[give.value]?'You need more '+minerals[give.value].toLowerCase()+'.':
+    !exporting&&n>current.stock[receive.value]?current.name+' needs more '+minerals[receive.value].toLowerCase()+'.':'';
   get('tradeHint').textContent=error||(exporting?'Send to '+current.name+' without receiving anything in return.':'Rate 1 to 1')+' · Max '+fmt(max);
   get('tradeHint').classList.toggle('invalid',!!error);
   get('exchange').disabled=!!error;
@@ -2147,7 +2147,7 @@ const diplomacy=(()=>{
   if(!active(current))return refresh();
   if(!canExport()){
    toggleTrade(false);
-   return status(hasBuilding('airport')?'Select a player in another country.':'Build an airport in your territory to export resources.');
+   return status(hasBuilding('airport')?'Select a player in another country.':'Build an airport in your territory to export minerals.');
   }
   toggleTrade(!exporting,true);
  };
@@ -2163,10 +2163,10 @@ const diplomacy=(()=>{
   stock[from]-=n;current.stock[from]+=n;
   const outbound=exporting;
   if(!outbound){current.stock[to]-=n;stock[to]+=n}
-  publish('Trade',capital.country+(outbound?' exported '+goods[from]+' '+fmt(n)+' to ':' traded resources with ')+current.region.country);
+  publish('Trade',capital.country+(outbound?' exported '+minerals[from]+' '+fmt(n)+' to ':' traded minerals with ')+current.region.country);
   showStocks();toggleTrade(false);
-  status(outbound?'Exported '+goods[from]+' '+fmt(n)+' to '+current.name+'.':
-    'Trade complete · Sent '+goods[from]+' '+fmt(n)+' · Received '+goods[to]+' '+fmt(n));
+  status(outbound?'Exported '+minerals[from]+' '+fmt(n)+' to '+current.name+'.':
+    'Trade complete · Sent '+minerals[from]+' '+fmt(n)+' · Received '+minerals[to]+' '+fmt(n));
   (outbound?send:trade).focus();
  };
  get('closeDiplomacy').onclick=()=>panel.close();
@@ -3009,7 +3009,7 @@ el('help').onclick=()=>{
   '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
   '5. Training costs 2 per civilian. Keep 100 civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
   '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
-  '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
+  '7. Tap a flag for diplomacy. Betray ally ends an alliance and declares war. Airports enable mineral exports. Tap World News for past events.',
   '8. Control '+goal+' provinces within 2 hours. Up to two missions can run together. The round ends on victory or timeout.',
   '', 'Drag to pan. Scroll or pinch to zoom.',
   '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Small neighboring provinces under 10,000 km² are grouped within each country. Search by any included province name.'

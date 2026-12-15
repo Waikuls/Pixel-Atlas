@@ -8,7 +8,7 @@ const formatCount=n=>n.toLocaleString('en-US');
 const minerals={amber:'Amber',sapphire:'Sapphire',ruby:'Ruby'};
 const oreKeys=Object.keys(minerals);
 const emptyOre={amber:0,sapphire:0,ruby:0};
-const supplies={food:120,fuel:60,...emptyOre},inventory={...supplies},mineWork={...emptyOre};
+const inventory={...emptyOre},mineWork={...emptyOre};
 const oreOf=r=>countries.get(r.cc).ore;
 function rollDeposits(){
  const bag=[];
@@ -118,7 +118,7 @@ function settleProvince(){
 }
 function clearEconomy(){
  clearInterval(incomeClock);training=null;civilians=treasury=0;
- reliefSeconds=0;approval=80;Object.assign(inventory,supplies);Object.assign(mineWork,emptyOre);
+ reliefSeconds=0;approval=80;Object.assign(inventory,emptyOre);Object.assign(mineWork,emptyOre);
  economyPanel.close();rollDeposits();
 }
 const batch=el('batch');
