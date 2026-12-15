@@ -177,7 +177,7 @@ function character(index){
    const i=list[worn]?.character===a.character?Number(worn):a.index;
    return '<button class="person '+(base===a.index?'selected':'')+'" data-act="view:'+i+'" aria-label="'+a.name+'" aria-pressed="'+(base===a.index)+'">'+head(i)+'<b>'+a.name+'</b>'+(st[category]-st[category]%6===a.index?'<i>'+sym('check')+'</i>':'')+'</button>'
  }).join('');
- const ability=category==='marshal'?'<p class="skillPreview">Barracks Lv. 5 · '+marshalSkills[s.character].text+'</p>':'';
+ const ability=category==='marshal'?'<p class="skillPreview"><b>Passive · '+marshalSkills[s.character].title+'</b><br>'+marshalSkills[s.character].text+' · Barracks Lv. 5</p>':'';
  const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'Default outfit')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="Locked"></em>')+'</div>'+a.rarity+'</button>').join('');
  const op=has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('draw','Skin Draw','gold');
  show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small>Skins '+st.owned.length+' / 90</small>')

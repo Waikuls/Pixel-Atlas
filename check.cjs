@@ -368,6 +368,32 @@ async function development(p){
  assert(await p.evaluate(()=>{treasury=1000;updateBatch();el('placeRecruit').click();return treasury===0&&training?.count===500}));
  console.log('economy, research, diplomacy, command and sea tests OK');
 }
+async function checkMarshals(p){
+ const results=await p.evaluate(()=>{
+  const values=[];
+  for(const id of Object.keys(marshalSkills)){
+   commander=id;skill={};treasury=10000;
+   const b={id:'camp',level:3};
+   upgradeBuilding(b);
+   if(skill.title)throw Error('Early activation');
+   upgradeBuilding(b);
+   if(skill!==marshalSkills[id])throw Error('Missing passive');
+   switch(id){
+    case 'alden':values.push(attackPower());break;
+    case 'vega':values.push(skill.seconds);break;
+    case 'soren':values.push(skill.back);break;
+    case 'shion':values.push(attackPower(),skill.back);break;
+    case 'dario':tech.tanks=1;values.push(attackPower());tech.tanks=0;break;
+    case 'astra':values.push(skill.batch,approvalCost(750));break;
+    case 'tarek':values.push(troopLimit(),attackPower());break;
+    case 'mira':tech.gun=4;values.push(attackPower());tech.gun=0;break;
+    case 'silas':values.push(voyageTime(),attackPower(true));break;
+   }
+  }
+  return values;
+ });
+ assert.deepEqual(results,[120,2,30,110,15,150,750,10,2000,105,164,3000,120]);
+}
 async function deployment(p){
  await search(p,'Lamphun');
  assert.equal(await p.textContent('#title'),'Chiang Mai');
@@ -419,6 +445,7 @@ async function deployment(p){
  assert(await p.evaluate(()=>missions.size===1&&troops===600&&!forceSize(0)&&forceSize(last.id)===600));
  await p.click('#restart');await p.click('#yes');
  assert(await p.evaluate(()=>!garrisons.size&&forceSize(0)===1000&&el('organize').hidden));
+ await checkMarshals(p);
  console.log('station, transfer, recall and deployment tests OK');
 }
 async function embedded(p,snap){
@@ -438,7 +465,9 @@ async function embedded(p,snap){
   clickAt(p.x,p.y);
  });
  assert.deepEqual(await f.evaluate(()=>[voyageTime(),attackPower(true),attackPower(),sites.get(capital.id)[0].level]),[3000,120,100,5]);
- await f.click('#closeBuild');await f.locator('#near').click();
+ await f.click('#closeBuild');await f.click('#organize');
+ assert.match(await f.textContent('#armyPassive'),/Silas · Fleet command · Active/);
+ await f.click('#closeArmy');await f.locator('#near').click();
  await f.locator('#frontier button:has-text("Lampang")').click();
  await p.waitForTimeout(500);await f.locator('#confirm').click();
  await finishMissions(f);

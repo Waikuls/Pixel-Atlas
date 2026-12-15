@@ -33,16 +33,19 @@ function upgradeBuilding(b){
  if(b.id==='house')addHousing();
  if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
   skill=marshalSkills[commander];
-  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
+  publish('Military','Barracks reached LV 5 · '+commanderName+' · '+skill.title+' active');
  }
  return true;
+}
+function marshalPassive(){
+ const perk=marshalSkills[commander];
+ return perk.title+' · '+(skill===perk?'Active':'Barracks LV 5 required')+' · '+perk.text;
 }
 function showCommander(camp){
  el('marshalCard').hidden=!camp;
  if(!camp)return;
- const enabled=skill===marshalSkills[commander];
  text('commanderName','Marshal '+commanderName+' · Barracks LV '+camp.level+' / '+maxCamp);
- text('commanderSkill',(enabled?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text);
+ text('commanderSkill',marshalPassive());
 }
 function showPrice(){
  const b=designBuilding;

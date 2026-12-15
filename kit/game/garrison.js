@@ -42,6 +42,7 @@ function openArmy(id=0){
 el('organize').onclick=()=>openArmy();
 el('closeArmy').onclick=()=>armyPanel.close();
 function showForces(destination=Number(station.value)){
+ text('armyPassive',commanderName+' · '+marshalPassive());
  const roster=el('roster');
  text('forceTotal',formatCount(troops)+' troops · '+formatCount(troops-forceSize(0))+' stationed');
  roster.replaceChildren();

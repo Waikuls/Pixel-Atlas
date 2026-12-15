@@ -106,6 +106,7 @@
     <button id="moveUnits" class="gold">Station troops</button>
    </form>
   </div>
+  <p id="armyPassive" class="armyNote"></p>
   <p class="armyNote">Reserves can deploy anywhere. Garrisons can capture adjacent provinces or sail from a coastal province. Select a destination on the map to choose a force.</p>
  </dialog>
  <dialog id="economyPanel" aria-labelledby="economyTitle">
@@ -118,7 +119,7 @@
   <section>
    <h3 id="publicMood"></h3>
    <p>Below 40% approval, protests stop all income until approval reaches 40% again. If you cannot afford a house, approval recovers by 1 every 3s during protests.</p>
-   <p>Declaring war −20 points · Training 50 civilians −1</p>
+   <p id="approvalRule"></p>
    <button id="housing">Build or upgrade a house +10</button>
   </section>
   <section>

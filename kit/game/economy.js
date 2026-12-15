@@ -35,6 +35,7 @@ const factoryIncome=levels=>15*levels.factory;
 const income=(levels=industry())=>protesting()?0:taxIncome()+factoryIncome(levels);
 const economyPanel=el('economyPanel');
 el('openEconomy').onclick=()=>{
+ text('approvalRule','Declaring war −20 points · Training '+(skill.approvalStep||50)+' civilians −1');
  hideLists();economyPanel.showModal();updateEconomy();
 };
 el('closeEconomy').onclick=()=>economyPanel.close();
@@ -113,6 +114,7 @@ function clearEconomy(){
  economyPanel.close();rollDeposits();
 }
 const batch=el('batch');
+const approvalCost=n=>Math.ceil(n/(skill.approvalStep||50));
 const trainingCost=n=>2*n;
 const batchLimit=()=>Math.max(0,Math.min(skill.batch||reinforcements,civilians-100,troopLimit()-troops));
 function showTraining(visible){
@@ -126,7 +128,7 @@ function showTraining(visible){
 function updateBatch(){
  const n=batch.valueAsNumber;
  const valid=Number.isSafeInteger(n)&&n>0&&n<=batchLimit(),price=trainingCost(n);
- text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Approval '+approval+'%'+(valid?' → '+Math.max(0,approval-Math.ceil(n/50))+'%':''));
+ text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Approval '+approval+'%'+(valid?' → '+Math.max(0,approval-approvalCost(n))+'%':''));
  text('placeRecruit',training?'Training '+training.count+' people':civilians<=100?'Keep 100 civilians':troops>=troopLimit()?'Barracks full':!valid?'Enter 1 to '+batch.max+' people':treasury<price?'Need '+formatCount(price-treasury)+' more':'Train '+n+' · '+(skill.seconds||4)+' s · Cost '+formatCount(price));
  el('placeRecruit').disabled=!!training||!valid||treasury<price;
 }
@@ -137,7 +139,7 @@ el('placeRecruit').onclick=()=>{
  const count=batch.valueAsNumber;
  treasury-=trainingCost(count);
  civilians-=count;
- changeApproval(-Math.ceil(count/50));
+ changeApproval(-approvalCost(count));
  training={count,end:performance.now()+1000*(skill.seconds||4)};
  workshop.close();update();
  notice('Send '+count+' civilians to train.');

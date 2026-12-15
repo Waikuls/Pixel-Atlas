@@ -44,6 +44,7 @@
 .amounts button{flex:1;min-height:32px;height:auto;padding:4px;font-size:13px}
 #transferHint{color:var(--mint);margin:0}
 .armyNote{margin:0;padding:12px 16px;background:#173449;border-top:1px solid var(--line);font-weight:500}
+#armyPassive{color:var(--mint);background:#0e2736}
 #sendFrom{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mint)}
 #unitSource{width:auto;max-width:80%;height:31px;padding:3px 6px}
 @media(max-width:610px){

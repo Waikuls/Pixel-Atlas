@@ -271,6 +271,7 @@ dialog::backdrop{overflow:hidden}
 .amounts button{flex:1;min-height:32px;height:auto;padding:4px;font-size:13px}
 #transferHint{color:var(--mint);margin:0}
 .armyNote{margin:0;padding:12px 16px;background:#173449;border-top:1px solid var(--line);font-weight:500}
+#armyPassive{color:var(--mint);background:#0e2736}
 #sendFrom{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mint)}
 #unitSource{width:auto;max-width:80%;height:31px;padding:3px 6px}
 @media(max-width:610px){
@@ -659,6 +660,7 @@ dialog::backdrop{overflow:hidden}
     <button id="moveUnits" class="gold">Station troops</button>
    </form>
   </div>
+  <p id="armyPassive" class="armyNote"></p>
   <p class="armyNote">Reserves can deploy anywhere. Garrisons can capture adjacent provinces or sail from a coastal province. Select a destination on the map to choose a force.</p>
  </dialog>
  <dialog id="economyPanel" aria-labelledby="economyTitle">
@@ -671,7 +673,7 @@ dialog::backdrop{overflow:hidden}
   <section>
    <h3 id="publicMood"></h3>
    <p>Below 40% approval, protests stop all income until approval reaches 40% again. If you cannot afford a house, approval recovers by 1 every 3s during protests.</p>
-   <p>Declaring war −20 points · Training 50 civilians −1</p>
+   <p id="approvalRule"></p>
    <button id="housing">Build or upgrade a house +10</button>
   </section>
   <section>
@@ -1200,15 +1202,15 @@ function paint(){
 'use strict';
 // Both the lobby and the map use the character ID, independent of the skin.
 const marshalSkills={
- alden:{text:'Power +20',power:20},
- vega:{text:'Training time falls from 4 to 2 seconds',seconds:2},
- soren:{text:'30 extra troops return per capture',back:30},
- shion:{text:'Power +10 · 15 extra troops return per capture',power:10,back:15},
- dario:{text:'Tank power increases by 40',tank:40},
- astra:{text:'Train up to 700 people in 3 seconds',batch:700,seconds:3},
- tarek:{text:'Extra troop capacity 500 troops · Power +5',capacity:500,power:5},
- mira:{text:'Power increases by 6 per infantry level',gun:6},
- silas:{text:'Sailing time drops to 3 seconds · Naval power +20',voyage:3,sea:20}
+ alden:{title:'Momentum',text:'Power +20',power:20},
+ vega:{title:'Fast track',text:'Training time −50%',seconds:2},
+ soren:{title:'Regroup',text:'30 extra troops return per capture',back:30},
+ shion:{title:'Steady command',text:'Power +10 · 15 extra troops return per capture',power:10,back:15},
+ dario:{title:'Heavy industry',text:'Tank power +25',tank:25},
+ astra:{title:'Civic duty',text:'Train up to 750 · Lose 1 approval per 75 recruits',batch:750,approvalStep:75},
+ tarek:{title:'Reserves',text:'Troop capacity +1,000 · Power +5',capacity:1000,power:5},
+ mira:{title:'Specialist',text:'Power increases by 6 per infantry level',gun:6},
+ silas:{title:'Fleet command',text:'Sailing time drops to 3 seconds · Naval power +20',voyage:3,sea:20}
 };
 
 </script>
@@ -1248,16 +1250,19 @@ function upgradeBuilding(b){
  if(b.id==='house')addHousing();
  if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
   skill=marshalSkills[commander];
-  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
+  publish('Military','Barracks reached LV 5 · '+commanderName+' · '+skill.title+' active');
  }
  return true;
+}
+function marshalPassive(){
+ const perk=marshalSkills[commander];
+ return perk.title+' · '+(skill===perk?'Active':'Barracks LV 5 required')+' · '+perk.text;
 }
 function showCommander(camp){
  el('marshalCard').hidden=!camp;
  if(!camp)return;
- const enabled=skill===marshalSkills[commander];
  text('commanderName','Marshal '+commanderName+' · Barracks LV '+camp.level+' / '+maxCamp);
- text('commanderSkill',(enabled?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text);
+ text('commanderSkill',marshalPassive());
 }
 function showPrice(){
  const b=designBuilding;
@@ -1592,6 +1597,7 @@ const factoryIncome=levels=>15*levels.factory;
 const income=(levels=industry())=>protesting()?0:taxIncome()+factoryIncome(levels);
 const economyPanel=el('economyPanel');
 el('openEconomy').onclick=()=>{
+ text('approvalRule','Declaring war −20 points · Training '+(skill.approvalStep||50)+' civilians −1');
  hideLists();economyPanel.showModal();updateEconomy();
 };
 el('closeEconomy').onclick=()=>economyPanel.close();
@@ -1670,6 +1676,7 @@ function clearEconomy(){
  economyPanel.close();rollDeposits();
 }
 const batch=el('batch');
+const approvalCost=n=>Math.ceil(n/(skill.approvalStep||50));
 const trainingCost=n=>2*n;
 const batchLimit=()=>Math.max(0,Math.min(skill.batch||reinforcements,civilians-100,troopLimit()-troops));
 function showTraining(visible){
@@ -1683,7 +1690,7 @@ function showTraining(visible){
 function updateBatch(){
  const n=batch.valueAsNumber;
  const valid=Number.isSafeInteger(n)&&n>0&&n<=batchLimit(),price=trainingCost(n);
- text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Approval '+approval+'%'+(valid?' → '+Math.max(0,approval-Math.ceil(n/50))+'%':''));
+ text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Approval '+approval+'%'+(valid?' → '+Math.max(0,approval-approvalCost(n))+'%':''));
  text('placeRecruit',training?'Training '+training.count+' people':civilians<=100?'Keep 100 civilians':troops>=troopLimit()?'Barracks full':!valid?'Enter 1 to '+batch.max+' people':treasury<price?'Need '+formatCount(price-treasury)+' more':'Train '+n+' · '+(skill.seconds||4)+' s · Cost '+formatCount(price));
  el('placeRecruit').disabled=!!training||!valid||treasury<price;
 }
@@ -1694,7 +1701,7 @@ el('placeRecruit').onclick=()=>{
  const count=batch.valueAsNumber;
  treasury-=trainingCost(count);
  civilians-=count;
- changeApproval(-Math.ceil(count/50));
+ changeApproval(-approvalCost(count));
  training={count,end:performance.now()+1000*(skill.seconds||4)};
  workshop.close();update();
  notice('Send '+count+' civilians to train.');
@@ -2503,6 +2510,7 @@ function openArmy(id=0){
 el('organize').onclick=()=>openArmy();
 el('closeArmy').onclick=()=>armyPanel.close();
 function showForces(destination=Number(station.value)){
+ text('armyPassive',commanderName+' · '+marshalPassive());
  const roster=el('roster');
  text('forceTotal',formatCount(troops)+' troops · '+formatCount(troops-forceSize(0))+' stationed');
  roster.replaceChildren();
