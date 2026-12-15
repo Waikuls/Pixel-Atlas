@@ -242,6 +242,7 @@ el('help').onclick=()=>{
   'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
   '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
+  'Coastal shipyards and airports send cargo automatically. Choose Transport to track ships and flights. Both countries earn gold on arrival.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '7. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
   '', 'Drag to pan. Scroll or pinch to zoom.',

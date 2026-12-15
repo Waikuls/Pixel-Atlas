@@ -54,7 +54,7 @@ const infrastructure=(()=>{
  function connect(building){
   for(const p of rivals){
    p.routes.delete(building);
-   if(!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
+   if(!cargo.minimum[building.id]&&!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
   }
   edges=edges.filter(pair=>!touches(pair,building));
   for(const other of nearby(building,building))edges.push([building,other]);
@@ -87,7 +87,7 @@ const infrastructure=(()=>{
   let change=0,lost=false;
   for(const p of rivals){
    if(p.war)continue;
-   const inRange=touchesRadius(p.hub,plan.point);
+   const inRange=!cargo.minimum[placement.id]&&touchesRadius(p.hub,plan.point);
    if(inRange)partners.push(p);
    const diff=Number(inRange)-Number(p.routes.has(item));
    if(diff<0)lost=true;

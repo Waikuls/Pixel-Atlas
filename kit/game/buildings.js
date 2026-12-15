@@ -11,8 +11,8 @@ const structures={
  mine:['Mine','Resources','Supplies ore and raw materials to factories.','assets/buildings/mine.png'],
  lab:['Research Lab','Science','Research infantry, armor, tanks, shipyards and nuclear technology.','assets/buildings/lab.png'],
  nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','assets/buildings/nuclear.png'],
- shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','assets/buildings/shipyard.png'],
- airport:['Airport','Transport','Export resources to other countries through Diplomacy.','assets/buildings/airport.png']
+ shipyard:['Shipyard','Transport','Build near a coastal dock. Cargo ships connect ports 300 km or more apart.','assets/buildings/shipyard.png'],
+ airport:['Airport','Transport','Flights serve airports 600 km or more away. Also enables exports in Diplomacy.','assets/buildings/airport.png']
 };
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
@@ -117,6 +117,7 @@ function lotLabel(id){
 }
 let inspected,placement,placePointer,trainingView;
 el('buildAction').insertAdjacentHTML('beforeend',`
+ <button id="terminalAccess" hidden>Transport</button>
  <button id="airportAccess" hidden>Export resources</button>
  <button id="placeMove" hidden>Move</button>
 `);
@@ -174,6 +175,8 @@ function selectDesign(id){
  const locked=site&&id==='shipyard'&&!tech.shipyard;
  if(!site)el('construct').disabled=false;
  if(locked)text('siteStatus','Research shipyards at the lab first.');
+ el('terminalAccess').hidden=!cargo.minimum[id]||!site;
+ if(id==='shipyard'&&!locked&&site&&!site.port)text('siteStatus','Choose a coastal province for a shipyard.');
  el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
  el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
  showCommander(id==='camp'&&existing);
@@ -181,7 +184,7 @@ function selectDesign(id){
  showTraining(id==='camp'&&!!existing);
 }
 el('airportAccess').onclick=()=>{
- workshop.close();openDiplomacy();el('exportGoods').click();
+ workshop.close();openDiplomacy(cargo.airPartner());el('exportGoods').click();
 };
 el('build').onclick=()=>openBuildings();
 el('strength').onclick=()=>openBuildings(true);
@@ -202,13 +205,13 @@ function beginPlacement(moving){
  if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
  placement={id:kind,origin:site,moving,training:trainingView};
  placement.center=centerPlan();
- text('placeCenter','Place at center');
+ text('placeCenter',placement.id==='shipyard'?'Place near port':'Place at center');
  el('placeCenter').disabled=!placement.center;
  el('game').classList.add('placeActive');
  el('placeToolbar').hidden=false;
  el('placeModel').src=structures[kind][3];
  text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:'')+' · '+lotLabel(kind));
- el('placeCenter').title='Place near the center in an empty spot in '+site.n;
+ el('placeCenter').title=(kind==='shipyard'?'Place near the dock in ':'Place near the center in ')+site.n;
  placeHint();
  el('placeCenter').focus({preventScroll:true});
  const {x,y}=moving||placement.center?.point||{x:site.x/4,y:site.y/4};
@@ -229,8 +232,9 @@ function cancelPlacement(){
 function placeHint(result=placementPlan()){
  const message=result?.error|| (result?.upgrade
   ?'LV '+(result.upgrade.level+1)+' · Price '+formatCount(upgradeCost(result.upgrade))+' · Owned '+formatCount(treasury)
+  :cargo.minimum[placement.id]&&result?.region?(placement.moving?'Free move':'Cost '+formatCount(buildPrice(placement.id)))+' · '+cargo.preview(result,placement.id,placement.moving)
   :placement.pin?(placement.moving?'Free move':'Cost '+formatCount(buildPrice(placement.id)))+' · Choose another spot or confirm here.'
-  :placement.moving?'Moving is free. Preview the income change before placing.':'Cost '+formatCount(buildPrice(placement.id))+' · Link nearby buildings for extra income.');
+  :placement.moving?'Moving is free. Preview the income change before placing.':'Cost '+formatCount(buildPrice(placement.id))+(cargo.minimum[placement.id]?' · '+(placement.id==='shipyard'?'Coastal ports':'Airports')+' · Min '+cargo.minimum[placement.id]+' km':' · Link nearby buildings for extra income.'));
  const hint=el('placeHint');
  if(hint.textContent!==message)hint.textContent=message;
  hint.classList.toggle('placeError',!!result?.error);
@@ -248,6 +252,11 @@ function snapLot(point,id){
 }
 function lotError(region,point,id,moving){
  const {w,h}=lots[id];
+ if(id==='shipyard'){
+  if(!region.port)return 'Shipyards require a coastal province.';
+  const water=cargo.dock(region);
+  if(Math.hypot(water.x-point.x,water.y-point.y)>8)return 'Build near the coastal dock or use the port button.';
+ }
  if(infrastructure.hubAt(point,w/8+1,h/8+1))return 'Leave room for the trade depot.';
  if(!borders.containsRect(region,point.x*4-w/2,point.y*4-h/2,w,h))
   return 'The whole lot must fit inside one gold province.';
@@ -319,6 +328,7 @@ function commitBuilding({region,point,upgrade}){
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
   infrastructure.connect(building);
+  if(cargo.minimum[id])cargo.sync(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
  cancelPlacement();
@@ -341,8 +351,9 @@ function centerPlan(){
  const {origin:r,moving,id}=placement;
  const {w,h}=lots[id];
  const [left,top,right,bottom]=r.box;
- const center=snapLot({x:r.x/4,y:r.y/4},id);
- const maxRadius=Math.max(right-left,bottom-top);
+ if(id==='shipyard'&&!r.port)return;
+ const center=snapLot(id==='shipyard'?cargo.dock(r):{x:r.x/4,y:r.y/4},id);
+ const maxRadius=id==='shipyard'?32:Math.max(right-left,bottom-top);
  if(right-left>=w&&bottom-top>=h&&r.size>=w*h){
   for(let radius=0;radius<=maxRadius;radius++){
    for(let dy=-radius;dy<=radius;dy++){
@@ -368,7 +379,7 @@ el('map').addEventListener('pointermove',e=>{
  if(!placement||e.pointerType==='touch')return;
  if(placement.pin){
   placement.pin=null;
-  text('placeCenter','Place at center');
+  text('placeCenter',placement.id==='shipyard'?'Place near port':'Place at center');
   el('placeCenter').disabled=!placement.center;
  }
  const rect=el('map').getBoundingClientRect();
@@ -404,7 +415,13 @@ function buildingLayout(plan){
   markers.set(item,marker);
  }
  for(const [region,items] of sites)for(const b of items)add(b,region);
- if(cam.scale>=5)for(const p of rivals)add(p.hub,p.region.id,p);
+ const ports=hasBuilding('shipyard');
+ if(cam.scale>=5)for(const p of rivals){
+  const dock=ports&&p.harbor;
+  const close=dock&&Math.hypot(dock.x-p.hub.x,dock.y-p.hub.y)*cam.scale<45;
+  if(!close||transportView.follows(p.hub))add(p.hub,p.region.id,p);
+  if(dock&&(!close||!transportView.follows(p.hub)))add(dock,p.region.id,p);
+ }
  if(plan?.region&&!plan.upgrade)add(plan.point,plan.region.id);
  return markers;
 }
@@ -476,7 +493,8 @@ function drawBuildings(ctx,result,markers){
   ctx.globalAlpha=placement?.moving===b ? .4 : 1;
   drawLot(marker,b.id,b.level||1);
   if(partner){
-   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':' · Trade');
+   if(transportView.follows(b))continue;
+   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':b.id==='shipyard'?' · Port':b.id==='airport'?' · Air':' · Trade');
    ctx.font='bold 12px monospace';
    const w=ctx.measureText(title).width+12;
    ctx.fillStyle='#152939';ctx.fillRect(x-w/2,y-side/2-19,w,18);
@@ -487,6 +505,14 @@ function drawBuildings(ctx,result,markers){
    ctx.fillStyle='#102638';ctx.fillRect(x-w/2,top,w,15);
    ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
    ctx.font='bold 12px monospace';ctx.fillText(price,x,top+8,w-2);
+  }
+ }
+ if(placement?.id==='shipyard'){
+  for(const id of owned){
+   const r=regions[id];if(!r.port)continue;
+   const water=cargo.dock(r),p=cam.worldToScreen(water.x,water.y);
+   ctx.fillStyle='#102d48';ctx.fillRect(p.x-24,p.y-10,48,20);
+   ctx.fillStyle='#94ecff';ctx.font='bold 12px monospace';ctx.fillText('Dock',p.x,p.y);
   }
  }
  if(placement){

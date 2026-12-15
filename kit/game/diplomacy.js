@@ -85,13 +85,13 @@ const diplomacy=(()=>{
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
-  settleIncome();current.war=true;current.routes.clear();
+  settleIncome();current.war=true;current.routes.clear();cargo.sync();
   publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
   showWar(false);showRelations();update();
   status('War declared on '+current.name+'.');
  };
  let exporting=false;
- const canExport=()=>!current.war&&hasBuilding('airport')&&current.region.cc!==capital.cc;
+ const canExport=()=>!current.war&&!!cargo.airPartner(current);
  const give=get('give'),receive=get('receive'),amount=get('amount');
  for(const [key,name] of Object.entries(goods)){
   give.add(new Option(name,key));receive.add(new Option(name,key));
@@ -116,7 +116,7 @@ const diplomacy=(()=>{
   if(!panel.open||!active(current))return;
   const p=current,n=p.routes.size;
   get('freightStatus').textContent=p.war?'Freight suspended':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
-  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Freight earned '+fmt(p.receipts);
+  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Local freight '+fmt(p.receipts)+' · Cargo '+fmt(p.deliveryGold);
  }
  get('findDepot').onclick=()=>{
   const p=current;
@@ -129,7 +129,7 @@ const diplomacy=(()=>{
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.setAttribute('aria-pressed',String(p===current));
-   row.querySelector('small').textContent=p.ally?'Allies':p.war?'Enemy':p.region.country;
+   row.querySelector('small').textContent=(p.ally?'Allies':p.war?'Enemy':p.region.country)+(cargo.airPartner(p)?' · Air':'');
    row.classList.toggle('atWar',!!p.war);
    row.classList.toggle('allied',p.ally);
   }
@@ -235,7 +235,7 @@ const diplomacy=(()=>{
   const max=exporting?stock[give.value]:Math.min(stock[give.value],current.stock[receive.value]);
   amount.max=max;
   const n=amount.valueAsNumber;
-  const error=exporting&&!canExport()?'You need an airport and a foreign partner.':
+  const error=exporting&&!canExport()?'Exports need two airports at least 600 km apart.':
     !exporting&&give.value===receive.value?'Choose two different resources.':
     !Number.isSafeInteger(n)||n<1?'Enter a whole number of 1 or more.':
     n>stock[give.value]?'You need more '+goods[give.value].toLowerCase()+'.':
@@ -250,7 +250,7 @@ const diplomacy=(()=>{
   if(!active(current))return refresh();
   if(!canExport()){
    toggleTrade(false);
-   return status(hasBuilding('airport')?'Select a player in another country.':'Build an airport in your territory to export resources.');
+   return status(hasBuilding('airport')?'Select an open airport at least 600 km away.':'Build an airport in your territory to export resources.');
   }
   toggleTrade(!exporting,true);
  };

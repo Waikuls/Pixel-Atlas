@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="placing.css">
 <link rel="stylesheet" href="research.css">
 <link rel="stylesheet" href="diplomacy.css">
+<link rel="stylesheet" href="transport.css">
 </head>
 <body>
 <main id="game">
@@ -46,6 +47,7 @@
    <span id="infraSummary"><i class="networkIcon"></i><span id="infraCount"></span><strong id="infraValue"></strong></span>
    <button id="ledgerButton" aria-haspopup="dialog" aria-label="Open treasury breakdown" title="View treasury breakdown"></button>
    <span id="trainees" hidden></span>
+   <button id="cargoOpen" aria-haspopup="dialog" hidden>Transport <span id="cargoCount"></span></button>
   </div>
   <section class="hud" id="infraPreview" aria-label="Infrastructure preview">
    <strong><i class="networkIcon"></i>Infrastructure</strong>
@@ -55,6 +57,10 @@
   </section>
   <div class="hud" id="tip" hidden></div>
   <div class="hud" id="toast" role="status" hidden></div>
+  <aside id="tracking" class="hud" hidden>
+   <button id="trackDetails"><img alt="" id="trackIcon"><span><strong id="trackTitle"></strong><small id="trackStatus"></small></span></button>
+   <button id="stopTracking" aria-label="Stop tracking"><i data-i="close"></i></button>
+  </aside>
   <div id="management">
    <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="assets/buildings/house.png"><span>Buildings</span></button>
    <button id="strength" aria-haspopup="dialog" title="Open the barracks to train civilians" hidden>
@@ -134,6 +140,30 @@
    <div><span id="freightLabel"></span><b id="freightValue"></b></div>
    <div class="net"><span>Total income</span><b id="netValue"></b></div>
    <p id="yieldHint"></p>
+   <h3>Transport · Paid on arrival</h3>
+   <div><span id="deliveryCount">Completed trips</span><b id="deliveryTotal"></b></div>
+   <button id="ledgerRoutes">View transport</button>
+  </div>
+ </dialog>
+ <dialog id="cargoBoard" aria-labelledby="cargoTitle">
+  <div class="workTop">
+   <div><h2 id="cargoTitle">Transport</h2><span>Automatic cargo service</span></div>
+   <button id="closeCargo" autofocus aria-label="Close transport"><i data-i="close"></i></button>
+  </div>
+  <div class="cargoBody">
+   <div class="cargoStats">
+    <span>In service<b id="cargoActive"></b></span>
+    <span>Delivered<b id="cargoDone"></b></span>
+    <span>Net earned<b id="cargoEarned"></b></span>
+   </div>
+   <div id="cargoList"></div>
+   <p id="lastArrival" hidden></p>
+   <div class="cargoGuide">
+    <strong>Route rules</strong>
+    <p>Ships need two coastal shipyards at least 300 km apart. Flights need two airports at least 600 km apart.</p>
+    <p>Foreign destinations have priority. Domestic trips become more frequent as partners disappear and pay 30% of the international profit.</p>
+    <p>Net profit is credited on arrival to each country. Domestic trips pay once. Moving a terminal or declaring war cancels affected trips.</p>
+   </div>
   </div>
  </dialog>
  <dialog id="researchPanel" aria-labelledby="labTitle">
@@ -174,6 +204,9 @@
 <script src="sea.js"></script>
 <script src="march.js"></script>
 <script src="news.js"></script>
+<script src="transport.js"></script>
+<script src="cargo.js"></script>
+<script src="transportview.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

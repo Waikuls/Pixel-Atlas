@@ -117,6 +117,7 @@ function paint(){
  const plan=placement?placementPlan():null;
  const markers=buildingLayout(plan);
  infrastructure.draw(ctx,plan,markers);
+ transportView.drawRoutes(ctx);
  // Prioritise the capital, current selection and frontier over neutral labels.
  const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id);
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;

@@ -618,6 +618,76 @@ dialog::backdrop{overflow:hidden}
  #delegations{max-height:none}
 }
 </style>
+<style>#cargoOpen,#ledgerRoutes,#terminalAccess{color:#9fe9ff;border-color:#397291;background:#163e58}
+#cargoOpen{position:relative;grid-column:1/-1;min-height:30px;padding:3px 7px;justify-content:space-between;gap:5px;font-size:12px}
+#cargoCount{font:700 12px var(--mono);color:var(--paper)}
+#ledgerRoutes{width:100%;margin-top:9px}
+#cargoBoard{width:min(590px,95vw);max-width:95vw;max-height:92dvh;padding:0;overflow:auto;background:#11263b;box-shadow:0 5px #081828,0 18px 70px #020f1f91}
+#cargoBoard .workTop{position:sticky;top:0;z-index:1}
+#cargoBoard .workTop span,.cargoGuide p{font-weight:500;color:var(--muted);font-size:13px}
+#closeCargo{width:42px;height:42px;background:#122c43;border-color:#547992}
+.cargoBody{padding:18px}
+.cargoStats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 16px;background:#0b1d30;padding:12px 0;border-radius:6px;border:1px solid #324f68}
+.cargoStats span{display:grid;text-align:center;color:var(--muted);font-size:12px;gap:3px}
+.cargoStats span+span{border-left:1px solid #33516a}
+.cargoStats b{font:700 19px var(--mono);color:var(--paper)}
+#cargoActive{color:var(--mint)}
+#cargoEarned{color:var(--gold)}
+#cargoList{display:grid;gap:12px}
+#cargoList article{--accent:#7de7ff;display:grid;grid-template-columns:55px minmax(0,1fr) auto;align-items:center;gap:9px 12px;padding:12px 14px;background:linear-gradient(120deg,#1d405c,#162e47);border:1px solid #3b607e;box-shadow:inset 3px 0 var(--accent),0 3px #081b2b;border-radius:7px}
+#cargoList .airCard{--accent:var(--gold)}
+.cargoIcon{background:#10263d;border:1px solid #3d6079;border-radius:6px;text-align:center;display:grid;place-items:center}
+.cargoIcon img{width:50px}
+.cargoHead{display:grid;gap:3px;overflow-wrap:anywhere}
+.cargoHead small{font-size:12px;color:var(--accent)}
+.cargoHead strong{font-size:16px;color:#fffcf1}
+.cargoTrack{padding:0 15px;background:#2a506d;border-color:#577e99}
+.cargoTrack:hover{color:var(--accent)}
+.cargoProgress{grid-column:1/-1;background:#0a2035;height:6px;overflow:hidden;border-radius:3px}
+.cargoProgress i{height:100%;display:block;background:var(--accent)}
+.cargoETA{grid-column:1/3;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.cargoPayout{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:3px 9px;flex-wrap:wrap;border-top:1px solid #38536a;padding-top:8px;color:var(--muted);font-size:13px}
+.cargoPayout b{font:700 14px var(--mono);color:var(--mint)}
+#cargoList .idle{--accent:var(--muted)}
+.idle .cargoETA{grid-column:1/-1}
+.idle :is(.cargoProgress,.cargoPayout){display:none}
+#lastArrival{color:var(--mint);font-size:13px}
+.cargoGuide{margin-top:20px}
+.cargoGuide strong{color:var(--gold)}
+.cargoGuide p{margin:5px 0 0}
+#tracking{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);display:flex;align-items:center;max-width:calc(100% - 130px);border-radius:7px;padding:3px 7px 3px 3px;gap:7px;border-color:#4f758c}
+#trackDetails{background:none;border:none;box-shadow:none;text-align:left;gap:8px;padding:0 8px 0 0;width:max-content;min-width:0}
+#trackDetails span{display:grid;gap:2px;min-width:0}
+#trackTitle{overflow:hidden;text-overflow:ellipsis}
+#trackStatus{color:var(--mint);font-variant-numeric:tabular-nums}
+#trackIcon{width:46px}
+#stopTracking{flex:none;min-width:32px;min-height:32px}
+#game.placeActive #tracking{display:none}
+@media(max-width:640px){
+ #terminalAccess{grid-column:1/-1;order:2}
+ .cargoBody{padding:11px}
+ .cargoStats{margin-bottom:12px;padding:8px 0}
+ .cargoStats b{font-size:16px}
+ #cargoList article{grid-template-columns:40px minmax(0,1fr) auto;gap:7px;padding:10px}
+ .cargoIcon img{width:38px}
+ .cargoHead small,.cargoStats span{font-size:11px}
+ .cargoHead strong{font-size:14px}
+ .cargoPayout,.cargoPayout b,.cargoETA{font-size:12px}
+ .cargoTrack{font-size:13px;padding-inline:8px}
+ #tracking{max-width:calc(100% - 80px);left:10px;transform:none;bottom:76px}
+ #trackIcon{width:35px}
+ #trackStatus{font-size:11px}
+ #cargoOpen{font-size:11px;padding:2px 4px}
+}
+@media(max-height:500px){
+ #tracking{left:auto;right:61px;bottom:8px;transform:none;max-width:calc(100% - 502px)}
+ #trackIcon{display:none}
+ #trackStatus{font-size:11px}
+}
+@media(max-height:500px) and (max-width:735px){
+ #tracking{left:50%;right:auto;bottom:72px;transform:translateX(-50%);max-width:65%}
+}
+</style>
 </head>
 <body>
 <main id="game">
@@ -653,6 +723,7 @@ dialog::backdrop{overflow:hidden}
    <span id="infraSummary"><i class="networkIcon"></i><span id="infraCount"></span><strong id="infraValue"></strong></span>
    <button id="ledgerButton" aria-haspopup="dialog" aria-label="Open treasury breakdown" title="View treasury breakdown"></button>
    <span id="trainees" hidden></span>
+   <button id="cargoOpen" aria-haspopup="dialog" hidden>Transport <span id="cargoCount"></span></button>
   </div>
   <section class="hud" id="infraPreview" aria-label="Infrastructure preview">
    <strong><i class="networkIcon"></i>Infrastructure</strong>
@@ -662,6 +733,10 @@ dialog::backdrop{overflow:hidden}
   </section>
   <div class="hud" id="tip" hidden></div>
   <div class="hud" id="toast" role="status" hidden></div>
+  <aside id="tracking" class="hud" hidden>
+   <button id="trackDetails"><img alt="" id="trackIcon"><span><strong id="trackTitle"></strong><small id="trackStatus"></small></span></button>
+   <button id="stopTracking" aria-label="Stop tracking"><i data-i="close"></i></button>
+  </aside>
   <div id="management">
    <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="data:image/png;base64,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"><span>Buildings</span></button>
    <button id="strength" aria-haspopup="dialog" title="Open the barracks to train civilians" hidden>
@@ -741,6 +816,30 @@ dialog::backdrop{overflow:hidden}
    <div><span id="freightLabel"></span><b id="freightValue"></b></div>
    <div class="net"><span>Total income</span><b id="netValue"></b></div>
    <p id="yieldHint"></p>
+   <h3>Transport · Paid on arrival</h3>
+   <div><span id="deliveryCount">Completed trips</span><b id="deliveryTotal"></b></div>
+   <button id="ledgerRoutes">View transport</button>
+  </div>
+ </dialog>
+ <dialog id="cargoBoard" aria-labelledby="cargoTitle">
+  <div class="workTop">
+   <div><h2 id="cargoTitle">Transport</h2><span>Automatic cargo service</span></div>
+   <button id="closeCargo" autofocus aria-label="Close transport"><i data-i="close"></i></button>
+  </div>
+  <div class="cargoBody">
+   <div class="cargoStats">
+    <span>In service<b id="cargoActive"></b></span>
+    <span>Delivered<b id="cargoDone"></b></span>
+    <span>Net earned<b id="cargoEarned"></b></span>
+   </div>
+   <div id="cargoList"></div>
+   <p id="lastArrival" hidden></p>
+   <div class="cargoGuide">
+    <strong>Route rules</strong>
+    <p>Ships need two coastal shipyards at least 300 km apart. Flights need two airports at least 600 km apart.</p>
+    <p>Foreign destinations have priority. Domestic trips become more frequent as partners disappear and pay 30% of the international profit.</p>
+    <p>Net profit is credited on arrival to each country. Domestic trips pay once. Moving a terminal or declaring war cancels affected trips.</p>
+   </div>
   </div>
  </dialog>
  <dialog id="researchPanel" aria-labelledby="labTitle">
@@ -1208,6 +1307,7 @@ function paint(){
  const plan=placement?placementPlan():null;
  const markers=buildingLayout(plan);
  infrastructure.draw(ctx,plan,markers);
+ transportView.drawRoutes(ctx);
  // Prioritise the capital, current selection and frontier over neutral labels.
  const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id);
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;
@@ -1328,8 +1428,8 @@ const structures={
  mine:['Mine','Resources','Supplies ore and raw materials to factories.','data:image/png;base64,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'],
  lab:['Research Lab','Science','Research infantry, armor, tanks, shipyards and nuclear technology.','data:image/png;base64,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'],
  nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','data:image/png;base64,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'],
- shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','data:image/png;base64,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'],
- airport:['Airport','Transport','Export resources to other countries through Diplomacy.','data:image/png;base64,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']
+ shipyard:['Shipyard','Transport','Build near a coastal dock. Cargo ships connect ports 300 km or more apart.','data:image/png;base64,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'],
+ airport:['Airport','Transport','Flights serve airports 600 km or more away. Also enables exports in Diplomacy.','data:image/png;base64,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']
 };
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
@@ -1434,6 +1534,7 @@ function lotLabel(id){
 }
 let inspected,placement,placePointer,trainingView;
 el('buildAction').insertAdjacentHTML('beforeend',`
+ <button id="terminalAccess" hidden>Transport</button>
  <button id="airportAccess" hidden>Export resources</button>
  <button id="placeMove" hidden>Move</button>
 `);
@@ -1491,6 +1592,8 @@ function selectDesign(id){
  const locked=site&&id==='shipyard'&&!tech.shipyard;
  if(!site)el('construct').disabled=false;
  if(locked)text('siteStatus','Research shipyards at the lab first.');
+ el('terminalAccess').hidden=!cargo.minimum[id]||!site;
+ if(id==='shipyard'&&!locked&&site&&!site.port)text('siteStatus','Choose a coastal province for a shipyard.');
  el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
  el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
  showCommander(id==='camp'&&existing);
@@ -1498,7 +1601,7 @@ function selectDesign(id){
  showTraining(id==='camp'&&!!existing);
 }
 el('airportAccess').onclick=()=>{
- workshop.close();openDiplomacy();el('exportGoods').click();
+ workshop.close();openDiplomacy(cargo.airPartner());el('exportGoods').click();
 };
 el('build').onclick=()=>openBuildings();
 el('strength').onclick=()=>openBuildings(true);
@@ -1519,13 +1622,13 @@ function beginPlacement(moving){
  if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
  placement={id:kind,origin:site,moving,training:trainingView};
  placement.center=centerPlan();
- text('placeCenter','Place at center');
+ text('placeCenter',placement.id==='shipyard'?'Place near port':'Place at center');
  el('placeCenter').disabled=!placement.center;
  el('game').classList.add('placeActive');
  el('placeToolbar').hidden=false;
  el('placeModel').src=structures[kind][3];
  text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:'')+' · '+lotLabel(kind));
- el('placeCenter').title='Place near the center in an empty spot in '+site.n;
+ el('placeCenter').title=(kind==='shipyard'?'Place near the dock in ':'Place near the center in ')+site.n;
  placeHint();
  el('placeCenter').focus({preventScroll:true});
  const {x,y}=moving||placement.center?.point||{x:site.x/4,y:site.y/4};
@@ -1546,8 +1649,9 @@ function cancelPlacement(){
 function placeHint(result=placementPlan()){
  const message=result?.error|| (result?.upgrade
   ?'LV '+(result.upgrade.level+1)+' · Price '+formatCount(upgradeCost(result.upgrade))+' · Owned '+formatCount(treasury)
+  :cargo.minimum[placement.id]&&result?.region?(placement.moving?'Free move':'Cost '+formatCount(buildPrice(placement.id)))+' · '+cargo.preview(result,placement.id,placement.moving)
   :placement.pin?(placement.moving?'Free move':'Cost '+formatCount(buildPrice(placement.id)))+' · Choose another spot or confirm here.'
-  :placement.moving?'Moving is free. Preview the income change before placing.':'Cost '+formatCount(buildPrice(placement.id))+' · Link nearby buildings for extra income.');
+  :placement.moving?'Moving is free. Preview the income change before placing.':'Cost '+formatCount(buildPrice(placement.id))+(cargo.minimum[placement.id]?' · '+(placement.id==='shipyard'?'Coastal ports':'Airports')+' · Min '+cargo.minimum[placement.id]+' km':' · Link nearby buildings for extra income.'));
  const hint=el('placeHint');
  if(hint.textContent!==message)hint.textContent=message;
  hint.classList.toggle('placeError',!!result?.error);
@@ -1565,6 +1669,11 @@ function snapLot(point,id){
 }
 function lotError(region,point,id,moving){
  const {w,h}=lots[id];
+ if(id==='shipyard'){
+  if(!region.port)return 'Shipyards require a coastal province.';
+  const water=cargo.dock(region);
+  if(Math.hypot(water.x-point.x,water.y-point.y)>8)return 'Build near the coastal dock or use the port button.';
+ }
  if(infrastructure.hubAt(point,w/8+1,h/8+1))return 'Leave room for the trade depot.';
  if(!borders.containsRect(region,point.x*4-w/2,point.y*4-h/2,w,h))
   return 'The whole lot must fit inside one gold province.';
@@ -1636,6 +1745,7 @@ function commitBuilding({region,point,upgrade}){
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
   infrastructure.connect(building);
+  if(cargo.minimum[id])cargo.sync(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
  cancelPlacement();
@@ -1658,8 +1768,9 @@ function centerPlan(){
  const {origin:r,moving,id}=placement;
  const {w,h}=lots[id];
  const [left,top,right,bottom]=r.box;
- const center=snapLot({x:r.x/4,y:r.y/4},id);
- const maxRadius=Math.max(right-left,bottom-top);
+ if(id==='shipyard'&&!r.port)return;
+ const center=snapLot(id==='shipyard'?cargo.dock(r):{x:r.x/4,y:r.y/4},id);
+ const maxRadius=id==='shipyard'?32:Math.max(right-left,bottom-top);
  if(right-left>=w&&bottom-top>=h&&r.size>=w*h){
   for(let radius=0;radius<=maxRadius;radius++){
    for(let dy=-radius;dy<=radius;dy++){
@@ -1685,7 +1796,7 @@ el('map').addEventListener('pointermove',e=>{
  if(!placement||e.pointerType==='touch')return;
  if(placement.pin){
   placement.pin=null;
-  text('placeCenter','Place at center');
+  text('placeCenter',placement.id==='shipyard'?'Place near port':'Place at center');
   el('placeCenter').disabled=!placement.center;
  }
  const rect=el('map').getBoundingClientRect();
@@ -1721,7 +1832,13 @@ function buildingLayout(plan){
   markers.set(item,marker);
  }
  for(const [region,items] of sites)for(const b of items)add(b,region);
- if(cam.scale>=5)for(const p of rivals)add(p.hub,p.region.id,p);
+ const ports=hasBuilding('shipyard');
+ if(cam.scale>=5)for(const p of rivals){
+  const dock=ports&&p.harbor;
+  const close=dock&&Math.hypot(dock.x-p.hub.x,dock.y-p.hub.y)*cam.scale<45;
+  if(!close||transportView.follows(p.hub))add(p.hub,p.region.id,p);
+  if(dock&&(!close||!transportView.follows(p.hub)))add(dock,p.region.id,p);
+ }
  if(plan?.region&&!plan.upgrade)add(plan.point,plan.region.id);
  return markers;
 }
@@ -1793,7 +1910,8 @@ function drawBuildings(ctx,result,markers){
   ctx.globalAlpha=placement?.moving===b ? .4 : 1;
   drawLot(marker,b.id,b.level||1);
   if(partner){
-   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':' · Trade');
+   if(transportView.follows(b))continue;
+   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':b.id==='shipyard'?' · Port':b.id==='airport'?' · Air':' · Trade');
    ctx.font='bold 12px monospace';
    const w=ctx.measureText(title).width+12;
    ctx.fillStyle='#152939';ctx.fillRect(x-w/2,y-side/2-19,w,18);
@@ -1804,6 +1922,14 @@ function drawBuildings(ctx,result,markers){
    ctx.fillStyle='#102638';ctx.fillRect(x-w/2,top,w,15);
    ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
    ctx.font='bold 12px monospace';ctx.fillText(price,x,top+8,w-2);
+  }
+ }
+ if(placement?.id==='shipyard'){
+  for(const id of owned){
+   const r=regions[id];if(!r.port)continue;
+   const water=cargo.dock(r),p=cam.worldToScreen(water.x,water.y);
+   ctx.fillStyle='#102d48';ctx.fillRect(p.x-24,p.y-10,48,20);
+   ctx.fillStyle='#94ecff';ctx.font='bold 12px monospace';ctx.fillText('Dock',p.x,p.y);
   }
  }
  if(placement){
@@ -1877,7 +2003,7 @@ const infrastructure=(()=>{
  function connect(building){
   for(const p of rivals){
    p.routes.delete(building);
-   if(!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
+   if(!cargo.minimum[building.id]&&!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
   }
   edges=edges.filter(pair=>!touches(pair,building));
   for(const other of nearby(building,building))edges.push([building,other]);
@@ -1910,7 +2036,7 @@ const infrastructure=(()=>{
   let change=0,lost=false;
   for(const p of rivals){
    if(p.war)continue;
-   const inRange=touchesRadius(p.hub,plan.point);
+   const inRange=!cargo.minimum[placement.id]&&touchesRadius(p.hub,plan.point);
    if(inRange)partners.push(p);
    const diff=Number(inRange)-Number(p.routes.has(item));
    if(diff<0)lost=true;
@@ -2035,6 +2161,8 @@ function savingsTime(cost){
 function showLedger(){
  const links=infrastructure.links(),extra=infrastructure.bonus();
  text('cashTotal',formatCount(treasury));
+ text('deliveryCount',formatCount(cargo.delivered)+' completed');
+ text('deliveryTotal','+'+formatCount(cargo.earned)+' gold');
  text('taxLabel',formatCount(civilians)+' civilians');
  text('taxValue','+'+balance.taxes(civilians));
  text('linkLabel','Infrastructure · '+links+(links===1?' link':' links'));
@@ -2065,6 +2193,7 @@ function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
  if(ticks>0){
   [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
+  cargo.advance(ticks);
   infrastructure.payPartners(ticks);
   lastIncome+=ticks*1000;
   if(lab.open&&!project)showProjects();
@@ -2088,7 +2217,7 @@ function settleProvince(){
  }
 }
 function clearEconomy(){
- infrastructure.clear();ledger.close();remainder=0;
+ cargo.reset();infrastructure.clear();ledger.close();remainder=0;
  clearInterval(incomeClock);training=null;civilians=treasury=0;
 }
 const batch=el('batch');
@@ -2215,7 +2344,7 @@ function populateRivals(){
  nearby.forEach((region,i)=>{
   const player={id:region.id,region,name:names[i]||region.cc+' Guild',color:colors[i%8],pm:leaders[i%8],marshal:leaders[i%8+8],
    power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-(i%8)*20,fuel:140+i*22}};
-  infrastructure.register(player,i);
+  infrastructure.register(player,i);cargo.register(player);
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -2240,7 +2369,7 @@ function positionRivals(markers){
   const {x,y}=cam.worldToScreen(p.region.x/4,p.region.y/4);
   const near=cam.scale>=4;
   const depot=markers.get(p.hub);
-  const atDepot=depot&&Math.abs(x-depot.x)<depot.side/2+48&&Math.abs(y-depot.y)<depot.side/2+50;
+  const atDepot=transportView.follows(p.harbor)||transportView.follows(p.hub)||depot&&Math.abs(x-depot.x)<depot.side/2+48&&Math.abs(y-depot.y)<depot.side/2+50;
   pin.hidden=atDepot||isPlacing()||(cam.scale<2&&index>=8)||x<9||x>cam.vw-9||y<(near?45:26)||y>cam.vh+15||
     used.some(q=>Math.abs(q.x-x)<(near?85:26)&&Math.abs(q.y-y)<36);
   if(pin.hidden)continue;
@@ -2256,7 +2385,7 @@ function removeRival(r){
  const player=rivalAt(r);
  if(!player)return;
  rivals.splice(rivals.indexOf(player),1);
- player.pin.remove();
+ player.pin.remove();cargo.sync();
  diplomacy.refresh();
 }
 
@@ -2349,13 +2478,13 @@ const diplomacy=(()=>{
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
-  settleIncome();current.war=true;current.routes.clear();
+  settleIncome();current.war=true;current.routes.clear();cargo.sync();
   publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
   showWar(false);showRelations();update();
   status('War declared on '+current.name+'.');
  };
  let exporting=false;
- const canExport=()=>!current.war&&hasBuilding('airport')&&current.region.cc!==capital.cc;
+ const canExport=()=>!current.war&&!!cargo.airPartner(current);
  const give=get('give'),receive=get('receive'),amount=get('amount');
  for(const [key,name] of Object.entries(goods)){
   give.add(new Option(name,key));receive.add(new Option(name,key));
@@ -2380,7 +2509,7 @@ const diplomacy=(()=>{
   if(!panel.open||!active(current))return;
   const p=current,n=p.routes.size;
   get('freightStatus').textContent=p.war?'Freight suspended':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
-  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Freight earned '+fmt(p.receipts);
+  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Local freight '+fmt(p.receipts)+' · Cargo '+fmt(p.deliveryGold);
  }
  get('findDepot').onclick=()=>{
   const p=current;
@@ -2393,7 +2522,7 @@ const diplomacy=(()=>{
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.setAttribute('aria-pressed',String(p===current));
-   row.querySelector('small').textContent=p.ally?'Allies':p.war?'Enemy':p.region.country;
+   row.querySelector('small').textContent=(p.ally?'Allies':p.war?'Enemy':p.region.country)+(cargo.airPartner(p)?' · Air':'');
    row.classList.toggle('atWar',!!p.war);
    row.classList.toggle('allied',p.ally);
   }
@@ -2499,7 +2628,7 @@ const diplomacy=(()=>{
   const max=exporting?stock[give.value]:Math.min(stock[give.value],current.stock[receive.value]);
   amount.max=max;
   const n=amount.valueAsNumber;
-  const error=exporting&&!canExport()?'You need an airport and a foreign partner.':
+  const error=exporting&&!canExport()?'Exports need two airports at least 600 km apart.':
     !exporting&&give.value===receive.value?'Choose two different resources.':
     !Number.isSafeInteger(n)||n<1?'Enter a whole number of 1 or more.':
     n>stock[give.value]?'You need more '+goods[give.value].toLowerCase()+'.':
@@ -2514,7 +2643,7 @@ const diplomacy=(()=>{
   if(!active(current))return refresh();
   if(!canExport()){
    toggleTrade(false);
-   return status(hasBuilding('airport')?'Select a player in another country.':'Build an airport in your territory to export resources.');
+   return status(hasBuilding('airport')?'Select an open airport at least 600 km away.':'Build an airport in your territory to export resources.');
   }
   toggleTrade(!exporting,true);
  };
@@ -2788,6 +2917,7 @@ function tickMarch(now){
  units.setTransform(cam.ratio,0,0,cam.ratio,0,0);
  units.clearRect(0,0,cam.vw,cam.vh);
  units.imageSmoothingEnabled=false;
+ const cargoActive=transportView.drawVehicles(units,now);
  const freightActive=infrastructure.drawParcels(units,now);
  for(const [id,m] of missions){
   const {to,from,card,start,duration,sailingTime}=m;
@@ -2846,7 +2976,7 @@ function tickMarch(now){
   }
   units.restore();
  }
- if(missions.size||freightActive)requestMarchFrame();
+ if(missions.size||freightActive||cargoActive)requestMarchFrame();
 }
 
 </script>
@@ -2873,6 +3003,438 @@ el('newsBar').onclick=()=>{
  hideLists();el('newsPanel').showModal();el('headlines').scrollTop=0;
 };
 el('closeNews').onclick=()=>el('newsPanel').close();
+
+</script>
+<script>
+'use strict';
+// Cargo is separate from locally linked depots and from military ships.
+// Coordinates use the inverse of the projection in geography.py (approx. km).
+const cargoRules=(()=>{
+ const minimum={shipyard:300,airport:600};
+ const sea=id=>id==='shipyard';
+ const rad=Math.PI/180;
+ function km(a,b){
+  const lat=p=>(90-(p.y*.99155+10.9)*.18)*rad;
+  const lon=p=>(p.x+Math.min(1,Math.max(0,(p.x+60.4-700)/649)))*.18*rad;
+  const u=lat(a),v=lat(b);
+  const h=Math.sin((u-v)/2)**2+Math.cos(u)*Math.cos(v)*Math.sin((lon(a)-lon(b))/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+ }
+ // Regular slots avoid long unlucky streaks. Count eligible foreign owners,
+ // not their buildings. Domestic slots never bypass the distance filter.
+ function domesticSlot(partners,turn){
+  if(!partners)return true;
+  const period=partners===1?3:partners===2?4:10;
+  return (turn+1)%period===0;
+ }
+ function quote(id,distance,domestic){
+  const ship=sea(id),d=distance/1000;
+  const loading=ship?18:12;
+  const travel=Math.ceil(ship?10+distance/45:8+distance/115);
+  // Per endpoint. Longer routes pay more per delivery but also take longer.
+  // Local freight has no export premium and settles once, to the one owner.
+  const gross=Math.round(ship?48+43*Math.sqrt(d)+22*d:50+36*Math.sqrt(d)+12*d);
+  const costs=Math.round(ship?15+16*d:24+10*d);
+  const net=Math.round((gross-costs)*(domestic ? .30 : 1));
+  return {loading,travel,duration:loading+travel,gross:net+costs,costs,net};
+ }
+ return {minimum,sea,km,domesticSlot,quote};
+})();
+if(typeof module!=='undefined')module.exports=cargoRules;
+
+</script>
+<script>
+'use strict';
+const cargo=(()=>{
+ const {minimum,km,quote,domesticSlot}=cargoRules;
+ const services=new Map(),paths=new Map();
+ let clock=0,earned=0,delivered=0,latest=null;
+ const dock=r=>({x:r.port%cam.width+.5,y:Math.floor(r.port/cam.width)+.5});
+ function register(p){
+  p.deliveryGold=0;
+  // Each simulated coastal operator has one physical port, independent
+  // of its inland trade depot. Only actual airport depots serve flights.
+  if(p.region.port)p.harbor={id:'shipyard',...dock(p.region)};
+ }
+ function terminal(b,r,partner=null){
+  return {b,r,partner,point:b.id==='shipyard'?dock(r):{x:b.x,y:b.y}};
+ }
+ function destinations(from,ignore){
+  const foreign=[],local=[];
+  function consider(to){
+   if(to.b===ignore||from.b===to.b||from.b.id!==to.b.id)return;
+   const distance=km(from.point,to.point);
+   if(distance<minimum[from.b.id]||km(from.b,to.b)<minimum[from.b.id])return;
+   (to.partner?foreign:local).push({to,distance});
+  }
+  for(const p of rivals){
+   if(p.war)continue;
+   const dest=from.b.id==='shipyard'?p.harbor:p.hub;
+   if(dest?.id===from.b.id)consider(terminal(dest,p.region,p));
+  }
+  for(const service of services.values())consider(service.from);
+  const near=(a,b)=>a.distance-b.distance;
+  return {foreign:foreign.sort(near),local:local.sort(near)};
+ }
+ function preview(plan,id,ignore){
+  const {foreign,local}=destinations(terminal({...plan.point,id},plan.region),ignore);
+  return foreign.length||local.length
+   ?foreign.length+' foreign · '+local.length+' domestic · Min '+minimum[id]+' km'
+   :'No eligible destination · Min '+minimum[id]+' km';
+ }
+ function airPartner(partner){
+  for(const s of services.values()){
+   if(s.from.b.id!=='airport')continue;
+   const match=s.foreign.find(e=>!partner||e.to.partner===partner);
+   if(match)return match.to.partner;
+  }
+ }
+ function pathBetween(from,to){
+  const start=from.r.port,end=to.r.port;
+  const key=start+'-'+end;
+  if(!paths.has(key)){
+   // All r.port tiles are on the shared ocean component from make.py.
+   // Use the map's real navigable path, including narrow straits.
+   const path=seaRoute(start,end);
+   let distance=0;
+   if(path)for(let i=1;i<path.length;i++)distance+=km(path[i-1],path[i]);
+   if(paths.size>=128)paths.delete(paths.keys().next().value);
+   paths.set(key,path?{path,distance}:null);
+  }
+  return paths.get(key);
+ }
+ function schedule(service){
+  const {from,foreign,local,turn}=service;
+  const home=domesticSlot(foreign.length,turn);
+  // Keep regular traffic regional. Every fifth sailing/flight offers
+  // a longer route without locking any eligible operator out of rotation.
+  const regional=foreign.length>4&&turn%5!==3;
+  const abroad=regional?foreign.slice(0,4):foreign;
+  for(const list of home?[local,abroad]:[abroad,local]){
+   const index=list===local?'homeIndex':regional?'nearIndex':'awayIndex';
+   for(let n=0;n<list.length;n++){
+    const {to,distance}=list[service[index]++%list.length];
+    if(services.get(to.b)?.trip?.to.b===from.b)continue;
+    const route=from.b.id==='shipyard'?pathBetween(from,to):{distance};
+    if(!route)continue;
+    const fare=quote(from.b.id,route.distance,!to.partner);
+    service.trip={from,to,...route,...fare,start:clock,end:clock+fare.duration};
+    return;
+   }
+  }
+  service.trip=null;
+ }
+ // Rebuild the candidate sets only when the map or diplomacy changes.
+ // Cancel an affected journey without paying either end or disturbing others.
+ function sync(changed){
+  const current=new Set();
+  for(const [id,items] of sites){
+   if(!owned.has(id))continue;
+   const r=regions[id];
+   for(const b of items){
+    if(!minimum[b.id]||b.id==='shipyard'&&!r.port)continue;
+    current.add(b);
+    if(!services.has(b))services.set(b,{turn:0,awayIndex:0,nearIndex:0,homeIndex:0});
+    services.get(b).from=terminal(b,r);
+   }
+  }
+  for(const b of services.keys())if(!current.has(b))services.delete(b);
+  for(const s of services.values()){
+   Object.assign(s,destinations(s.from));
+   if(s.trip&&(s.from.b===changed||s.trip.to.b===changed||
+      ![...s.foreign,...s.local].some(v=>v.to.b===s.trip.to.b)))s.trip=null;
+  }
+  for(const s of services.values())if(!s.trip)schedule(s);
+  transportView.refresh(true);
+ }
+ function arrive(s){
+  const {to,net}=s.trip;
+  if(to.partner){
+   to.partner.treasury+=net;
+   to.partner.deliveryGold+=net;
+  }
+  treasury+=net;earned+=net;delivered++;
+  latest=s.trip;
+  s.turn++;s.trip=null;
+ }
+ function advance(seconds){
+  const until=clock+seconds;
+  let changed=false;
+  // Settle at event times even when the tab was backgrounded. A long jump
+  // and the same number of one-second updates must produce identical funds.
+  while(clock<until){
+   let next=until;
+   for(const s of services.values())if(s.trip)next=Math.min(next,s.trip.end);
+   clock=next;
+   const arrived=[];
+   for(const s of services.values()){
+    if(!s.trip||s.trip.end>clock)continue;
+    arrived.push(s);arrive(s);changed=true;
+   }
+   // Offer a cleared domestic lane to its waiting end first.
+   if(arrived.length){
+    for(const s of services.values())if(!s.trip&&!arrived.includes(s))schedule(s);
+    for(const s of arrived)schedule(s);
+   }
+  }
+  if(services.size)transportView.refresh(changed);
+ }
+ function reset(){
+  services.clear();paths.clear();clock=earned=delivered=0;latest=null;
+  transportView.reset();
+ }
+ return {services,register,sync,advance,reset,minimum,dock,preview,airPartner,
+  get clock(){return clock},get earned(){return earned},get delivered(){return delivered},get latest(){return latest}};
+})();
+
+</script>
+<script>
+'use strict';
+art('airliner',(r,p)=>{
+ // Port-side view of a high-wing freighter.
+ for(let i=0;i<6;i++){
+  r(ink,8+i,6+i,5+i,1);r(ink,2,7+i,4+i,1);
+  if(i){r('7cacf2',10+i,6+i,2+i,1);r('ff9d45',3,7+i,2+i,1)}
+ }
+ p(ink,1,11,30,9,3);p('f4faff',2,12,28,7,3);
+ r('4394dc',5,16,23,2);r(ink,24,13,4,2);
+ for(let i=9;i<21;i+=3)r('265b90',i,13,2,2);
+ for(let i=0;i<8;i++){
+  r(ink,13-i,17+i,9-Math.floor(i/2),1);
+  if(i<7)r('addafa',14-i,17+i,7-Math.floor(i/2),1);
+ }
+ r('ffbb55',7,23,4,1);
+});
+const transportView=(()=>{
+ const panel=el('cargoBoard'),list=el('cargoList');
+ const airliner=new Image();airliner.src=iconBank.airliner;
+ const isSea=t=>t.from.b.id==='shipyard';
+ const vehicle=t=>isSea(t)?vessel:airliner;
+ const type=t=>isSea(t)?'Sea':'Air';
+ const name=t=>t.r.n;
+ const time=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ const countdown=t=>{
+  const left=Math.max(0,t.end-cargo.clock);
+  return (left>t.travel?'Loading':isSea(t)?'At sea':'In flight')+' · ETA '+time(left);
+ };
+ let tracked=null;
+ const follows=b=>!!b&&tracked?.to.b===b;
+ const cards=new Map();
+ function makeCard(service){
+  const item=document.createElement('article');
+  const ship=service.from.b.id==='shipyard';
+  item.className=ship?'seaCard':'airCard';
+  item.innerHTML=`
+   <div class="cargoIcon"><img alt=""></div>
+   <div class="cargoHead"><small></small><strong></strong></div>
+   <button class="cargoTrack">Track</button>
+   <div class="cargoProgress"><i></i></div>
+   <div class="cargoETA"></div>
+   <div class="cargoPayout"><span></span><b></b></div>`;
+  const get=selector=>item.querySelector(selector);
+  get('img').src=ship?iconBank.vessel:iconBank.airliner;
+  get('button').onclick=()=>track(service);
+  const t=service.trip;
+  const mode=ship?'Sea':'Air';
+  if(!t){
+   item.classList.add('idle');
+   get('small').textContent=mode+' · Waiting';
+   get('strong').textContent=name(service.from);
+   get('button').disabled=true;
+   get('.cargoETA').textContent=service.local.length?'Waiting for the return lane to clear.':'No eligible '+(ship?'port':'airport')+' at least '+cargo.minimum[service.from.b.id]+' km away.';
+  }else{
+   get('small').textContent=type(t)+' · '+(t.to.partner?'International':'Domestic')+' · '+formatCount(Math.round(t.distance))+' km';
+   get('strong').textContent=name(t.from)+' → '+name(t.to)+(t.to.partner?' ('+t.to.r.cc+')':'');
+   get('.cargoPayout span').textContent='Fare '+formatCount(t.gross)+' − costs '+formatCount(t.costs);
+   get('.cargoPayout b').textContent='+'+formatCount(t.net)+' gold'+(t.to.partner?' each':'');
+   get('button').setAttribute('aria-label','Track '+mode.toLowerCase()+' shipment to '+name(t.to));
+  }
+  list.append(item);
+  cards.set(service,{bar:get('.cargoProgress i'),eta:get('.cargoETA')});
+ }
+ function refresh(rebuild=false){
+  const all=[...cargo.services.values()];
+  const active=all.filter(s=>s.trip).length;
+  el('cargoOpen').hidden=!all.length;
+  text('cargoCount',active+' / '+all.length+' ›');
+  if(tracked&&cargo.services.get(tracked.from.b)?.trip!==tracked){
+   if(cargo.clock>=tracked.end)notice('Delivered to '+name(tracked.to)+' · +'+formatCount(tracked.net)+' gold');
+   stop();
+  }
+  if(still.matches&&all.length)requestMarchFrame();
+  if(tracked){
+   const t=tracked;
+   text('trackTitle',name(t.from)+' → '+name(t.to));
+   text('trackStatus',countdown(t)+' · +'+formatCount(t.net)+' gold');
+  }
+  if(rebuild)render();
+  if(!panel.open)return;
+  if(rebuild){
+   text('cargoActive',active+' / '+all.length);
+   text('cargoDone',formatCount(cargo.delivered));
+   text('cargoEarned','+'+formatCount(cargo.earned));
+   const top=panel.scrollTop;
+   list.replaceChildren();cards.clear();
+   for(const service of all)makeCard(service);
+   if(!all.length){
+    const empty=document.createElement('p');
+    empty.textContent='Build a coastal shipyard or an airport to start shipping.';
+    list.append(empty);
+   }
+   const last=cargo.latest;
+   el('lastArrival').hidden=!last;
+   if(last)text('lastArrival','Last delivery · '+name(last.from)+' → '+name(last.to)+' · +'+formatCount(last.net)+' gold');
+   panel.scrollTop=top;
+  }
+  for(const [s,card] of cards){
+   const t=s.trip;if(!t)continue;
+   card.eta.textContent=countdown(t);
+   card.bar.style.width=100*(cargo.clock-t.start)/t.duration+'%';
+  }
+ }
+ function open(){
+  if(!capital||isPlacing())return;
+  hideLists();el('tip').hidden=true;
+  if(workshop.open)workshop.close();
+  if(ledger.open)ledger.close();
+  panel.showModal();refresh(true);panel.scrollTop=0;
+ }
+ function stop(){
+  tracked=null;el('tracking').hidden=true;render();
+ }
+ function track(s){
+  if(!s.trip)return;
+  panel.close();tracked=s.trip;
+  el('trackIcon').src=vehicle(tracked).src;
+  el('tracking').hidden=false;refresh();
+  const points=course(s.trip);
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+  for(const p of points){
+   left=Math.min(left,p.x);right=Math.max(right,p.x);
+   top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
+  }
+  const scale=Math.min(10,cam.vw*.68/(right-left+2),cam.vh*.52/(bottom-top+2));
+  fly((left+right)/2,(top+bottom)/2,scale);
+ }
+ el('closeCargo').onclick=()=>panel.close();
+ el('cargoOpen').onclick=el('ledgerRoutes').onclick=el('terminalAccess').onclick=el('trackDetails').onclick=open;
+ el('stopTracking').onclick=stop;
+ panel.onclose=()=>{if(!panel.open)cards.clear()};
+
+ // Water paths are made of navigable cells. Flights use a bowed arc.
+ // Cache it once so drawing and the moving sprite use precisely the same path.
+ function course(t){
+  if(t.path)return t.path;
+  const a=t.from.point,b=t.to.point;
+  const height=Math.min(55,Math.hypot(b.x-a.x,b.y-a.y)*.18,Math.min(a.y,b.y)*.8);
+  t.path=Array.from({length:81},(_,i)=>{
+   const f=i/80;
+   return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f-4*height*f*(1-f)};
+  });
+  return t.path;
+ }
+ let visible=[];
+ function drawRoutes(ctx){
+  if(visible.length)requestMarchFrame();
+  visible=[];
+  if(isPlacing()||!cargo.services.size)return;
+  const pos=p=>cam.worldToScreen(p.x,p.y);
+  const screen=p=>p.x>-45&&p.y>-45&&p.x<cam.vw+45&&p.y<cam.vh+45;
+  for(const s of cargo.services.values()){
+   const t=s.trip;
+   if(!t)continue;
+   const points=course(t).map(pos);
+   if(!points.some(screen))continue;
+   visible.push({t,points});
+  }
+  if(!visible.length)return;
+  requestMarchFrame();
+  // Keep the overview quiet. Tracking reveals just one course, while
+  // other vehicles stay visible and continue moving on their own paths.
+  const focus=tracked?visible.find(v=>v.t===tracked):visible.length===1?visible[0]:null;
+  if(!focus)return;
+  const {t,points}=focus,sea=isSea(t);
+  const a=points[0],b=points.at(-1);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(a.x,a.y);
+  for(const p of points)ctx.lineTo(p.x,p.y);
+  ctx.strokeStyle='#102d486e';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle=sea?'#a9f6e7':'#ffdf95';ctx.lineWidth=1.65;ctx.stroke();
+  ctx.fillStyle=sea?'#a9f6e7':'#ffdf95';
+  ctx.beginPath();ctx.arc(b.x,b.y,4,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle='#143e59';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.restore();
+ }
+ function drawVehicle(ctx,{t,x,y,angle,count}){
+  const img=vehicle(t),sea=isSea(t);
+  if(!img.naturalWidth)return;
+  const focus=t===tracked;
+  const size=focus?48:cam.scale<2?27:34;
+  ctx.save();ctx.translate(Math.round(x),Math.round(y));
+  ctx.save();ctx.rotate(angle);
+  if(cargo.clock>=t.start+t.loading){
+   const length=size*1.25;
+   const vapor=ctx.createLinearGradient(-length,0,0,0);
+   vapor.addColorStop(0,'#ffffff00');
+   vapor.addColorStop(1,sea?'#ceffffbb':'#fffff2e6');
+   if(sea){
+    ctx.fillStyle=vapor;
+    ctx.beginPath();ctx.moveTo(-length,-7);ctx.lineTo(0,0);ctx.lineTo(-length,7);ctx.fill();
+   }else{
+    ctx.strokeStyle=vapor;ctx.lineWidth=1.65;ctx.beginPath();
+    for(const d of [-1,1]){
+     ctx.moveTo(-length,d*size*.12);ctx.lineTo(0,d*size*.075);
+    }
+    ctx.stroke();
+   }
+  }
+  ctx.restore();
+  ctx.save();
+  if(!sea){
+   ctx.rotate(angle);
+   if(Math.cos(angle)<-0.001)ctx.scale(1,-1);
+  }else if(Math.cos(angle)<-0.001)ctx.scale(-1,1);
+  ctx.drawImage(img,-size/2,-size*(sea ? .68 : .5),size,size);
+  ctx.restore();
+  if(count>1){
+   const label='×'+count;
+   ctx.font='bold 12px monospace';
+   const w=ctx.measureText(label).width+8;
+   ctx.fillStyle='#10263b';ctx.fillRect(5,-size*.68,w,16);
+   ctx.fillStyle='#fff1b8';ctx.textAlign='left';ctx.textBaseline='middle';
+   ctx.fillText(label,9,-size*.68+8);
+  }
+  ctx.restore();
+ }
+ function drawVehicles(ctx,now){
+  if(!visible.length||isPlacing())return false;
+  const fraction=limit((now-lastIncome)/1000,0,1);
+  const markers=[];
+  // Reserve the tracked position first. Never combine a plane with a ship.
+  for(const {t,points} of visible){
+   const f=limit((cargo.clock+fraction-t.start-t.loading)/t.travel,0,1);
+   const index=f*(points.length-1),i=Math.min(points.length-2,Math.floor(index));
+   const p=points[i],q=points[i+1];
+   const x=p.x+(q.x-p.x)*(index-i),y=p.y+(q.y-p.y)*(index-i);
+   if(x<-45||y<-45||x>cam.vw+45||y>cam.vh+45)continue;
+   const angle=Math.atan2(q.y-p.y,q.x-p.x);
+   const item={t,x,y,angle,count:1};
+   if(t===tracked)markers.unshift(item);else markers.push(item);
+  }
+  const groups=[];
+  for(const item of markers){
+   const group=groups.find(g=>isSea(g.t)===isSea(item.t)&&Math.abs(g.x-item.x)<34&&Math.abs(g.y-item.y)<30);
+   if(group)group.count++;else groups.push(item);
+  }
+  for(let i=groups.length-1;i>=0;i--)drawVehicle(ctx,groups[i]);
+  return !still.matches;
+ }
+ function reset(){
+  panel.close();el('cargoOpen').hidden=true;el('tracking').hidden=true;
+  cards.clear();visible=[];tracked=null;
+ }
+ return {refresh,drawRoutes,drawVehicles,reset,open,follows};
+})();
 
 </script>
 <script>
@@ -3120,6 +3682,7 @@ el('help').onclick=()=>{
   'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
   '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
+  'Coastal shipyards and airports send cargo automatically. Choose Transport to track ships and flights. Both countries earn gold on arrival.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '7. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
   '', 'Drag to pan. Scroll or pinch to zoom.',
