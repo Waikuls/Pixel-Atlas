@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102433">
+<title>Pixel Atlas · ตัวผู้เล่นและ NPC</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+<div class="top">
+<div class="logo"><svg id="globe" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg><svg id="wordmark" viewBox="0 0 66 7" shape-rendering="crispEdges"></svg><span>NPC STUDIO</span></div>
+<div class="save"><button id="still" title="บันทึกภาพที่แสดงอยู่เป็น PNG">บันทึกภาพ</button><a id="download" download title="ภาพ PNG พื้นใส รวมตาและปาก 36 เฟรม"><svg viewBox="0 0 20 20"><path d="M9 1h2v10h2V9h2V7h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V7h2v2h2v2h2zM2 15h2v2h12v-2h2v4H2z"/></svg><span>สไปรต์ </span>PNG</a></div>
+</div>
+</header>
+<main>
+<div class="workspace">
+ <section class="preview">
+  <div class="modes" role="group" aria-label="รูปแบบภาพ">
+   <button data-bg="dialogue" class="on">บทสนทนา</button>
+   <button data-bg="portrait">เฉพาะกรอบ</button>
+   <button data-bg="clear">พื้นใส</button>
+   <button data-bg="green">ฉากเขียว</button>
+  </div>
+  <div class="stage">
+   <canvas id="actor" width="1024" height="640" aria-label="ตัวอย่างภาพเคลื่อนไหวของตัวละคร"></canvas>
+   
+  </div>
+  <div class="editor">
+   <label><span id="nameLabel">ชื่อในกรอบ</span><input id="display" maxlength="16" autocomplete="off"></label>
+   <label>บทพูด<textarea id="lines" rows="3" maxlength="150" spellcheck="false"></textarea></label>
+  </div>
+  <div class="transport">
+   <button id="play" aria-label="พักการเล่น"></button>
+   <div class="line"><canvas id="wave" width="1040" height="64"></canvas><input type="range" id="seek" aria-label="ตำแหน่งเสียง" min="0" max="10000" value="0"></div>
+   <output id="time">0:00 / 0:10</output>
+   <button id="loop" title="เล่นวนซ้ำ" aria-label="เล่นวนซ้ำ" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12V9q0-4 4-4h12l-3-3m3 3-3 3M20 12v3q0 4-4 4H4l3-3m-3 3 3 3"/></svg></button>
+  </div>
+ </section>
+ <aside>
+  <section>
+    <h2><span id="castLabel">เลือกตัวละคร</span> <span id="groups" role="group" aria-label="ชุดตัวละคร"><button>ชุด 1</button><button>ชุด 2</button><button>ชุด 3</button></span></h2>
+    <div id="categories" role="group" aria-label="หมวดหมู่ตัวละคร">
+     <button data-category="civilian"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path d="M1 8h2V6h2V4h2V2h4v2h2v2h2v2h2v2h-2v6h-4v-5H7v5H3v-6H1z"/></svg>พลเรือน <small>24</small></button>
+     <button data-category="soldier"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M1 10h1V7h1V5h2V3h8v2h2v2h1v3h1v3H9v3H4v-3H1zM5 7H4v2h2V7h2V5H5z"/></svg>ทหาร <small>8</small></button>
+     <button data-category="marshal"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path d="M8 1h2v3h2v2h5v2h-2v2h-2v3h1v4h-2v-2h-2v-1H8v1H6v2H4v-4h1v-3H3V8H1V6h5V4h2z"/></svg>จอมพล <small>9</small></button>
+     <button data-category="player" title="นายกรัฐมนตรี · ตัวผู้เล่น"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M8 1h2v2h2v2h2v2h2v1h1v2h-2v2h-2v2h-2v2h-1v1H8v-1H7v-2H5v-2H3v-2H1V8h1V7h2V5h2V3h2zM8 6H6v5h2v2h2v-2h2V6h-2V5H8z"/></svg>นายกฯ <small>9</small></button>
+    </div>
+    <div id="cast"></div>
+  </section>
+  <section>
+    <h2>สีหน้า</h2>
+    <div id="moods" role="group" aria-label="สีหน้า">
+      <button data-mood="auto" class="on">อัตโนมัติ</button><button data-mood="normal">ปกติ</button><button data-mood="smile">ยิ้ม</button><button data-mood="brow">สงสัย</button>
+    </div>
+  </section>
+  <section id="audioarea">
+    <h2>เสียงพูด <button id="remove" hidden>ลบเสียง</button></h2>
+    <input id="file" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+    <button id="pick">
+     <svg viewBox="0 0 22 22"><path d="M1 9h2v5H1zm4-4h2v12H5zm4-4h2v20H9zm4 5h2v10h-2zm4 2h2v6h-2z"/></svg>
+     <b id="filename">เลือกหรือลากไฟล์เสียงมาวาง</b>
+     <small id="format">MP3 · WAV · M4A</small>
+    </button>
+  </section>
+  <section class="export">
+   <button id="record" disabled><svg viewBox="0 0 20 20"><path d="M1 4h12v12H1zM14 8l5-3v10l-5-3z"/></svg><span>บันทึกวิดีโอพร้อมเสียง</span></button>
+   <div id="hint" role="status">นำเข้าเสียงพูด AI เพื่อให้ปากขยับตามเสียง</div>
+  </section>
+ </aside>
+</div>
+</main>
+<script src="brand.js"></script>
+<script src="npc.js"></script>
+<script src="portrait.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
