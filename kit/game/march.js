@@ -105,6 +105,7 @@ function tickMarch(now){
  units.setTransform(cam.ratio,0,0,cam.ratio,0,0);
  units.clearRect(0,0,cam.vw,cam.vh);
  units.imageSmoothingEnabled=false;
+ const cargoActive=transportView.drawVehicles(units,now);
  const freightActive=infrastructure.drawParcels(units,now);
  drawFleet(now);
  for(const m of missions.values()){
@@ -155,5 +156,5 @@ function tickMarch(now){
   }
   units.restore();
  }
- if(missions.size||freightActive)requestMarchFrame();
+ if(missions.size||freightActive||cargoActive)requestMarchFrame();
 }

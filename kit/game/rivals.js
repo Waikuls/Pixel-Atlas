@@ -94,7 +94,7 @@ function populateRivals(){
   const interval=i<names.length?45000+i*1000:Infinity;
   const player={id:region.id,region,provinces:new Set([region.id]),interval,nextTurn:interval,name:names[i]||region.cc+' Guild',color:colors[i%8],pm:leaders[i%8],marshal:leaders[i%8+8],
    power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-(i%8)*20,fuel:140+i*22}};
-  infrastructure.register(player,i);
+  infrastructure.register(player,i);cargo.register(player);
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -157,7 +157,7 @@ function positionRivals(markers){
   const {x,y}=cam.worldToScreen(p.region.x/4,p.region.y/4);
   const near=cam.scale>=4;
   const depot=markers.get(p.hub);
-  const atDepot=depot&&Math.abs(x-depot.x)<depot.side/2+48&&Math.abs(y-depot.y)<depot.side/2+50;
+  const atDepot=transportView.follows(p.harbor)||transportView.follows(p.hub)||depot&&Math.abs(x-depot.x)<depot.side/2+48&&Math.abs(y-depot.y)<depot.side/2+50;
   pin.hidden=atDepot||isPlacing()||(cam.scale<2&&index>=8)||x<9||x>cam.vw-9||y<(near?45:26)||y>cam.vh+15||
     used.some(q=>Math.abs(q.x-x)<(near?85:26)&&Math.abs(q.y-y)<36);
   if(pin.hidden)continue;
@@ -179,8 +179,9 @@ function removeRival(r){
   pin.remove();
  }else if(player.region.id===r.id){
   player.region=regions[player.provinces.values().next().value];
-  infrastructure.relocate(player);
+  infrastructure.relocate(player);cargo.register(player);
   pin.setAttribute('aria-label','View player '+player.name+' · '+player.region.n);
  }
+ cargo.sync();
  diplomacy.refresh();
 }

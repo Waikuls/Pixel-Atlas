@@ -14,6 +14,8 @@ function savingsTime(cost){
 function showLedger(){
  const links=infrastructure.links(),extra=infrastructure.bonus();
  text('cashTotal',formatCount(treasury));
+ text('deliveryCount',formatCount(cargo.delivered)+' completed');
+ text('deliveryTotal','+'+formatCount(cargo.earned)+' gold');
  text('taxLabel',formatCount(civilians)+' civilians');
  text('taxValue','+'+balance.taxes(civilians));
  text('linkLabel','Infrastructure · '+links+(links===1?' link':' links'));
@@ -44,6 +46,7 @@ function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
  if(ticks>0){
   [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
+  cargo.advance(ticks);
   infrastructure.payPartners(ticks);
   lastIncome+=ticks*1000;
   if(lab.open&&!project)showProjects();
@@ -67,7 +70,7 @@ function settleProvince(){
  }
 }
 function clearEconomy(){
- infrastructure.clear();ledger.close();remainder=0;
+ cargo.reset();infrastructure.clear();ledger.close();remainder=0;
  clearInterval(incomeClock);training=null;civilians=treasury=0;
 }
 const batch=el('batch');

@@ -320,9 +320,15 @@ async function development(p){
   return [prices,paid,beforeLevel,blocked,left,rejected,exact];
  }),[[100,400,900,1600],500,3,true,899,true,true]);
  await p.click('#players');await p.click('#exportGoods');
+ assert(await p.isHidden('#tradeForm'),'A depot without an airport cannot receive air exports');
+ const receiver=await p.evaluate(()=>cargo.airPartner().id);
+ await p.click('#delegations [data-player="'+receiver+'"]');
+ const previous=await p.locator('#theirStock td').allTextContents();
+ await p.click('#exportGoods');
  assert(await p.isHidden('#receive'));await p.fill('#amount','11');await p.click('#exchange');
  assert.deepEqual(await p.locator('#ourStock td').allTextContents(),['109','80','60']);
- assert.deepEqual(await p.locator('#theirStock td').allTextContents(),['241','330','140']);
+ assert.deepEqual(await p.locator('#theirStock td').allTextContents(),[String(Number(previous[0])+11),...previous.slice(1)]);
+ await p.locator('#delegations button').first().click();
  await p.click('#war');await p.click('#warCancel');assert(!await p.evaluate(()=>rivals[0].war));
  await p.click('#war');await p.click('#warConfirm');
  assert(await p.evaluate(()=>rivals[0].war&&['ally','trade','exportGoods','war'].every(k=>el(k).disabled)));
