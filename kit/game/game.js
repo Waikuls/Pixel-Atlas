@@ -354,6 +354,7 @@ function connect(){
   if(typeof name!=='string'||typeof face!=='string')return;
   if(!face.startsWith('data:image/png;base64,')&&!face.startsWith(new URL('../sheets/',document.baseURI).href))return;
   const data=e.data;
+  if(!capital&&typeof data.pm==='string'&&Object.hasOwn(pmSkills,data.pm))policy=pmSkills[data.pm];
   if(!capital&&Object.hasOwn(marshalSkills,data.marshal)&&typeof data.marshalName==='string'&&typeof data.marshalFace==='string'&&
      (data.marshalFace.startsWith('data:image/png;base64,')||data.marshalFace.startsWith(new URL('../sheets/',document.baseURI).href))){
    commander=data.marshal;commanderName=data.marshalName.slice(0,24);

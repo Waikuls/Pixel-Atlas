@@ -112,6 +112,10 @@
  <dialog id="economyPanel" aria-labelledby="economyTitle">
   <div class="workTop"><h2 id="economyTitle">Economy & minerals</h2><button id="closeEconomy" aria-label="Close economy"><i data-i="close"></i></button></div>
   <section>
+   <h3><span id="pmPolicy"></span><b>Passive</b></h3>
+   <p id="pmEffect"></p>
+  </section>
+  <section>
    <h3>Income <b id="revenue"></b></h3>
    <div><img src="assets/buildings/house.png" alt="">Civilian income <b id="tax"></b></div>
    <div><img src="assets/buildings/factory.png" alt="">Factory income <b id="output"></b></div>
@@ -123,7 +127,7 @@
    <button id="housing">Build or upgrade a house +10</button>
   </section>
   <section>
-   <h3>Minerals <small>(+ production every 5s)</small></h3>
+   <h3>Minerals <small id="mineRate">(+ production every 5s)</small></h3>
    <div class="ores"><span>Amber<b id="amber"></b></span><span>Sapphire<b id="sapphire"></b></span><span>Ruby<b id="ruby"></b></span></div>
    <p>Check the mineral next to the country name. Build mines in your territory or trade in Diplomacy.</p>
   </section>
