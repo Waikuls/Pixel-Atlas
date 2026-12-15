@@ -17,10 +17,8 @@
 .rivalHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rivalHead h3{font-size:21px;display:flex;align-items:center;gap:7px;margin:0}
 .rivalHead h3 svg{width:21px;height:21px}
-#playerRegion,.rivalPower,.leaders figcaption{color:var(--muted);font-size:13px}
+#playerRegion,.leaders figcaption{color:var(--muted);font-size:13px}
 #playerRegion{overflow-wrap:anywhere}
-.rivalPower{text-align:right;flex:none}
-.rivalPower strong{display:flex;align-items:center;gap:6px;font:700 20px/1.4 var(--mono);color:var(--mint)}
 .leaders,.treatyActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .leaders figure{margin:0;display:flex;flex-direction:column;align-items:center;border:1px solid #476a83;box-shadow:0 3px #09182a;border-radius:7px;overflow:hidden;background:linear-gradient(#9dc6ec0c 1px,transparent 1px),linear-gradient(90deg,#9dc6ec0c 1px,transparent 1px),radial-gradient(#46708c,#1d3952);background-size:16px 16px,16px 16px,100% 100%}
 .leaders figure+figure{background-color:#224d55;background-blend-mode:normal,normal,luminosity}
@@ -93,3 +91,22 @@
 #diplomacy th:nth-child(3){width:22%}
 #diplomacy td{overflow-wrap:anywhere}
 @media(max-width:430px){#diplomacy td{font-size:12px}#diplomacy th svg{display:block;margin:auto}}
+#quickStats{font-size:12px;color:var(--mint);line-height:1.4;margin-top:3px;font-variant-numeric:tabular-nums}
+#countryPanel{padding:0;width:min(490px,94vw)}
+#countryBody{padding:14px}
+#countrySubtitle{color:var(--muted);font-size:13px}
+#nationalStats{background:#0b2034;border:1px solid #385772;border-radius:6px;padding:12px}
+.totals{display:grid;grid-template-columns:1.15fr 1fr 1fr;font-size:12px;color:#bfd6e5}
+.totals span+span{border-left:1px solid #345069;padding-left:12px}
+.totals b{display:block;color:var(--paper);font:700 17px/1.5 var(--mono);margin-top:3px}
+.totals #playerPower{color:var(--mint)}
+.totals #captureEstimate{color:var(--gold);font:700 15px/1.6 system-ui}
+#countryEstimate{border-top:1px solid #345069;padding-top:9px;margin:8px 0 3px;color:var(--gold);font-size:13px}
+#estimateNote{display:block;color:var(--muted);font-size:12px;font-weight:500}
+@media(max-width:780px){
+ #quickStats{font-size:11px}
+ #nationalStats{padding:9px}
+ .totals b,.totals #captureEstimate{font-size:13px}
+ .totals span+span{padding-left:6px}
+}
+@media(max-width:420px){#banner{display:none}.heading{gap:4px}#inspect{font-size:11px;padding-inline:4px}#title{font-size:15px}#country{max-width:22%;padding-inline:5px}#deposit{font-size:11px}}

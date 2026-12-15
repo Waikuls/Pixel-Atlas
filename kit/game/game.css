@@ -15,7 +15,7 @@ canvas{display:block;touch-action:none}
 i{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 svg{display:block;width:18px;height:18px;pointer-events:none;fill:currentColor}
 .hud{position:absolute;background:rgba(14,34,51,.963);border:1px solid #476175;border-radius:12px;box-shadow:0 3px 0 #0b1d29c4,0 6px 15px #071b2d29,inset 0 1px #ffffff0e}
-#game{display:grid;grid-template-rows:auto minmax(0,1fr) auto;--navy:#102638;--edge:#305268}
+#game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;--navy:#102638;--edge:#305268}
 header,footer,.tools,.brand,.score,#finder label,.heading,.info,.actions,#profile,form{display:flex;align-items:center;gap:10px}
 header,footer{position:relative;background:var(--navy);padding:0 max(18px,env(safe-area-inset-left));z-index:2}
 header{min-height:66px;border-bottom:2px solid var(--edge);justify-content:space-between;padding-top:env(safe-area-inset-top);z-index:3}

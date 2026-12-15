@@ -21,8 +21,8 @@ const diplomacy=(()=>{
       <h3>${icon('flag')}<span id="playerName"></span></h3>
       <span id="playerRegion"></span>
      </div>
-     <div class="rivalPower">Troops<strong>${icon('units')}<span id="playerPower"></span></strong></div>
     </div>
+    <div id="rivalStats"></div>
     <div class="leaders">
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
@@ -149,7 +149,8 @@ const diplomacy=(()=>{
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
   get('playerRegion').textContent=p.region.n+' · '+p.region.country+' · '+minerals[oreOf(p.region)];
-  get('playerPower').textContent=fmt(p.power);
+  get('rivalStats').append(el('nationalStats'));
+  showIntel(p.region);
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
    get(role+'Face').src=p[role].src;

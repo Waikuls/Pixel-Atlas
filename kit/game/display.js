@@ -105,6 +105,7 @@ function paint(){
  if(s>borderStart())for(const items of sites.values())for(const b of items){
   used.push({...cam.worldToScreen(b.x,b.y),half:s,h:s-4});
  }
+ drawGarrisons(ctx,used);
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const r of labels){
   const x=Math.round(left+r.x*k),y=Math.round(top+r.y*k),key=inPlay(r);
@@ -115,9 +116,10 @@ function paint(){
   ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px system-ui, sans-serif';
   const half=ctx.measureText(label).width/2+6;
   if(!showFlag&&r!==selected&&(Math.sqrt(r.size)*k<Math.max(52,half*1.3)||s<1.55))continue;
-  if(showFlag)flag(ctx,x,buildings?y-s-5:y,3);
+  const marker=owned.has(r.id)&&forceMarkers.find(m=>m.region===r);
+  if(showFlag)flag(ctx,x,Math.min(buildings?y-s-5:y,marker?marker.y-marker.h-2:y),3);
   const crowded=()=>used.some(b=>Math.abs(x-b.x)<b.half+half&&Math.abs(textY-b.y)<b.h+13);
-  if(buildings)while(crowded()&&textY<y+s*3+20)textY+=Math.max(13,s/2);
+  if(buildings||marker)while(crowded()&&textY<y+s*3+20)textY+=Math.max(13,s/2);
   if(crowded())continue;
   if(s<1.5&&showFlag)continue;
   if(x<half||x>vw-half||textY<9||textY>vh-10)continue;

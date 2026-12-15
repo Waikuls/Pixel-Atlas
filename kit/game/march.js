@@ -16,9 +16,9 @@ function follow({from,to,route,start,sailingTime}){
  const s=Math.min(cam.max,cam.vw*2.25/Math.max(1,Math.abs(from.x-to.x)),cam.vh*2/Math.max(1,Math.abs(from.y-to.y)));
  fly((from.x+to.x)/8,(from.y+to.y)/8,s);
 }
-function dispatch(to){
+function dispatch(to,origin){
  const sea=!front.has(to.id);
- const from=sea?portOfDeparture():to.adj.filter(id=>owned.has(id)).map(id=>regions[id]).sort((a,b)=>distance(a,to)-distance(b,to))[0];
+ const from=origin||(sea?portOfDeparture():to.adj.filter(id=>owned.has(id)).map(id=>regions[id]).sort((a,b)=>distance(a,to)-distance(b,to))[0]);
  const route=sea?seaRoute(from.port,to.port):null;
  if(sea&&!route){notice('No sea route found.');return false}
  const card=document.createElement('button');

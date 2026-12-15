@@ -103,7 +103,38 @@ function openDiplomacy(p){
  hideLists();el('tip').hidden=true;diplomacy.open(p);
 }
 el('players').onclick=()=>openDiplomacy();
-el('inspect').onclick=()=>openDiplomacy(rivalAt(selected));
+function countryIntel(r){
+ const mine=owned.has(r.id),country=countries.get(r.cc);
+ const player=!mine&&rivals.find(p=>p.region.cc===r.cc);
+ const remaining=country.items.filter(v=>!owned.has(v.id));
+ const pending=remaining.filter(v=>missions.has(v.id)).length;
+ const allied=remaining.some(v=>rivalAt(v)?.ally);
+ const targets=remaining.length-pending-(allied?1:0)-(capital?0:1);
+ const population=mine?formatCount(civilians):'≈'+formatCount(provincePopulation*remaining.length+(player?capitalPopulation-provincePopulation:0));
+ const power=formatCount(mine?troops:player?.power||0);
+ const label=mine?'Your nation':player?.name||'Unclaimed';
+ const cost=mine?'Owned':!capital?'Free start':missions.has(r.id)?'Sent':rivalAt(r)?.ally?'Allied':captureCost;
+ return {label,population,power,cost,targets,pending,allied};
+}
+function showIntel(r){
+ const {population,power,cost,targets,pending,allied,label}=countryIntel(r);
+ text('countrySubtitle',r.n+' · '+label);
+ el('nationalStats').dataset.region=r.id;
+ text('playerPopulation',population);text('playerPower',power);text('captureEstimate',typeof cost==='number'?cost+' troops':cost);
+ text('countryEstimate',r.country+' · '+provinceCount(targets)+' × '+captureCost+' = '+formatCount(targets*captureCost)+' troops');
+ text('estimateNote',(capital?'Remaining provinces only. ':'First province free. ')+(pending?pending+' in progress. ':'')+
+  (allied?'Allied province excluded. ':'')+'Total before troop returns.');
+}
+el('inspect').onclick=()=>{
+ if(!selected||isPlacing())return;
+ const player=rivalAt(selected);
+ if(player)return openDiplomacy(player);
+ hideLists();el('tip').hidden=true;
+ text('countryTitle',selected.country);
+ el('countryBody').append(el('nationalStats'));
+ showIntel(selected);el('countryPanel').showModal();
+};
+el('closeCountry').onclick=()=>el('countryPanel').close();
 function positionRivals(){
  const used=[];
  for(const p of rivals){

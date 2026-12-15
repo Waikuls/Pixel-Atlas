@@ -1,5 +1,5 @@
 from base import *
-from collections import defaultdict
+from collections import Counter, defaultdict
 TH={}
 for start,names in [
  (10,'Bangkok|Samut Prakan|Nonthaburi|Pathum Thani|Phra Nakhon Si Ayutthaya|Ang Thong|Lopburi|Sing Buri|Chai Nat|Saraburi|Chonburi|Rayong|Chanthaburi|Trat|Chachoengsao|Prachinburi|Nakhon Nayok|Sa Kaeo'),
@@ -24,6 +24,28 @@ while True:
   if options:batch[i]=own[max(options)[1]]
  if not batch:break
  own.update(batch)
+# Group neighboring small provinces without dropping islands or crossing a national border.
+district_min_km=10000
+groups=defaultdict(set)
+for i,v in own.items():groups[v].add(i)
+area={v:sum(rec[i]['km'] for i in ids) for v,ids in groups.items()}
+for v in sorted(groups,key=area.get):
+ if area[v]>=district_min_km:continue
+ edges=Counter()
+ for i in groups[v]:
+  for j,length in rec[i]['adj'].items():
+   u=own.get(int(j))
+   if u and u!=v and rec[u]['cc']==rec[v]['cc']:edges[u]+=length
+ if not edges:continue
+ # Prefer another small neighbor, then the longest shared boundary.
+ u=max(edges,key=lambda k:(area[k]<district_min_km,edges[k]))
+ for i in groups[v]:own[i]=u
+ area[u]+=area[v]
+ groups[u].update(groups.pop(v))
+for ids in groups.values():
+ # Keep the metropolitan area searchable under Bangkok as its primary label.
+ primary=max(ids,key=lambda i:(rec[i]['iso']=='TH-10',rec[i]['km'],-i))
+ for i in ids:own[i]=primary
 members=defaultdict(list)
 adj=defaultdict(set)
 lookup=np.zeros(max(rec)+1,np.uint16)
@@ -107,6 +129,8 @@ areas={}
 for i,shape in regions(grid):
  r=rec[i]
  areas[i]=dict(id=i,km=r["km"]+sum(rec[j]["km"] for j in members[i]),n=title(i),en=r['n'] if title(i)!=r['n'] else r['alt'],cc=r['cc'],a2=r['a2'],c=r['c'],iso=r['iso'],merged=[title(j) for j in members[i]],**shape)
+ if members[i]:
+  areas[i]['aliases']=sorted({name for j in members[i] for name in (rec[j]['iso'],rec[j]['n'],rec[j]['alt']) if name and name!=title(j)})
  x0,y0,x1,y1=shape['box']
  shore=coast[y0:y1,x0:x1]
  yy,xx=np.where((shore!=0)&(grid[y0:y1,x0:x1]==i))

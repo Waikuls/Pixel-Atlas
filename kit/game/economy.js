@@ -1,4 +1,5 @@
 'use strict';
+const capitalPopulation=5000,provincePopulation=500;
 let civilians=0,treasury=0,approval=80,training,incomeClock,lastIncome;
 const formatCount=n=>n.toLocaleString('en-US');
 const minerals={amber:'Amber',sapphire:'Sapphire',ruby:'Ruby'};
@@ -60,16 +61,20 @@ function updateEconomy(){
  el('trainees').hidden=!training;
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
+function collectIncome(ticks){
+ const levels=industry();
+ treasury+=ticks*income(levels);
+ for(const key of oreKeys){
+  const work=mineWork[key]+ticks*levels[key];
+  inventory[key]+=Math.floor(work/5);
+  mineWork[key]=work%5;
+ }
+}
 function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
  if(ticks>0){
-  const levels=industry();
-  treasury+=ticks*income(levels);lastIncome+=ticks*1000;
-  for(const key of oreKeys){
-   mineWork[key]+=ticks*levels[key];
-   inventory[key]+=Math.floor(mineWork[key]/5);
-   mineWork[key]%=5;
-  }
+  lastIncome+=ticks*1000;
+  collectIncome(ticks);
   diplomacy.updateStock();
   accrueResearch(now);
   if(workshop.open)showPrice();
@@ -86,9 +91,9 @@ function settleIncome(){
 function settleProvince(){
  if(owned.size===1){
   lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
-  civilians=5000;treasury=1000;
+  civilians=capitalPopulation;treasury=1000;
  }else{
-  settleIncome();civilians+=500;
+  settleIncome();civilians+=provincePopulation;
  }
 }
 function clearEconomy(){
