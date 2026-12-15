@@ -48,6 +48,7 @@
    <button id="ledgerButton" aria-haspopup="dialog" aria-label="Open treasury breakdown" title="View treasury breakdown"></button>
    <span id="trainees" hidden></span>
    <button id="cargoOpen" aria-haspopup="dialog" hidden>Transport <span id="cargoCount"></span></button>
+   <span id="strikeClock" hidden></span>
   </div>
   <section class="hud" id="infraPreview" aria-label="Infrastructure preview">
    <strong><i class="networkIcon"></i>Infrastructure</strong>
@@ -81,7 +82,7 @@
   <button id="mini" title="Go to location on minimap" aria-label="Go to location on minimap"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><p id="detail"></p><label id="sendFrom" hidden>From <select id="unitSource"></select></label></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><div id="quickStats" hidden></div><p id="detail"></p><label id="sendFrom" hidden>From <select id="unitSource"></select></label></div>
   </div>
   <div class="actions">
    <button id="cancel" hidden>Cancel</button>
@@ -90,6 +91,23 @@
   </div>
   <section id="frontier" class="list" hidden></section>
  </footer>
+ <dialog id="countryPanel" aria-labelledby="countryTitle">
+  <div class="workTop"><div><h2 id="countryTitle"></h2><span id="countrySubtitle"></span></div>
+   <button id="closeCountry" aria-label="Close country details"><i data-i="close"></i></button>
+  </div>
+  <div id="countryBody">
+   <section id="nationalStats" aria-label="Country overview">
+    <div class="totals">
+     <span>Population<b id="playerPopulation"></b></span>
+     <span>Troops<b id="playerPower"></b></span>
+     <span>To capture<b id="captureEstimate"></b></span>
+    </div>
+    <p id="countryEstimate"></p>
+    <small id="estimateNote"></small>
+    <button id="strike" hidden></button>
+   </section>
+  </div>
+ </dialog>
  <dialog id="armyPanel" aria-labelledby="armyTitle">
   <div class="workTop"><div><h2 id="armyTitle">Army deployment</h2><span id="forceTotal"></span></div>
    <button id="closeArmy" aria-label="Close army"><i data-i="close"></i></button>
@@ -220,6 +238,8 @@
 <script src="transport.js"></script>
 <script src="cargo.js"></script>
 <script src="transportview.js"></script>
+<script src="nuclear.js"></script>
+<script src="effects.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

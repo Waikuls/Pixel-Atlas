@@ -111,9 +111,10 @@ function paint(){
  }
  for(const m of missions.values())if(visible(m.to))mark(m.to,m.capturing?'#ff976b99':null,'#ad5633',w);
  for(const r of here)if(owned.has(r.id))mark(r,'#ffb72bc9','#98512a',w);
+ for(const id of fallout)if(visible(regions[id]))mark(regions[id],'#76ec39eb','#276f17',w);
  if(selected&&!missions.has(selected.id)&&visible(selected)){
   const valid=canTake(selected);
-  mark(selected,valid?'#ffe278c9':'#ffffff33','#142c3e',w+3);
+  mark(selected,fallout.has(selected.id)?null:valid?'#ffe278c9':'#ffffff33','#142c3e',w+3);
   mark(selected,null,valid?'#fff4bb':'#ecf8ff',w);
  }
  drawLotGrid(ctx,here,k);
@@ -122,8 +123,9 @@ function paint(){
  const markers=buildingLayout(plan);
  infrastructure.draw(ctx,plan,markers);
  transportView.drawRoutes(ctx);
+ drawFields(ctx,plan);
  // Prioritise the capital, current selection and frontier over neutral labels.
- const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id);
+ const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id)||fallout.has(r.id);
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;
  const labels=here.filter(r=>inPlay(r)||s>=2.2&&Math.sqrt(r.size)*k>88).sort((a,b)=>order(b)-order(a));
  const used=[];

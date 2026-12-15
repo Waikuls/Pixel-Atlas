@@ -57,12 +57,13 @@ const infrastructure=(()=>{
   }
   return found;
  }
- function connect(building){
-  for(const p of rivals){
-   p.routes.delete(building);
-   if(!cargo.minimum[building.id]&&!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
-  }
+ function disconnect(building){
+  for(const p of rivals)p.routes.delete(building);
   edges=edges.filter(pair=>!touches(pair,building));
+ }
+ function connect(building){
+  disconnect(building);
+  if(!cargo.minimum[building.id])for(const p of rivals)if(!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
   for(const other of nearby(building,building))edges.push([building,other]);
  }
  function clear(){edges=[];lanes.length=0}
@@ -197,5 +198,5 @@ const infrastructure=(()=>{
   }
   ctx.restore();
  }
- return {register,relocate,hubAt,routes,freight,payPartners,links,bonus,connect,clear,summary,describe,draw,drawParcels,preview,radius};
+ return {register,relocate,hubAt,routes,freight,payPartners,links,bonus,connect,disconnect,clear,summary,describe,draw,drawParcels,preview,radius};
 })();

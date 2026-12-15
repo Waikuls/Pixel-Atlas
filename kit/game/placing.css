@@ -44,7 +44,7 @@
 #economy b{font:700 16px var(--mono)}
 #economy #treasury{color:var(--gold)}
 #economy small,#trainees{color:var(--mint);font-size:12px}
-#trainees{grid-column:1/-1;border-top:1px solid #39566f;padding-top:4px}
+#trainees,#strikeClock{grid-column:1/-1;border-top:1px solid #39566f;padding-top:4px}
 #trainControls{display:grid;gap:6px;grid-column:1/-1;order:-1}
 #trainControls label{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:4px;color:var(--muted)}
 #batch{width:78px;background:#172f47;border:1px solid #456988;padding:6px 8px;border-radius:4px;color:#fff;font-size:16px}
@@ -194,3 +194,7 @@
  #view #operations{right:9px;max-height:54px}
  #navigation{max-height:calc(100% - 120px);overflow:auto}
 }
+#strikeClock{font:700 12px var(--mono);color:var(--gold)}
+#catalog button[data-type=sam]{grid-column:1/-1;flex-direction:row;padding:4px 10px;gap:12px}
+#catalog [data-type=sam] img{width:min(54px,7dvh)}
+#construction #siteStatus{white-space:pre-line}

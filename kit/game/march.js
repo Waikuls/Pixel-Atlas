@@ -123,5 +123,6 @@ function tickMarch(now){
   }
   units.restore();
  }
- if(missions.size||freightActive||cargoActive)requestMarchFrame();
+ if(flight||burst)drawStrike(units,now);
+ if(missions.size||freightActive||cargoActive||flight||burst)requestMarchFrame();
 }

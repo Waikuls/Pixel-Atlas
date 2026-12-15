@@ -5,7 +5,7 @@ const projects={
  armor:['Armor','Save up to 40 troops per capture','camp',1,'equipped','Produce armor'],
  tank:['Tank',()=> 'Power '+(25+(skill.tank||0))+' · Cost 1 per capture','factory',1,'tanks','Produce tank'],
  shipyard:['Shipyard','Transport troops between coastal provinces.','shipyard',1,'ships','Build ship'],
- nuclear:['Nuclear','Unlock production for your stockpile.','nuclear',1,'stockpile','Produce nuclear unit']
+ nuclear:['Nuclear','Produce a unit, then open Details or Diplomacy. Each strike costs 6,000.','nuclear',1,'stockpile','Produce nuclear unit']
 };
 const lab=el('researchPanel');
 let project;

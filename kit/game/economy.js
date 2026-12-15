@@ -40,6 +40,9 @@ function updateEconomy(){
  text('income','+'+formatCount(income())+'/min');
  if(ledger.open)showLedger();
  el('trainees').hidden=!training;
+ const plant=tech.nuclear&&bestPlant(),left=plant&&remainingCD(plant);
+ el('strikeClock').hidden=!left;
+ if(left)text('strikeClock','Nuclear CD · '+left+'s');
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
 function settleIncome(){
@@ -51,7 +54,8 @@ function settleIncome(){
   lastIncome+=ticks*1000;
   if(lab.open&&!project)showProjects();
   if(workshop.open)showPrice();
-  if(isPlacing())render();
+  if(el('nationalStats').closest('dialog[open]'))showStrike(regions[el('nationalStats').dataset.region]);
+  if(isPlacing()||fieldsCharging)render();
  }
  if(training&&now>=training.end){
   troops+=training.count;

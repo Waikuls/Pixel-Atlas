@@ -107,7 +107,7 @@ function populateRivals(){
  });
 }
 function rivalTarget(p){
- const free=id=>id!==capital.id&&!owned.has(id)&&!missions.has(id)&&!rivalAt(regions[id]);
+ const free=id=>id!==flight?.to.id&&id!==capital.id&&!owned.has(id)&&!missions.has(id)&&!rivalAt(regions[id]);
  let coast;
  for(const id of p.provinces){
   const r=regions[id],next=r.adj.find(free);
@@ -139,7 +139,7 @@ function advanceRivals(elapsedMs,goal){
    continue;
   }
   next.nextTurn+=next.interval;
-  next.provinces.add(id);
+  fallout.delete(id);next.provinces.add(id);
   changed=true;
   if(next.provinces.size>=goal)return true;
  }
@@ -149,7 +149,41 @@ function openDiplomacy(p){
  hideLists();el('tip').hidden=true;diplomacy.open(p);
 }
 el('players').onclick=()=>openDiplomacy();
-el('inspect').onclick=()=>openDiplomacy(rivalAt(selected));
+function countryIntel(r){
+ const mine=owned.has(r.id),country=countries.get(r.cc);
+ const remaining=country.items.filter(v=>!owned.has(v.id));
+ const pending=remaining.filter(v=>missions.has(v.id)).length;
+ const allied=remaining.filter(v=>rivalAt(v)?.ally).length;
+ const targets=remaining.length-pending-allied-(capital?0:1);
+ const cost=mine?'Owned':!capital?'Free start':missions.has(r.id)?'Sent':rivalAt(r)?.ally?'Allied':captureCost;
+ if(fallout.has(r.id))return {label:'Unclaimed',population:'0',power:'0',cost,targets,pending,allied};
+ const player=!mine&&rivalAt(r);
+ const populated=remaining.filter(v=>!fallout.has(v.id)).length;
+ const population=mine?formatCount(civilians):'≈'+formatCount(player?balance.population+500*(player.provinces.size-1):500*populated);
+ const power=formatCount(mine?troops:player?.power||0);
+ const label=mine?'Your nation':player?.name||'Unclaimed';
+ return {label,population,power,cost,targets,pending,allied};
+}
+function showIntel(r){
+ const {population,power,cost,targets,pending,allied,label}=countryIntel(r);
+ text('countrySubtitle',r.n+' · '+label);
+ el('nationalStats').dataset.region=r.id;
+ showStrike(r);
+ text('playerPopulation',population);text('playerPower',power);text('captureEstimate',typeof cost==='number'?cost+' troops':cost);
+ text('countryEstimate',r.country+' · '+provinceCount(targets)+' × '+captureCost+' = '+formatCount(targets*captureCost)+' troops');
+ text('estimateNote',(capital?'Remaining provinces only. ':'First province free. ')+(pending?pending+' in progress. ':'')+
+  (allied?'Allied provinces excluded. ':'')+'Total before troop returns.');
+}
+el('inspect').onclick=()=>{
+ if(!selected||isPlacing())return;
+ const player=rivalAt(selected);
+ if(player)return openDiplomacy(player);
+ hideLists();el('tip').hidden=true;
+ text('countryTitle',selected.country);
+ el('countryBody').append(el('nationalStats'));
+ showIntel(selected);el('countryPanel').showModal();
+};
+el('closeCountry').onclick=()=>el('countryPanel').close();
 function positionRivals(markers){
  const used=[];
  for(const [index,p] of rivals.entries()){

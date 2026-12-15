@@ -22,8 +22,8 @@ const diplomacy=(()=>{
       <h3>${icon('flag')}<span id="playerName"></span></h3>
       <span id="playerRegion"></span>
      </div>
-     <div class="rivalPower">Troops<strong>${icon('units')}<span id="playerPower"></span></strong></div>
     </div>
+    <div id="rivalStats"></div>
     <div class="leaders">
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
@@ -97,7 +97,7 @@ const diplomacy=(()=>{
   give.add(new Option(name,key));receive.add(new Option(name,key));
  }
  const active=p=>!!capital&&!!p&&rivals.includes(p);
- const underAttack=p=>[...p.provinces].some(id=>missions.has(id));
+ const underAttack=p=>[...p.provinces].some(id=>missions.has(id)||flight?.to.id===id);
  const canAlly=p=>canDeclare(p)&&!underAttack(p);
  function status(s){
   const message=get('diplomacyStatus');
@@ -126,7 +126,9 @@ const diplomacy=(()=>{
   notice(p.region.country+' · '+(p.war?'Trade closed':'Build within range on your land'));
  };
  function showRelations(){
-  get('playerRegion').textContent=current.region.n+' · '+current.region.country+' · '+provinceCount(current.provinces.size);
+  const region=rivalAt(selected)===current?selected:current.region;
+  showIntel(region);
+  get('playerRegion').textContent=region.n+' · '+region.country+' · '+provinceCount(current.provinces.size);
   showFreight();
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
@@ -168,7 +170,7 @@ const diplomacy=(()=>{
   current=p;
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
-  get('playerPower').textContent=fmt(p.power);
+  get('rivalStats').append(el('nationalStats'));
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
    get(role+'Face').src=p[role].src;

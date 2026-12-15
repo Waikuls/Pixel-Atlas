@@ -10,9 +10,10 @@ const structures={
  factory:['Factory','Industry','Produces goods for the province.','assets/buildings/factory.png'],
  mine:['Mine','Resources','Supplies ore and raw materials to factories.','assets/buildings/mine.png'],
  lab:['Research Lab','Science','Research infantry, armor, tanks, shipyards and nuclear technology.','assets/buildings/lab.png'],
- nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','assets/buildings/nuclear.png'],
+ nuclear:['Nuclear Plant','Energy','Research and produce a unit. Each strike costs 6,000. The highest plant level sets the national cooldown.','assets/buildings/nuclear.png'],
  shipyard:['Shipyard','Transport','Build near a coastal dock. Includes one ship. Cargo ships connect ports 300 km or more apart.','assets/buildings/shipyard.png'],
- airport:['Airport','Transport','Flights serve airports 600 km or more away. Also enables exports in Diplomacy.','assets/buildings/airport.png']
+ airport:['Airport','Transport','Flights serve airports 600 km or more away. Also enables exports in Diplomacy.','assets/buildings/airport.png'],
+ sam:['SAM','Defense','Automatically blocks one strike entering the blue circle. Each SAM recharges separately.','assets/buildings/sam.png']
 };
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
@@ -23,8 +24,8 @@ function copies(id){
  return count;
 }
 const buildPrice=id=>balance.price(id,copies(id));
-const upgradeCost=b=>balance.upgrade(b.level,copies(b.id));
-const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
+const upgradeCost=b=>balance.upgrade(b.level,copies(b.id),b.id);
+const maxLevel=b=>b.level>=(b.id==='camp'?maxCamp:cooldowns[b.id]?.length??Infinity);
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
@@ -63,6 +64,7 @@ function showPrice(){
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
+ if(cooldowns[b.id])text('siteStatus',cooldownStatus(b));
  if(b.id==='shipyard')text('siteStatus',!portOfDeparture()?'Capture a coastal province to sail.':tech.ships?'Ships ready '+tech.ships+' · See Available for coastal targets.':'Ships away. Build another in Research or wait for a return.');
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
@@ -111,6 +113,7 @@ const lots={
  mine:    {w:9, h:6, gap:2},
  lab:     {w:6, h:6, gap:2},
  nuclear: {w:10,h:9, gap:3},
+ sam:     {w:8, h:7, gap:2},
  shipyard:{w:10,h:6, gap:2},
  airport: {w:18,h:10,gap:4}
 };
@@ -134,6 +137,7 @@ document.querySelector('#game footer').insertAdjacentHTML('beforeend',`
 
 function openBuildings(training=false,region,building){
  if(isPlacing())return;
+ if(flight)return notice('Wait for the strike to finish.');
  hideLists();el('tip').hidden=true;
  trainingView=training;
  site=region||(selected&&owned.has(selected.id)?selected:last);
@@ -166,11 +170,13 @@ function selectDesign(id){
  el('model').src=src;
  const count=copies(id);
  text('sector',category+' · '+count+' owned');
- text('priceCurve','Build ×'+balance.factor(count+1).toFixed(1)+(count?' · Upgrade ×'+balance.factor(count).toFixed(1):'')+' · Max ×2.5');
+ const curve=cooldowns[id]?' · Max LV '+cooldowns[id].length:(count?' · Upgrade ×'+balance.factor(count).toFixed(1):'')+' · Max ×2.5';
+ text('priceCurve','Build ×'+balance.factor(count+1).toFixed(1)+curve);
  text('lotInfo',lotLabel(id));
  text('buildingName',name+(existing?' · LV '+existing.level:''));
  text('purpose',desc);
  text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
+ if(site&&cooldowns[id])text('siteStatus',cooldownStatus(existing||{id,level:1}));
  if(!site)text('construct','Choose province');
  el('placeMove').hidden=!existing;
  text('placeMove',inspected===existing?'Move this building':'Move last building');
@@ -279,7 +285,7 @@ function planBuilding(x,y){
  const target=moving?null:lotAt(cursor);
  if(target?.building.id===id&&owned.has(target.region.id)){
   const b=target.building,cost=upgradeCost(b);
-  if(maxLevel(b))return {point:b,error:'Barracks at maximum level.'};
+  if(maxLevel(b))return {point:b,error:structures[id][0]+' at maximum level.'};
   if(treasury<cost)return {point:b,error:'Price '+formatCount(cost)+' · Need '+formatCount(cost-treasury)};
   return {region:target.region,point:b,upgrade:b};
  }
