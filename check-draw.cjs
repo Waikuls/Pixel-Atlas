@@ -22,7 +22,7 @@ async function testDraw(p){
 
  // Old saves keep their inventory, but a skin cannot bypass a character lock.
  await p.evaluate(()=>{
-  delete st.recruited;
+  delete st.recruited;delete st.charLevels;
   Object.assign(st,{player:60,marshal:1,owned:[1],worn:{alden:1},draws:[{i:1,dup:false}],motion:false});
   save()
  });
@@ -59,25 +59,43 @@ async function testDraw(p){
  await p.click('#commander');
  assert.deepEqual((await names()).slice(0,2),['Alden','Dario']);
  await click('close');
+ // Migrate a previously recruited character, then repeat the same new recruit in a batch.
+ await p.evaluate(()=>{delete st.charLevels;save()});
+ await reload();
+ assert.deepEqual(await p.evaluate(()=>st.charLevels),{arin:1,dario:1,alden:1});
  await p.click('nav [data-act="draw"]');
+ await p.evaluate(()=>{Math.random=()=>1.5/18});
  await click('pull:10');
  assert.equal(await p.locator('.prize').count(),10);
+ assert.equal(await p.locator('.prize.levelUp').count(),9);
+ assert.equal(await p.locator('.prize small').first().textContent(),'New · Lv.1');
+ assert.equal(await p.locator('.prize small').last().textContent(),'Lv.9 → Lv.10');
+ assert.deepEqual(await p.evaluate(()=>[st.recruited,st.charLevels.vega,st.xp]),[['alden','vega'],10,0]);
  assert.deepEqual(await balances(),[2,1230,13]);
- await click('pull:5');
+ await click('pull:10');
  assert.equal(await p.locator('#modal.store').count(),1);
  assert.deepEqual(await balances(),[2,1230,13]);
  await click('close');
- await p.click('header [data-act="settings"]');await click('demo');await click('close');
- await p.click('nav [data-act="draw"]');await click('pull:5');
- assert.equal(await p.locator('.prize').count(),5);
- await click('draw');
- assert.equal(await p.locator('[data-act^="pull:"]').count(),0);
- assert.equal(await p.evaluate(()=>{pull(1);return new Set(st.recruited).size}),16);
- assert.deepEqual(await balances(),[7,1230,18]);
- await click('history');
- assert.equal(await p.locator('.entry').count(),19);
  await reload();
- assert.equal(await p.evaluate(()=>roster.filter(available).length),18);
- console.log('Starter, legacy save, draw, equip and completion tests OK')
+ assert.equal(await p.evaluate(()=>st.charLevels.vega),10);
+ await p.click('nav [data-act="draw"]');
+ await click('history');
+ assert.equal(await p.locator('.entry>b').first().textContent(),'Lv.9 → Lv.10');
+ assert.equal(await p.locator('.entry>b').nth(9).textContent(),'New · Lv.1');
+ await click('close');
+ // Even a full roster can level up. A starter keeps its equipped skin.
+ await p.evaluate(()=>{
+  st.recruited=roster.filter(s=>!isStarter(s)).map(s=>s.character);
+  equip(25);
+  Math.random=()=>4.5/18
+ });
+ await p.click('nav [data-act="draw"]');await click('pull:1');
+ assert.equal(await p.locator('.prize small').textContent(),'Lv.1 → Lv.2');
+ assert.deepEqual(await balances(),[1,1230,14]);
+ await reload();
+ assert.equal(await p.locator('#marshalLevel').textContent(),'Lv.2');
+ assert.equal(await p.locator('#pmLevel').textContent(),'Lv.1');
+ assert.deepEqual(await p.evaluate(()=>[st.marshal,st.recruited.length,charLevel(list[24]),charLevel(list[25]),st.charLevels.vega]),[25,16,2,2,10]);
+ console.log('Starter, legacy save, skin odds, duplicate levels and full roster tests OK')
 }
 go(testDraw,process.argv[2]||'pixel-atlas-provinces.html');
