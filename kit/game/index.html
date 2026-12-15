@@ -42,8 +42,17 @@
   <div class="hud" id="economy" hidden>
    <div>Civilians<b id="population"></b></div>
    <div><span>Treasury <small id="income"></small></span><b id="treasury"></b></div>
+   <span id="tradeSummary" hidden><span id="routeCount"></span><strong id="routeValue"></strong></span>
+   <span id="infraSummary"><i class="networkIcon"></i><span id="infraCount"></span><strong id="infraValue"></strong></span>
+   <button id="ledgerButton" aria-haspopup="dialog" aria-label="Open treasury breakdown" title="View treasury breakdown"></button>
    <span id="trainees" hidden></span>
   </div>
+  <section class="hud" id="infraPreview" aria-label="Infrastructure preview">
+   <strong><i class="networkIcon"></i>Infrastructure</strong>
+   <div><span id="infraNearby"></span><b id="infraDelta"></b></div>
+   <div id="freightPreview" hidden><span id="routePreview"></span><b id="freightDelta"></b></div>
+   <div><span>New income</span><b id="infraProjected"></b></div>
+  </section>
   <div class="hud" id="tip" hidden></div>
   <div class="hud" id="toast" role="status" hidden></div>
   <div id="management">
@@ -65,7 +74,7 @@
   <button id="mini" title="Go to location on minimap" aria-label="Go to location on minimap"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>View player</button></div><p id="detail"></p></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><p id="detail"></p></div>
   </div>
   <div class="actions">
    <div id="troopShare" role="group" aria-label="Percentage of ready troops to send" hidden>
@@ -97,8 +106,12 @@
    </div>
    <div id="blueprint">
     <div id="plate"><img id="model" alt="" width="192" height="168"></div>
-    <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><div id="lotInfo"></div><p id="purpose"></p></div>
+    <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><div id="lotInfo"></div><p id="purpose"></p><small id="priceCurve"></small><div class="infraDetails"><i class="networkIcon"></i><span id="infraDesign"></span></div></div>
     <div id="buildAction">
+     <div id="savings" hidden>
+      <div><span id="savingsTotal"></span><b id="savingsTime"></b></div>
+      <progress id="savingsProgress" aria-label="Treasury toward construction price"></progress>
+     </div>
      <p role="status" id="siteStatus"></p>
      <div id="trainControls" hidden>
       <label>Civilians<input id="batch" type="number" min="1" step="1" inputmode="numeric"></label>
@@ -111,10 +124,22 @@
    </div>
   </div>
  </dialog>
+ <dialog id="ledger" aria-labelledby="ledgerTitle">
+  <div class="workTop"><h2 id="ledgerTitle">City economy</h2><button id="closeLedger" aria-label="Close treasury"><i data-i="close"></i></button></div>
+  <div class="ledgerBody">
+   <div class="bank"><span>Treasury</span><strong id="cashTotal"></strong></div>
+   <h3>Income per minute</h3>
+   <div><span id="taxLabel"></span><b id="taxValue"></b></div>
+   <div><span id="linkLabel"></span><b id="linkValue"></b></div>
+   <div><span id="freightLabel"></span><b id="freightValue"></b></div>
+   <div class="net"><span>Total income</span><b id="netValue"></b></div>
+   <p id="yieldHint"></p>
+  </div>
+ </dialog>
  <dialog id="researchPanel" aria-labelledby="labTitle">
   <div class="workTop">
    <img src="assets/buildings/lab.png" alt="">
-   <div><h2 id="labTitle">Research and Production</h2><span id="power"></span><span id="fleet"></span></div>
+   <div><h2 id="labTitle">Research and Production</h2><span id="power"></span><span id="fleet"></span><span id="labCash"></span></div>
    <button id="closeLab" aria-label="Close lab"><i data-i="close"></i></button>
   </div>
   <div id="projects"></div>
@@ -139,7 +164,9 @@
 <script src="borders.js"></script>
 <script src="display.js"></script>
 <script src="perks.js"></script>
+<script src="balance.js"></script>
 <script src="buildings.js"></script>
+<script src="infrastructure.js"></script>
 <script src="economy.js"></script>
 <script src="rivals.js"></script>
 <script src="diplomacy.js"></script>

@@ -89,3 +89,12 @@
 #warChoice button{white-space:normal}
 #rivalMarks .atWar{--nation:#ff9b94!important;background:#682439}
 .nation.atWar span:before{content:"× "}
+#delegations{max-height:min(74dvh,630px)}
+#freightPanel{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border:1px solid #886b41;background:#292d34;border-radius:6px}
+#freightPanel strong{color:#ffda86}
+#freightPanel small{display:block;color:#cddaea}
+#findDepot{padding:6px 10px;min-height:34px;color:var(--gold)}
+@media(max-width:680px){
+ #freightPanel{padding:7px;font-size:12px}
+ #delegations{max-height:none}
+}

@@ -62,7 +62,10 @@ function update(){
  const allowed=canTake(r),near=available(),player=rivalAt(r);
  el('research').hidden=!hasBuilding('lab');
  el('inspect').hidden=!player;
- if(player)text('inspect',player.war?'Enemy · '+player.name:'View player · '+player.name);
+ if(player){
+  text('inspectAction',player.war?'Enemy':'View player');
+  text('inspectName',' · '+player.name);
+ }
  el('players').hidden=!capital||!rivals.length;
  const sea=capital&&allowed&&!front.has(r.id);
  const ready=readyTroops(),sending=!!capital&&allowed,count=sendCount(ready);
@@ -144,6 +147,7 @@ function capture(){
  selected=null;update();
 }
 function claim(r,mission){
+ if(capital&&owned.size)settleIncome();
  removeRival(r);
  owned.add(r.id);front.delete(r.id);settleProvince();
  for(const id of r.adj)if(!owned.has(id))front.add(id);
@@ -234,7 +238,8 @@ el('help').onclick=()=>{
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
   '2. Gold provinces are yours. Choose a mint-green province, select a percentage of ready troops and confirm the number to send. Bigger provinces need more troops. Check the minimum and estimated losses before sending. Survivors return after taking unclaimed land.',
-  '3. Fit the whole lot in one gold province. Leave the larger of the two gaps between buildings. Place the same type on top to upgrade. Cost 100 × current level² from your treasury.',
+  '3. Fit the entire lot in one gold province. Leave the larger of the two gaps between buildings. The Buildings menu shows how long you need at your current income. Use the menu or place the same type on top to upgrade. Upgrades cost 100 × current level² × the multiplier for that type.',
+  'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
   '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
@@ -264,8 +269,8 @@ el('mini').onclick=e=>{
  if(!e.detail)return el('world').click();
  fly((e.clientX-b.left)*2000/b.width,(e.clientY-b.top)*996/b.height,Math.max(2,cam.scale));
 };
-function clickAt(x,y){
- if(buildingClick(x,y))return;
+function clickAt(x,y,touch=false){
+ if(buildingClick(x,y,touch))return;
  const r=regionAt(x,y);
  if(!r){notice('Zoom in and tap a province on land.');return}
  const size=Math.sqrt(r.size)*cam.scale/4;
@@ -274,6 +279,20 @@ function clickAt(x,y){
 function tooltip(p){
  const tip=el('tip');
  if(isPlacing()||trip||!el('results').hidden||!el('frontier').hidden){tip.hidden=true;return}
+ const marker=buildingAtScreen(p.x,p.y);
+ if(marker){
+  const {item,partner,count,x,y,side}=marker;
+  const image=sprites[item.id].cloneNode();
+  image.width=64;image.height=56;
+  const name=document.createElement('strong'),detail=document.createElement('small');
+  name.textContent=count>1?count+' buildings':structures[item.id][0]+(partner?' · '+partner.region.cc:' · LV '+item.level);
+  detail.textContent=count>1?'Click to zoom in':partner?partner.region.country+' · Diplomacy':regions[marker.region].n+' · Manage building';
+  tip.replaceChildren(image,name,detail);tip.hidden=false;
+  tip.style.left=limit(x-tip.offsetWidth/2,4,cam.vw-tip.offsetWidth-5)+'px';
+  const above=y-side/2-tip.offsetHeight-8;
+  tip.style.top=(above>4?above:y+side/2+8)+'px';
+  return;
+ }
  const r=regionAt(p.x,p.y);
  tip.hidden=!r;
  if(!r)return;
@@ -323,7 +342,7 @@ function controls(c){
     const p=handles.get(e.pointerId);handles.delete(e.pointerId);
     if(handles.size===1){const q=[...handles.values()][0];gesture={at:q,prev:q};moved=true;return}
     board.classList.remove('drag');
-    if(!moved&&e.type==='pointerup')clickAt(p.x,p.y);
+    if(!moved&&e.type==='pointerup')clickAt(p.x,p.y,e.pointerType==='touch');
   };
   board.onpointerleave=()=>{el('tip').hidden=true};
   board.addEventListener('wheel',e=>{

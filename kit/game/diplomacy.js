@@ -28,6 +28,10 @@ const diplomacy=(()=>{
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
     </div>
+    <div id="freightPanel">
+     <div><strong id="freightStatus"></strong><small id="partnerBalance"></small></div>
+     <button id="findDepot">View depot</button>
+    </div>
     <table aria-label="Resources on both sides">
      <thead><tr><th scope="col">Stock</th>
       <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>Food</th>
@@ -47,7 +51,7 @@ const diplomacy=(()=>{
     </div>
     <div id="warChoice" hidden>
      <strong id="warTarget"></strong>
-     <span>Alliances, trades and exports with this player will be unavailable for the rest of the round.</span>
+     <span>Freight, alliances, trades and exports with this player will be unavailable for the rest of the round.</span>
      <button id="warCancel">Cancel</button><button id="warConfirm">Confirm declaration</button>
     </div>
     <form id="tradeForm" novalidate hidden>
@@ -81,7 +85,7 @@ const diplomacy=(()=>{
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
-  current.war=true;
+  settleIncome();current.war=true;current.routes.clear();
   publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
   showWar(false);showRelations();update();
   status('War declared on '+current.name+'.');
@@ -108,7 +112,20 @@ const diplomacy=(()=>{
    theirs[i+1].textContent=fmt(current.stock[key]);
   });
  }
+ function showFreight(){
+  if(!panel.open||!active(current))return;
+  const p=current,n=p.routes.size;
+  get('freightStatus').textContent=p.war?'Freight suspended':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
+  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Freight earned '+fmt(p.receipts);
+ }
+ get('findDepot').onclick=()=>{
+  const p=current;
+  if(!active(p))return;
+  panel.close();fly(p.hub.x,p.hub.y,Math.min(28,cam.vw/19));
+  notice(p.region.country+' · '+(p.war?'Trade closed':'Build within range on your land'));
+ };
  function showRelations(){
+  showFreight();
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.setAttribute('aria-pressed',String(p===current));
@@ -257,5 +274,5 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset};
+ return {open,refresh,reset,showFreight};
 })();

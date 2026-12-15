@@ -17,7 +17,13 @@ const structures={
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
 let site,kind,designBuilding;
-const upgradeCost=b=>100*b.level*b.level;
+function copies(id){
+ let count=0;
+ for(const buildings of sites.values())for(const b of buildings)if(b.id===id)count++;
+ return count;
+}
+const buildPrice=id=>balance.price(id,copies(id));
+const upgradeCost=b=>balance.upgrade(b.level,copies(b.id));
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
@@ -39,6 +45,19 @@ function showCommander(camp){
 }
 function showPrice(){
  const b=designBuilding;
+ const price=buildPrice(kind);
+ const saving=site&&treasury<price;
+ el('savings').hidden=!saving;
+ if(saving){
+  text('savingsTotal',formatCount(treasury)+' / '+formatCount(price));
+  text('savingsTime','Funds in '+savingsTime(price));
+  el('savingsProgress').max=price;el('savingsProgress').value=treasury;
+  el('savings').title='At current income of +'+formatCount(income())+'/min';
+ }
+ if(site){
+  text('construct',treasury<price?'Need '+formatCount(price-treasury)+' more':'Place '+structures[kind][0]+' · '+formatCount(price));
+  el('construct').disabled=treasury<price||kind==='shipyard'&&!tech.shipyard;
+ }
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
@@ -53,6 +72,7 @@ function showPrice(){
 el('upgradeSite').onclick=el('upgradeCamp').onclick=()=>{
  const b=designBuilding;
  if(!workshop.open||!b||!owned.has(site.id)||!sites.get(site.id)?.includes(b)||kind!==b.id)return;
+ settleIncome();
  if(!upgradeBuilding(b))return;
  inspected=b;
  selectDesign(kind);update();
@@ -64,7 +84,8 @@ for(const [id,[name,,,src]] of Object.entries(structures)){
  const img=new Image(96,84);img.alt='';img.src=src;
  sprites[id]=img;
  const caption=document.createElement('span');caption.textContent=name;
- card.append(img,caption);
+ const price=document.createElement('small');price.className='buildPrice';
+ card.append(img,caption,price);
  card.onclick=()=>selectDesign(id);
  el('catalog').append(card);
 }
@@ -128,26 +149,30 @@ function selectDesign(id){
  const items=sites.get(site?.id)||[];
  const [name,category,desc,src]=structures[id];
  const existing=inspected?.id===id?inspected:items.findLast(b=>b.id===id);
- designBuilding=existing;showPrice();
+ designBuilding=existing;showPrice();infrastructure.describe(existing);
  text('siteName',site?site.n+' · '+site.country+' · '+items.length+' Buildings':'Preview buildings before planting your flag');
  for(const b of el('catalog').children){
   const has=items.some(item=>item.id===b.dataset.type);
   b.setAttribute('aria-pressed',b.dataset.type===id);
   b.classList.toggle('built',has);
-  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' Built':''));
+  const cost=formatCount(buildPrice(b.dataset.type));
+  b.querySelector('.buildPrice').textContent=cost;
+  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' Built':'')+' · '+cost);
  }
  el('model').src=src;
- text('sector',category);
+ const count=copies(id);
+ text('sector',category+' · '+count+' owned');
+ text('priceCurve','Build ×'+balance.factor(count+1).toFixed(1)+(count?' · Upgrade ×'+balance.factor(count).toFixed(1):'')+' · Max ×2.5');
  text('lotInfo',lotLabel(id));
  text('buildingName',name+(existing?' · LV '+existing.level:''));
  text('purpose',desc);
  text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
- text('construct',site?'Place '+name:'Choose province');
+ if(!site)text('construct','Choose province');
  el('placeMove').hidden=!existing;
  text('placeMove',inspected===existing?'Move this building':'Move last building');
  el('placeMove').onclick=()=>beginPlacement(existing);
  const locked=site&&id==='shipyard'&&!tech.shipyard;
- el('construct').disabled=!!locked;
+ if(!site)el('construct').disabled=false;
  if(locked)text('siteStatus','Research shipyards at the lab first.');
  el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
  el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
@@ -176,6 +201,9 @@ function beginPlacement(moving){
  workshop.close();
  if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
  placement={id:kind,origin:site,moving,training:trainingView};
+ placement.center=centerPlan();
+ text('placeCenter','Place at center');
+ el('placeCenter').disabled=!placement.center;
  el('game').classList.add('placeActive');
  el('placeToolbar').hidden=false;
  el('placeModel').src=structures[kind][3];
@@ -183,7 +211,7 @@ function beginPlacement(moving){
  el('placeCenter').title='Place near the center in an empty spot in '+site.n;
  placeHint();
  el('placeCenter').focus({preventScroll:true});
- const {x,y}=moving||{x:site.x/4,y:site.y/4};
+ const {x,y}=moving||placement.center?.point||{x:site.x/4,y:site.y/4};
  const p=cam.worldToScreen(x,y),zoom=placementZoom(kind);
  const {w,h,gap}=lots[kind];
  const insetX=(w/2+gap)*zoom/4,insetY=(h/2+gap)*zoom/4;
@@ -198,10 +226,11 @@ function cancelPlacement(){
  el('build').focus({preventScroll:true});
  render();
 }
-function placeHint(result){
+function placeHint(result=placementPlan()){
  const message=result?.error|| (result?.upgrade
   ?'LV '+(result.upgrade.level+1)+' · Price '+formatCount(upgradeCost(result.upgrade))+' · Owned '+formatCount(treasury)
-  :placement.moving?'Tap an empty spot in your territory to move the building.':'Keep the lot inside a gold province and outside dashed lines. Tap the same type to upgrade.');
+  :placement.pin?(placement.moving?'Free move':'Cost '+formatCount(buildPrice(placement.id)))+' · Choose another spot or confirm here.'
+  :placement.moving?'Moving is free. Preview the income change before placing.':'Cost '+formatCount(buildPrice(placement.id))+' · Link nearby buildings for extra income.');
  const hint=el('placeHint');
  if(hint.textContent!==message)hint.textContent=message;
  hint.classList.toggle('placeError',!!result?.error);
@@ -219,6 +248,7 @@ function snapLot(point,id){
 }
 function lotError(region,point,id,moving){
  const {w,h}=lots[id];
+ if(infrastructure.hubAt(point,w/8+1,h/8+1))return 'Leave room for the trade depot.';
  if(!borders.containsRect(region,point.x*4-w/2,point.y*4-h/2,w,h))
   return 'The whole lot must fit inside one gold province.';
  for(const items of sites.values())for(const b of items){
@@ -245,18 +275,29 @@ function planBuilding(x,y){
  if(!region||!owned.has(region.id))return {point,error:'Choose land in a gold province.'};
  return {region,point,error:lotError(region,point,id,moving)};
 }
-function buildingClick(x,y){
+function buildingClick(x,y,touch){
  if(placement){
   settleIncome();
   const plan=planBuilding(x,y);
+  if(touch){
+   // Touch has no hover. Keep the chosen point anchored while panning.
+   placePointer=null;
+   placement.pin=cam.screenToWorld(x,y);
+   text('placeCenter',plan.upgrade?'Upgrade here':'Confirm here');
+   el('placeCenter').disabled=!!plan.error;
+   if(plan.error)notice(plan.error);
+   render();return true;
+  }
   if(plan.error){placeHint(plan);notice(plan.error)}
   else commitBuilding(plan);
   return true;
  }
  if(cam.scale<=borderStart())return false;
- const target=lotAt(cam.screenToWorld(x,y));
- if(!target||!owned.has(target.region.id))return false;
- openBuildings(false,target.region,target.building);
+ const marker=buildingAtScreen(x,y,touch);
+ if(!marker)return false;
+ if(marker.count>1)fly(marker.item.x,marker.item.y,22);
+ else if(marker.partner)openDiplomacy(marker.partner);
+ else openBuildings(false,regions[marker.region],marker.item);
  return true;
 }
 function commitBuilding({region,point,upgrade}){
@@ -265,6 +306,11 @@ function commitBuilding({region,point,upgrade}){
  const building=upgrade||moving||{id,level:1};
  if(upgrade){if(!upgradeBuilding(upgrade))return}
  else{
+  if(!moving){
+   const price=buildPrice(id);
+   if(treasury<price){notice('Not enough funds.');return}
+   treasury-=price;
+  }
   if(moving){
    const rest=sites.get(origin.id).filter(b=>b!==moving);
    if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
@@ -272,6 +318,7 @@ function commitBuilding({region,point,upgrade}){
   building.x=point.x;building.y=point.y;
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
+  infrastructure.connect(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
  cancelPlacement();
@@ -283,6 +330,14 @@ function commitBuilding({region,point,upgrade}){
 // The keyboard shortcut searches outward in boundary units. Never auto-upgrade.
 function placeAtCenter(){
  if(!placement)return;
+ settleIncome();
+ const plan=placement.pin?placementPlan():placement.center;
+ if(!plan||plan.error){notice(plan?.error||'No space at the center. Choose a different spot.');return}
+ const {x,y}=plan.point,zoom=placementZoom(placement.id);
+ commitBuilding(plan);
+ fly(x,y,zoom);
+}
+function centerPlan(){
  const {origin:r,moving,id}=placement;
  const {w,h}=lots[id];
  const [left,top,right,bottom]=r.box;
@@ -295,50 +350,102 @@ function placeAtCenter(){
     for(let dx=-radius;dx<=radius;dx+=step){
      const point={x:center.x+dx/4,y:center.y+dy/4};
      if(lotError(r,point,id,moving))continue;
-     commitBuilding({region:r,point});
-     fly(point.x,point.y,placementZoom(id));
-     return;
+     return {region:r,point};
     }
    }
   }
  }
- placeHint({error:'No room for a '+w+' × '+h+' lot in '+r.n+'. Try another gold province.'});
 }
-el('map').addEventListener('pointerdown',previewLot);
-el('map').addEventListener('pointermove',previewLot);
-function previewLot(e){
- if(!placement)return;
+function placementPlan(){
+ if(placement.pin){
+  const p=cam.worldToScreen(placement.pin.x,placement.pin.y);
+  return planBuilding(p.x,p.y);
+ }
+ if(placePointer)return planBuilding(placePointer.x,placePointer.y);
+ return placement.center||{error:'No room for this lot. Try another gold province.'};
+}
+el('map').addEventListener('pointermove',e=>{
+ if(!placement||e.pointerType==='touch')return;
+ if(placement.pin){
+  placement.pin=null;
+  text('placeCenter','Place at center');
+  el('placeCenter').disabled=!placement.center;
+ }
  const rect=el('map').getBoundingClientRect();
  placePointer={x:e.clientX-rect.left,y:e.clientY-rect.top};render();
-}
+});
 el('map').addEventListener('pointerleave',()=>{
  if(placement&&placePointer){placePointer=null;placeHint();render()}
 });
-function drawBuildings(ctx){
+// Draw in CSS pixels. A minimum readable size avoids sub-pixel sprites at
+// province zoom. Shrink close neighbors before allowing their edges to touch.
+function buildingSize(){
+ return Math.round(limit(28+cam.scale*2.3,32,112));
+}
+function buildingLayout(plan){
+ const markers=new Map();
+ if(cam.scale<=borderStart())return markers;
+ const size=buildingSize(),overview=cam.scale<5&&!placement;
+ function add(item,region,partner){
+  const {x,y}=cam.worldToScreen(item.x,item.y);
+  if(x<-size||y<-size||x>cam.vw+size||y>cam.vh+size)return;
+  const marker={item,x,y,region,partner,side:overview?32:size,count:1};
+  for(const other of markers.values()){
+   const dx=Math.abs(x-other.x),dy=Math.abs(y-other.y);
+   if(dx>=size+9||dy>=size+9)continue;
+   if(overview&&Math.max(dx,dy)<32){
+    other.count++;return;
+   }
+   // The sprite corners are transparent. Leave room for the rest of the art.
+   const spacing=Math.max(32,Math.floor(Math.max(dx,dy)+(placement?-9:.35*Math.min(dx,dy))));
+   marker.side=Math.min(marker.side,spacing);
+   other.side=Math.min(other.side,spacing);
+  }
+  markers.set(item,marker);
+ }
+ for(const [region,items] of sites)for(const b of items)add(b,region);
+ if(cam.scale>=5)for(const p of rivals)add(p.hub,p.region.id,p);
+ if(plan?.region&&!plan.upgrade)add(plan.point,plan.region.id);
+ return markers;
+}
+function buildingAtScreen(x,y,touch=false){
+ let best,distance=Infinity;
+ for(const marker of buildingLayout().values()){
+  const half=Math.max(marker.side/2,touch?22:0);
+  const dx=x-marker.x,dy=y-marker.y,d=dx*dx+dy*dy;
+  if(Math.abs(dx)<=half&&Math.abs(dy)<=half&&d<distance){
+   best=marker;distance=d;
+  }
+ }
+ return best;
+}
+function drawBuildings(ctx,result,markers){
  if(cam.scale<=borderStart()&&!placement)return;
  const cell=cam.scale/4;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.textAlign='center';ctx.textBaseline='middle';
- function drawLot({x,y},id,level,preview){
-  const w=lots[id].w*cell,h=lots[id].h*cell;
+ function drawLot({x,y,side,count,partner},id,level,preview){
+  const lot=lots[id],exact=placement&&!partner;
+  const w=exact?lot.w*cell:side,h=exact?lot.h*cell:side;
   const left=x-w/2,top=y-h/2;
   if(left>=cam.vw||top>=cam.vh||left+w<0||top+h<0)return;
   const sprite=sprites[id];
   const width=Math.min(w,h*8/7),height=width*7/8;
   // Keep the pixel art proportional. Extend the apron under the airport.
-  if(id==='airport'){
+  if(exact&&id==='airport'){
    ctx.fillStyle='#283949';ctx.fillRect(left,top+h*.53,w,h*.37);
    ctx.fillStyle='#708397';ctx.fillRect(left+cell*.3,top+h*.58,w-cell*.6,h*.26);
    ctx.fillStyle='#fff0ae';
    for(let i=0;i<lots[id].w/2;i++)ctx.fillRect(left+(i*2+.5)*cell,top+h*.69,cell,Math.max(1,cell*.22));
   }
   if(sprite.naturalWidth)ctx.drawImage(sprite,x-width/2,top,width,height);
-  if(h>=17){
-   const compact=w<35||h<30;
-   const lh=compact?11:15,lw=compact?16:Math.min(w,42);
+  const group=count>1;
+  if(group||level>1||h>=30){
+   const compact=w<42||h<35;
+   const lh=compact?12:15,lw=compact?(group?27:18):42;
    ctx.fillStyle='#102638';ctx.fillRect(x-lw/2,top+h-lh,lw,lh);
-   ctx.fillStyle=level>1?'#ffda71':'#fff7e4';
+   ctx.fillStyle=group||level>1?'#ffda71':'#fff7e4';
    ctx.font='bold '+(compact?10:12)+'px monospace';
-   ctx.fillText((compact?'':'LV ')+level,x,top+h-lh/2+1,lw-2);
+   ctx.fillText(group?'×'+count:(compact?'':'LV ')+level,x,top+h-lh/2+1,lw-2);
   }
   if(preview){
    ctx.fillStyle=preview.error?'#eb36465c':preview.upgrade?'#ffc5364a':'#2de7ac40';
@@ -361,29 +468,35 @@ function drawBuildings(ctx){
    ctx.fillStyle='#84372038';ctx.fill();
    ctx.strokeStyle='#843720';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);
   }
-  for(const items of sites.values())for(const b of items){
-   const pos=cam.worldToScreen(b.x,b.y);
-   const lot=lots[b.id],w=lot.w*cell,h=lot.h*cell;
-   const left=pos.x-w/2,top=pos.y-h/2;
-   const moving=placement?.moving===b;
-   ctx.globalAlpha=moving ? .4 : 1;
-   drawLot(pos,b.id,b.level);
-   ctx.globalAlpha=1;
-   if(placement&&!placement.moving&&placement.id===b.id&&w>=25){
-    const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
-    ctx.fillStyle='#102638';ctx.fillRect(left,top,w,15);
-    ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
-    ctx.font='bold 12px monospace';ctx.fillText(price,pos.x,top+8,w-2);
-   }
+ }
+ const ordered=[...markers.values()].sort((a,b)=>a.y-b.y);
+ for(const marker of ordered){
+  const {item:b,x,y,side,partner}=marker;
+  if(b===result?.point)continue;
+  ctx.globalAlpha=placement?.moving===b ? .4 : 1;
+  drawLot(marker,b.id,b.level||1);
+  if(partner){
+   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':' · Trade');
+   ctx.font='bold 12px monospace';
+   const w=ctx.measureText(title).width+12;
+   ctx.fillStyle='#152939';ctx.fillRect(x-w/2,y-side/2-19,w,18);
+   ctx.fillStyle=partner.war?'#ff9b82':'#ffe28a';ctx.fillText(title,x,y-side/2-10);
+  }else if(placement&&!placement.moving&&placement.id===b.id){
+   const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
+   const w=lots[b.id].w*cell,top=y-lots[b.id].h*cell/2;
+   ctx.fillStyle='#102638';ctx.fillRect(x-w/2,top,w,15);
+   ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
+   ctx.font='bold 12px monospace';ctx.fillText(price,x,top+8,w-2);
   }
  }
- if(placement&&placePointer){
-  const result=planBuilding(placePointer.x,placePointer.y);
+ if(placement){
   placeHint(result);
-  if(result.point){
-   const p=cam.worldToScreen(result.point.x,result.point.y);
-   ctx.globalAlpha=result.error ? .8 : .95;
-   drawLot(p,placement.id,result.upgrade?result.upgrade.level+1:placement.moving?.level||1,result);
+  if(placement.pin)el('placeCenter').disabled=!!result.error;
+  const point=result.point||placement.pin;
+  const p=point?cam.worldToScreen(point.x,point.y):placePointer;
+  if(p&&cam.scale>borderStart()){
+   ctx.globalAlpha=result.error ? .6 : .9;
+   drawLot(markers.get(point)||{...p,side:buildingSize()},placement.id,result.upgrade?result.upgrade.level+1:placement.moving?.level||1,result);
   }
  }
  ctx.restore();

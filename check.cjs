@@ -1,4 +1,8 @@
 const go=require('./go.cjs'),assert=require('node:assert/strict');
+// Advance production time between scenarios without skipping treasury deductions.
+async function earn(p,minutes){
+ await p.evaluate(m=>{lastIncome-=m*60000;settleIncome()},minutes);
+}
 async function search(p,s){
  await p.fill('#search',s);
  await p.locator('#results button').first().click();
@@ -78,6 +82,9 @@ async function test(p,snap){
  assert.equal(await p.textContent('#troops'),'1,000');
  await p.click('#build');
  await p.click('[data-type="house"]');
+ assert(await p.isDisabled('#construct'));
+ assert(await p.isVisible('#savings'));
+ await earn(p,7);
  await p.click('#construct');
  await p.click('#placeCenter');
  await p.waitForFunction(()=>!trip);
@@ -105,7 +112,7 @@ async function test(p,snap){
   return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))*4>=8.5;
  }));
  await p.click('#players');
- assert.equal(await p.locator('#delegations button').count(),8);
+ assert.equal(await p.locator('#delegations button').count(),49);
  await p.locator('#delegations button').last().click();
  assert(await p.evaluate(()=>el('pmFace').naturalWidth&&el('marshalFace').naturalWidth&&el('playerPower').textContent.length>0));
  await p.click('#trade');await p.fill('#amount','140');
@@ -139,6 +146,7 @@ async function test(p,snap){
  assert.equal(await p.textContent('#troops'),String(1000-march.losses));
  assert(await p.isHidden('#readyCount'));
  assert((await p.textContent('#toast')).includes((350-march.losses)+' returned, '+march.losses+' lost'));
+ await earn(p,12);
  await search(p,'Lampang');await p.click('#confirm');await finishMissions(p);
  await p.mouse.move(0,0);
  await p.click('#near');
@@ -170,9 +178,11 @@ async function test(p,snap){
  assert.equal(await p.textContent('#confirm'),'Send troops · '+second);
  await p.click('#confirm');
  assert.deepEqual(await p.evaluate(()=>[...missions.values()].map(m=>m.sent)),[first,second]);
- const losses=await p.evaluate(()=>[...missions.values()].map(m=>m.losses));
- assert(losses[0]>50&&losses[0]>losses[1]);
- const after=initial-losses[0]-losses[1];
+ // Shan State is now an adjacent trading partner, Phrae is neutral.
+ const [foreign,local]=await p.evaluate(()=>[...missions.values()].map(({neutral,losses})=>({neutral,losses})));
+ assert.deepEqual(foreign,{neutral:false,losses:0});
+ assert(local.neutral&&local.losses>0&&local.losses<second);
+ const after=initial-first-local.losses;
  assert.deepEqual(await p.evaluate(()=>[missions.size,owned.size]),[2,4]);
  assert.equal(await p.evaluate(()=>readyTroops()),initial-first-second);
  await finishMissions(p);
@@ -197,7 +207,8 @@ async function test(p,snap){
  assert.equal(await p.inputValue('#batch'),'500');
  await p.fill('#batch','501');assert(await p.isDisabled('#placeRecruit'));
  await p.fill('#batch','500');await p.click('#placeRecruit');
- assert.deepEqual(await p.evaluate(()=>[civilians,troops,income()]),[before[0]-500,before[3],before[2]-5]);
+ assert.deepEqual(await p.evaluate(()=>[civilians,troops]),[before[0]-500,before[3]]);
+ assert(await p.evaluate(was=>income()<was,before[2]));
  await p.waitForFunction(()=>!training,null,{timeout:6000});
  assert(await p.evaluate(n=>treasury>n,before[1]));
  assert.equal(await p.evaluate(()=>troops),before[3]+500);
@@ -211,6 +222,7 @@ async function test(p,snap){
  assert(await p.evaluate(()=>!missions.size&&!owned.size&&!sites.size&&troops===startingTroops));
  await search(p,'California');await p.click('#confirm');
  assert(await p.evaluate(()=>[...front].some(i=>regions[i].n==='Nevada')));
+ await earn(p,20);
  // The runway extends beyond the sprite. Test its edges, a three-tile
  // gap, the exact four-tile limit and both orders of placement.
  await p.click('#build');await p.click('[data-type="airport"]');
@@ -238,9 +250,9 @@ async function test(p,snap){
   return [wing,blocked,house.x===previous+15.5/4,stillHere,moved];
  }),[true,true,true,true,true]);
  await p.click('#restart');await p.click('#yes');
- await search(p,'Bangkok');await p.click('#confirm');
+ await search(p,'Bangkok');await p.click('#confirm');await earn(p,20);
  await p.click('#build');await p.click('[data-type="airport"]');await p.click('#construct');
- await p.click('#placeCenter');
+ assert(await p.isDisabled('#placeCenter'));
  assert.match(await p.textContent('#placeHint'),/No room/);
  assert(await p.evaluate(()=>{
   const at=cam.worldToScreen(capital.x/4,capital.y/4);
@@ -270,7 +282,7 @@ async function development(p){
  await p.clock.install();
  // Use a large coastal province for this six-building development scenario.
  await search(p,'Queensland');await p.click('#confirm');
- assert.deepEqual(await p.evaluate(()=>[civilians,income(),tech.ships]),[5000,50,0]);
+ assert.deepEqual(await p.evaluate(()=>[civilians,income(),tech.ships]),[5000,360,0]);
  assert(await p.evaluate(()=>all.filter(r=>r.port).every(r=>!cam.land[r.port])));
  const build=async id=>{
   await p.click('#build');await p.click('[data-type="'+id+'"]');
@@ -283,6 +295,7 @@ async function development(p){
  await p.click('#closeDiplomacy');
  await p.click('#build');await p.click('[data-type="shipyard"]');
  assert(await p.isDisabled('#construct'));await p.click('#closeBuild');
+ await earn(p,26);
  await build('lab');await build('airport');
  assert.deepEqual(await p.evaluate(()=>{
   const b=sites.get(capital.id).find(b=>b.id==='airport');
@@ -317,6 +330,7 @@ async function development(p){
  assert.match(await p.textContent('#headline'),/Australia declared war on/);
  await p.click('#newsBar');assert.equal(await p.locator('#headlines li').count(),3);
  await p.click('#closeNews');
+ await earn(p,28);
  await p.click('#research');
  const run=async id=>{
   await p.click('[data-project="'+id+'"]');
@@ -331,6 +345,7 @@ async function development(p){
  for(const id of ['armor','tank','nuclear','shipyard'])await run(id);
  await p.click('#closeLab');
  await search(p,'Hokkaido');assert(await p.isHidden('#confirm'));
+ await earn(p,45);
  for(const id of ['shipyard','camp','factory','nuclear'])await build(id);
  assert(await p.isHidden('#confirm'));
  await p.click('#research');
@@ -346,13 +361,19 @@ async function development(p){
  await p.click('#closeBuild');
  assert(await p.evaluate(()=>!canTake(all.find(r=>r.n==='Chiang Mai'))));
  await p.click('#troopShare [value="50"]');
+ const beforeSailing=await p.evaluate(()=>{
+  const cash=treasury;treasury=0;clearInterval(incomeClock);update();return cash;
+ });
  assert.equal(await p.textContent('#confirm'),'Send ship · 500');
+ assert(await p.isEnabled('#confirm'));
  await p.click('#confirm');await p.waitForFunction(()=>!trip);
  assert(await p.evaluate(()=>{
   const [m]=missions.values();
   return m.route.length>10&&m.route.every(p=>!cam.isLand(p.x,p.y))&&m.back===55&&
    tech.ships===0&&tech.tanks===0&&m.sent===500&&troops===500&&!canTake(all.find(r=>r.n==='California'));
  }));
+ assert.equal(await p.evaluate(()=>treasury),0);
+ await p.evaluate(cash=>{treasury=cash;incomeClock=setInterval(settleIncome,250)},beforeSailing);
  await p.clock.fastForward(5200);
  await p.waitForFunction(()=>[...missions.values()][0].arrived);
  await p.clock.fastForward(18000);
@@ -371,8 +392,9 @@ async function embedded(p,snap){
  await f.locator('#search').fill('Chiang Mai');
  await f.locator('#results button').first().click();await p.waitForTimeout(500);
  await f.locator('#confirm').click();
+ await earn(f,7);
  await f.click('#strength');await f.click('#construct');await f.click('#placeCenter');
- await f.evaluate(()=>{lastIncome-=60000;settleIncome()});
+ await earn(f,6);
  for(let i=0;i<3;i++)await f.click('#upgradeCamp');
  assert.equal(await f.evaluate(()=>voyageTime()),5000);
  await f.click('#construct');await f.waitForFunction(()=>!trip);

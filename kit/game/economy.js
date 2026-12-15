@@ -1,7 +1,29 @@
 'use strict';
 let civilians=0,treasury=0,training,incomeClock,lastIncome;
 const formatCount=n=>n.toLocaleString('en-US');
-const income=()=>Math.floor(civilians/100);
+let remainder=0;
+const income=()=>balance.rate(civilians,infrastructure.links(),infrastructure.freight());
+const ledger=el('ledger');
+el('ledgerButton').onclick=()=>{showLedger();ledger.showModal()};
+el('closeLedger').onclick=()=>ledger.close();
+// Match the one-second treasury ticks, including the fractional credit carried forward.
+function savingsTime(cost){
+ const seconds=Math.max(0,Math.ceil(((cost-treasury)*6000-remainder)/Math.round(income()*100)));
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function showLedger(){
+ const links=infrastructure.links(),extra=infrastructure.bonus();
+ text('cashTotal',formatCount(treasury));
+ text('taxLabel',formatCount(civilians)+' civilians');
+ text('taxValue','+'+balance.taxes(civilians));
+ text('linkLabel','Infrastructure · '+links+(links===1?' link':' links'));
+ text('linkValue','+'+formatCount(extra));
+ const routes=infrastructure.routes();
+ text('freightLabel','International freight · '+routes+(routes===1?' route':' routes'));
+ text('freightValue','+'+formatCount(infrastructure.freight()));
+ text('netValue','+'+formatCount(income()));
+ text('yieldHint','Next local link +'+formatCount(balance.bonus(links+1)-extra)+'/min. Links have no limit. Gold routes pay both countries. Open Diplomacy to locate partner depots.');
+}
 function troopLimit(){
  let capacity=startingTroops+(skill.capacity||0);
  for(const items of sites.values())for(const b of items)if(b.id==='camp')capacity+=500*b.level;
@@ -10,16 +32,21 @@ function troopLimit(){
 function updateEconomy(){
  el('economy').hidden=!capital;
  if(!capital)return;
+ infrastructure.summary();
  text('population',formatCount(civilians));
  text('treasury',formatCount(treasury));
- text('income','+'+formatCount(income())+'/s');
+ text('income','+'+formatCount(income())+'/min');
+ if(ledger.open)showLedger();
  el('trainees').hidden=!training;
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
 function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
  if(ticks>0){
-  treasury+=ticks*income();lastIncome+=ticks*1000;
+  [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
+  infrastructure.payPartners(ticks);
+  lastIncome+=ticks*1000;
+  if(lab.open&&!project)showProjects();
   if(workshop.open)showPrice();
   if(isPlacing())render();
  }
@@ -34,12 +61,13 @@ function settleIncome(){
 function settleProvince(){
  if(owned.size===1){
   lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
-  civilians=5000;treasury=1000;
+  civilians=balance.population;treasury=balance.initial;remainder=0;
  }else{
-  settleIncome();civilians+=500;
+  civilians+=500;
  }
 }
 function clearEconomy(){
+ infrastructure.clear();ledger.close();remainder=0;
  clearInterval(incomeClock);training=null;civilians=treasury=0;
 }
 const batch=el('batch');
