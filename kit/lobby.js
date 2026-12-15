@@ -3,8 +3,11 @@ const {characters:list,draw,faceAt,mouthAt}=PixelNPC;
 const {preload,load,render}=PixelPortrait;
 const palette=['#c5d8e5','#6ce8ae','#65befe','#d59aff','#ffd066','#ff7c8c'];
 const levels=['Easy','Medium','Hard'];
+const roster=list.filter(s=>s.rank===0);
+const starters={player:list.find(s=>s.id==='arin-default').index,marshal:list.find(s=>s.id==='dario-default').index};
+const isStarter=s=>s.character===list[starters[s.category]].character;
 const defaultState={
- version:1,profile:'',coins:1200,tickets:15,xp:0,player:54,marshal:18,owned:[],worn:{},scenes:{},difficulty:1,mode:'bot',
+ version:1,profile:'',coins:1200,tickets:15,xp:0,...starters,recruited:[],owned:[],worn:{},scenes:{},difficulty:1,mode:'bot',
  draws:[],records:[],rounds:0,wins:0,best:0,missions:{},count:{},day:'',sound:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 const localKey='pixel-atlas.provinces.1';
@@ -14,7 +17,7 @@ try{
  if(v?.version===1&&list[v.player]?.category==='player'&&list[v.marshal]?.category==='marshal'&&
     typeof v.profile==='string'&&Array.isArray(v.owned)&&v.owned.every(i=>list[i]?.rank)&&
     [v.coins,v.tickets,v.xp,v.rounds,v.wins].every(n=>Number.isSafeInteger(n)&&n>=0)&&Number.isFinite(v.best)&&
-    Array.isArray(v.records)&&Array.isArray(v.draws)&&v.draws.every(r=>list[r.i]?.rank)&&
+    Array.isArray(v.records)&&Array.isArray(v.draws)&&v.draws.every(r=>Number.isInteger(r.i)&&list[r.i])&&
     v.scenes&&v.worn&&v.missions&&v.count)Object.assign(st,v)
 }catch{saved=false}
 delete st.region;
@@ -26,7 +29,17 @@ function daily(){
 }
 function save(){try{localStorage.setItem(localKey,JSON.stringify(st))}catch{saved=false}}
 const coins=n=>n.toLocaleString('en-US'),playerName=()=>st.profile||list[st.player].name,level=()=>1+Math.floor(st.xp/100);
-const unlocked=s=>s.rank===0||st.owned.includes(s.index);
+// Older saves have outfits but no character unlocks. Keep the outfits for later.
+const recruits=new Set(Array.isArray(st.recruited)?st.recruited:[]);
+st.recruited=roster.filter(s=>!isStarter(s)&&recruits.has(s.character)).map(s=>s.character);
+const available=s=>isStarter(s)||st.recruited.includes(s.character);
+const hasOutfit=s=>s.rank===0?available(s):st.owned.includes(s.index);
+const unlocked=s=>available(s)&&hasOutfit(s);
+const lockedRoster=()=>roster.filter(s=>!available(s));
+for(const role of Object.keys(starters)){
+ const s=list[st[role]];
+ if(!unlocked(s))st[role]=available(s)?s.index-s.rank:defaultState[role];
+}
 const modal=el('modal'),inside=el('inside'),root=el('lobby');
 let media,room,bgImages={},borders={},roomClock=0,prev=0,overlay='',focusSkin,category='marshal',spinTimer,drawResults=[],audioCtx;
 const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -113,7 +126,7 @@ async function boot(){
 const missionList=[
  ['visit','Visit the command room',0,3,'ticket','gift'],
  ['talk','Talk to the marshal',3,150,'coin','team'],
- ['draw','Open skin chests',3,2,'ticket','chest'],
+ ['draw','Draw characters or skins',3,2,'ticket','chest'],
  ['play','Play for 30 seconds',1,300,'coin','flag'],
  ['win','Reach the province goal',1,5,'ticket','trophy']
 ];
@@ -168,19 +181,27 @@ function profile(){
 function character(index){
  const base=index-index%6;
  focusSkin=list[index];category=focusSkin.category;
- const items=list.filter(s=>s.category===category&&!s.rank);
+ const current=list[st[category]].character;
+ const priority=s=>s.character===current?0:available(s)?1:2;
+ const items=roster.filter(s=>s.category===category).sort((a,b)=>priority(a)-priority(b));
  const stages=list.slice(base,base+6);
  const s=focusSkin,has=unlocked(s),wearing=st[category]===index;
  const menu=tabs([['wardrobe:player','Prime Minister'],['wardrobe:marshal','Marshal']], 'wardrobe:'+category);
  const cast=items.map(a=>{
    const worn=st.worn[a.character];
-   const i=list[worn]?.character===a.character?Number(worn):a.index;
-   return '<button class="person '+(base===a.index?'selected':'')+'" data-act="view:'+i+'" aria-label="'+a.name+'" aria-pressed="'+(base===a.index)+'">'+head(i)+'<b>'+a.name+'</b>'+(st[category]-st[category]%6===a.index?'<i>'+sym('check')+'</i>':'')+'</button>'
+   const i=list[worn]?.character===a.character&&unlocked(list[worn])?Number(worn):a.index;
+   const locked=!available(a),equipped=current===a.character;
+   const status=locked?'Locked':isStarter(a)?'Free': 'Unlocked';
+   const badge=locked?'<em class="lock"></em>':isStarter(a)?'<span class="free">Free</span>':'';
+   return '<button class="person '+(locked?'locked ':'')+(base===a.index?'selected':'')+'" data-act="view:'+i+'" aria-label="'+a.name+' · '+status+(equipped?' · Equipped':'')+'" aria-pressed="'+(base===a.index)+'">'+head(i)+'<b>'+a.name+'</b>'+badge+(equipped?'<i>'+sym('check')+'</i>':'')+'</button>'
  }).join('');
  const ability=category==='marshal'?'<p class="skillPreview">Barracks Lv. 5 · '+marshalSkills[s.character].text+'</p>':'';
- const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'Default outfit')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="Locked"></em>')+'</div>'+a.rarity+'</button>').join('');
- const op=has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('draw','Skin Draw','gold');
- show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small>Skins '+st.owned.length+' / 90</small>')
+ const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'Default outfit')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(hasOutfit(a)?'':'<em class="lock" aria-label="Locked"></em>')+'</div>'+a.rarity+'</button>').join('');
+ const op=!available(s)?action('draw:characters','Character Draw','gold'):
+  has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('draw:skins','Skin Draw','gold');
+ const status=!available(s)?'Unlock '+s.name+' in Character Draw':isStarter(s)?'Free starter':'Unlocked';
+ const label=s.rank&&available(s)?rank(s):'<b class="charStatus">'+status+'</b>';
+ show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+label+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(available(s)&&s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small class="collectionCount">'+(roster.length-lockedRoster().length)+' / '+roster.length+' unlocked</small>')
 }
 function chooseScene(){
  const s=focusSkin,cur=media.scenes[s.index];
@@ -188,33 +209,70 @@ function chooseScene(){
  show('scenes','Choose a scene · '+s.rarity,'<div class="scenelist">'+tiles+'</div><div class="center row">'+action('view:'+s.index,'Back')+action('switch:'+s.index,'Reset scene')+'</div>')
 }
 function equip(i){
- const s=list[i];if(!unlocked(s))return;
+ const s=list[i];if(!s||!unlocked(s))return;
  st.worn[s.character]=i;st[s.category]=i;save();chime();dismiss();talk('The team is ready. Let’s check the map!');toast('Equipped '+s.name+' · '+(s.rank?s.title:'Default outfit'))
 }
 const odds=[45,30,16,7,2],dupes=[30,60,120,300,600];
-const pullBtns=()=>'<div class="row center pulls">'+action('pull:1','Draw 1 '+icon('ticket')+' 1')+action('pull:10','Draw 10 '+icon('ticket')+' 10','gold')+'</div>';
-function drawHall(){
- const showCase=[23,53,59];
- const features=showCase.map(i=>card(i,true)).join('');
- show('draw','Skin Draw','<section class="banner"><div class="rotate"></div><div class="features">'+features+'</div><div class="featureChest">'+icon('chest')+'</div></section><div class="drawcopy"><h2>Leader Chest</h2><p>90 marshal and PM skins · Collected '+st.owned.length+' / 90</p></div>'+pullBtns()+'<div class="row minor">'+action('rates','Odds')+action('history','History')+action('store','Get tickets')+'</div><p class="note">Demo tickets only · Duplicate skins turn into coins</p>',currency())
+let drawMode='characters';
+const drawTabs=()=>tabs([['draw:characters',icon('team')+'Characters'],['draw:skins',icon('chest')+'Skins']],'draw:'+drawMode);
+function drawPool(){
+ return drawMode==='characters'?lockedRoster():roster.filter(available)
+}
+const batchSize=pool=>drawMode==='characters'?Math.min(10,pool.length):10;
+function pullBtns(count){
+ if(!count)return '<div class="row center">'+action('draw:skins','Go to Skin Draw','gold')+'</div>';
+ const btn=(n,style)=>action('pull:'+n,'Draw '+n+icon('ticket')+n,style);
+ return '<div class="row center pulls">'+btn(1,count===1?'gold':'btn')+(count>1?btn(count,'gold'):'')+'</div>'
+}
+function drawHall(mode=drawMode){
+ drawMode=mode;
+ const chars=mode==='characters',pool=drawPool(),remaining=pool.length;
+ const sample=remaining?pool:roster;
+ const picks=chars&&sample.length<3?sample:[sample[0],sample[Math.floor(sample.length/2)],sample.at(-1)];
+ const features=picks.map((s,j)=>card(s.index+(chars?0:[3,5,4][j]),true)).join('');
+ const title=chars?(remaining?'Character Draw':'All characters unlocked'):'Skin Draw';
+ const detail=chars?(remaining?'Every draw unlocks a new PM or marshal.':'Your team is complete.'):'Get a skin for an unlocked character. Duplicates earn coins.';
+ const progress=chars?(roster.length-remaining)+' / '+roster.length+' unlocked':st.owned.length+' / '+(list.length-roster.length)+' collected';
+ const banner='<section class="banner '+mode+'"><div class="rotate"></div><div class="features">'+features+'</div><div class="featureChest">'+icon('chest')+'</div></section>';
+ const copy='<div class="drawcopy"><h2>'+title+'</h2><p>'+detail+'</p><b>'+progress+'</b></div>';
+ const links='<div class="row minor">'+action('rates','Odds')+action('history','History')+action('store','Get tickets')+'</div>';
+ show('draw','Draw',drawTabs()+banner+copy+pullBtns(batchSize(pool))+links,currency())
 }
 function rates(){
+ const back=action('draw','Back to draw'),size=drawPool().length;
+ if(drawMode==='characters'){
+  const msg=size>1?'Each of the '+size+' remaining characters has a 1 in '+size+' chance on the next draw. No duplicates.':
+   size?'Your next draw unlocks the last character.':'You have unlocked every character.';
+  show('info','Character odds','<p>'+msg+'</p><p>Arin and Dario are free. Every new character comes with a default outfit.</p>'+back);
+  return
+ }
  const html=odds.map((n,i)=>'<tr><td>'+rank(list[i+1])+'</td><td>'+n+'%</td><td>'+dupes[i]+'</td></tr>').join('');
- show('info','Skin odds','<table><thead><tr><th>Tier</th><th>Chance</th><th>Coins per duplicate</th></tr></thead><tbody>'+html+'</tbody></table><p>Each draw is independent. Once a tier is chosen, all 18 skins in it have the same chance, including skins you own.</p><p>Default outfits are free. Skins only change how characters look.</p>'+action('draw','Back to draw'))
+ show('info','Skin odds','<table><thead><tr><th>Tier</th><th>Chance</th><th>Coins per duplicate</th></tr></thead><tbody>'+html+'</tbody></table><p>Each draw rolls a tier, then picks one of your '+size+' unlocked characters with equal odds. Duplicate skins turn into coins.</p><p>Skins only change how characters look.</p>'+back)
 }
 function drawHistory(){
- const lines=st.draws.map(r=>{const s=list[r.i];return '<div class="entry">'+head(s.index)+'<div><strong>'+s.title+'</strong><p>'+s.name+' · '+rank(s)+'</p></div><b>'+(r.dup?'+'+dupes[s.rank-1]+' coins':'New')+'</b></div>'}).join('');
+ const lines=st.draws.map(r=>{
+  const s=list[r.i],name=s.rank?s.title:s.name,desc=s.rank?s.name+' · '+rank(s):'Character · '+s.role;
+  return '<div class="entry">'+head(s.index)+'<div><strong>'+name+'</strong><p>'+desc+'</p></div><b>'+(r.dup?'+'+dupes[s.rank-1]+' coins':'New')+'</b></div>'
+ }).join('');
  show('info','Last 50 draws',(lines||'<p>No draws yet.</p>')+action('draw','Back to draw'))
 }
 function pull(n){
- if(n!==10&&n!==1)return;
+ const chars=drawMode==='characters',pool=drawPool();
+ if(!pool.length||(n!==1&&n!==batchSize(pool)))return;
  if(st.tickets<n){storePage();toast('You need '+n+(n===1?' ticket':' tickets')+' for this draw.');return}
  daily();st.tickets-=n;st.count.draw=(st.count.draw||0)+n;drawResults=[];
  for(let j=0;j<n;j++){
-  let r=Math.random()*100,k=0;
-  while(k<4&&r>=odds[k])r-=odds[k++];
-  const i=6*Math.floor(Math.random()*18)+k+1,dup=st.owned.includes(i);
-  if(dup)st.coins+=dupes[k];else st.owned.push(i);
+  const pick=Math.floor(Math.random()*pool.length);
+  let i=pool[pick].index,dup=false;
+  if(chars){
+   st.recruited.push(pool[pick].character);
+   pool.splice(pick,1)
+  }else{
+   let r=Math.random()*100,k=0;
+   while(k<odds.length-1&&r>=odds[k])r-=odds[k++];
+   i+=k+1;dup=st.owned.includes(i);
+   if(dup)st.coins+=dupes[k];else st.owned.push(i)
+  }
   drawResults.push({i,dup});st.draws.unshift({i,dup})
  }
  st.draws.length=Math.min(50,st.draws.length);save();update();
@@ -225,16 +283,17 @@ function pull(n){
 }
 function reveal(){
  clearTimeout(spinTimer);chime();
- const ten=drawResults.length>1;
+ const multi=drawResults.length>1,chars=drawMode==='characters';
  const choices=drawResults.map(({i,dup},idx)=>{
-  const s=list[i];
-  return '<button class="prize" data-act="view:'+i+'" style="--delay:'+(idx*.055)+'s;--tier:'+palette[s.rank]+'">'+card(i,!ten)+rank(s)+'<strong>'+s.title+'</strong><small>'+(dup?'Duplicate +'+dupes[s.rank-1]+' coins':'New')+'</small></button>'
+  const s=list[i],caption=chars?'<b class="charStatus">'+s.role+'</b>':rank(s);
+  return '<button class="prize" data-act="view:'+i+'" style="--delay:'+(idx*.055)+'s;--tier:'+(chars?'var(--mint)':palette[s.rank])+'">'+card(i,!multi)+caption+'<strong>'+(chars?s.name:s.title)+'</strong><small>'+(dup?'Duplicate +'+dupes[s.rank-1]+' coins':chars?'Unlocked':'New')+'</small></button>'
  }).join('');
- const prize=drawResults[0].i;
- show('results','Draw results','<div class="resultsGrid '+(ten?'multi':'')+'">'+choices+'</div><p class="note">Select a card to preview or equip a skin.</p><div class="row center">'+action('draw','Back to draw')+(ten?action('pull:10','Draw 10 more','gold'):action('wear:'+prize,'Equip','gold'))+'</div>',currency())
+ const more=batchSize(drawPool());
+ const next=!multi?action('wear:'+drawResults[0].i,'Equip','gold'):more?action('pull:'+more,'Draw '+more+' more '+icon('ticket')+more,'gold'):action('wardrobe','Characters','gold');
+ show('results',chars?'Characters':'Skins','<div class="resultsGrid '+(multi?'multi':'')+'">'+choices+'</div><p class="note">Select a card to preview or equip.</p><div class="row center">'+action('draw','Back to draw')+next+'</div>',currency())
 }
 function storePage(){
- show('store','Get skin tickets','<div class="exchange">'+icon('coin')+' 300 '+sym('next')+icon('ticket')+' 1</div><p>Earn coins by playing, completing missions and drawing duplicates.</p><div class="row center">'+action('redeem:1','Get 1 ticket','gold',st.coins<300)+action('redeem:5','Get 5 tickets','btn',st.coins<1500)+'</div><div class="row minor">'+action('quests','View missions')+action('draw','Skin Draw')+'</div><p class="note">Demo tickets and coins are free.</p>',currency())
+ show('store','Get draw tickets','<div class="exchange">'+icon('coin')+' 300 '+sym('next')+icon('ticket')+' 1</div><p>Earn coins by playing, completing missions and drawing duplicates.</p><div class="row center">'+action('redeem:1','Get 1 ticket','gold',st.coins<300)+action('redeem:5','Get 5 tickets','btn',st.coins<1500)+'</div><div class="row minor">'+action('quests','View missions')+action('draw','Back to draw')+'</div><p class="note">Demo tickets and coins are free.</p>',currency())
 }
 function quests(){
  daily();
@@ -279,9 +338,9 @@ function help(){
  ['task','Research and sail','Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
  ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
  ['trophy','Control 1% of all provinces','Keep expanding after reaching the goal or return to the lobby to save your stats.'],
- ['team','Change characters','Tap the PM or marshal to choose a character and skin. Legendary and Mythic cards let you change the background.'],
+ ['team','Change characters','Arin and Dario are free. Tap either one to preview the roster and equip unlocked characters.'],
  ['market','Skin Market','Try a fixed-price sale or a one-for-one swap. Switch demo players in the market to try both sides. Demo skins and balances stay separate from the game.'],
- ['chest','Collect skins','Earn tickets from missions or trade coins for them. Skins are cosmetic. Get free demo tickets in Settings.']
+ ['chest','Draw characters and skins','Each ticket unlocks a new character or rolls a cosmetic skin for an unlocked character. Earn tickets from missions, trade coins or get free demo tickets in Settings.']
  ].map(([pic,name,line])=>'<div class="entry">'+icon(pic)+'<div><strong>'+name+'</strong><p>'+line+'</p></div></div>').join(''))
 }
 function play(){
@@ -338,7 +397,7 @@ document.addEventListener('click',async e=>{
   case 'scenes':chooseScene();break;
   case 'switch':swapScene(focusSkin.index,n);save();character(focusSkin.index);break;
   case 'wear':equip(n);break;
-  case 'draw':drawHall();break;
+  case 'draw':drawHall(k);break;
   case 'pull':pull(n);break;
   case 'reveal':reveal();break;
   case 'rates':rates();break;

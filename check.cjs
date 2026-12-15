@@ -269,7 +269,7 @@ async function development(p){
  console.log('economy, research, diplomacy, command and sea tests OK');
 }
 async function embedded(p,snap){
- await p.evaluate(()=>character(48));await p.click('[data-act="wear:48"]');
+ await p.evaluate(()=>{st.recruited.push('silas');character(48)});await p.click('[data-act="wear:48"]');
  await p.click('#start');const f=await (await p.waitForSelector('#match')).contentFrame();
  await f.waitForFunction(()=>typeof commander!=='undefined'&&commander==='silas');
  await f.locator('#search').fill('Chiang Mai');
