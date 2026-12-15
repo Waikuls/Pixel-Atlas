@@ -14,7 +14,7 @@ const marshalSkills={
 
 const pmSkills={
  arin:{name:'Arin',title:'Founding grant',text:'Start with 750 extra treasury',funds:750},
- selene:{name:'Selene',title:'Industry',text:'Each factory level earns 3 more per second',factory:3},
+ selene:{name:'Selene',title:'Industry',text:'Each factory level earns 1 more per second',factory:1},
  idris:{name:'Idris',title:'Prospecting',text:'Mines produce every 4s instead of 5s',cycle:4},
  maeve:{name:'Maeve',title:'Discovery',text:'Labs earn research points 20% faster',research:1.2},
  lio:{name:'Lio',title:'Public works',text:'Building upgrades cost 10% less',upgrade:0.9},

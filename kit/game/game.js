@@ -1,6 +1,8 @@
 'use strict';
 const board=el('map'),search=el('search'),dialog=el('question'),terrain=new Image();
-const owned=new Set(),front=new Set(),goal=Math.ceil(all.length/100);
+const owned=new Set(),front=new Set(),goal=Math.ceil(all.length*.05);
+const roundLimit=7200,maxMissions=2;
+let wallStart,clockTimer;
 let cam,capital,selected,last,started,toastTimer,frame,trip;
 const words=new Intl.DisplayNames(['en'],{type:'region'});
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -64,7 +66,8 @@ function update(){
  const sea=capital&&allowed&&!front.has(r.id);
  const cost=capital&&allowed?captureCost:0;
  const mine=r&&owned.has(r.id);
- const deployable=updateForces(cost?r:null);
+ const busy=cost>0&&missions.size>=maxMissions;
+ const deployable=updateForces(cost&&!busy?r:null);
  const isolated=r&&!capital&&!r.adj.length;
  el('key').hidden=el('home').hidden=!capital;
  text('owned',owned.size);text('goal',owned.size>=goal?all.length.toLocaleString('en-US'):goal);
@@ -86,13 +89,14 @@ function update(){
  if(!deployable)detail='Move '+captureCost+' troops to a nearby garrison or the reserves in Army.';
  if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
  if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+ if(busy)detail='Both missions are active. Wait for one to finish.';
  if(r&&fallout.has(r.id))detail='Unclaimed · Capture to restore. '+detail;
  text('detail',detail);
  el('cancel').hidden=!r;
  el('near').hidden=!near.length;
  text('neighborCount',(troops<captureCost?'Adjacent ':'Available ')+near.length);
  const confirm=el('confirm');
- confirm.disabled=!deployable;
+ confirm.disabled=busy||!deployable;
  el('strength').hidden=!capital;
  el('strength').classList.toggle('low',troops<captureCost);
  text('troops',troops.toLocaleString('en-US'));
@@ -111,9 +115,11 @@ function capture(){
  if(isPlacing()||!canTake(selected))return;
  const r=selected;
  if(!capital){
-  capital=r;started=performance.now();
+  capital=r;started=performance.now();wallStart=Date.now();
+  tickClock();clockTimer=setInterval(tickClock,1000);
   populateRivals();claim(r);return;
  }
+ if(missions.size>=maxMissions||roundExpired())return;
  if(troops<captureCost){notice('Not enough troops');return}
  const source=Number(el('unitSource').value);
  if(!readyForce(source,r)){notice('Open Army to move troops.');return}
@@ -128,10 +134,39 @@ function claim(r){
  for(const id of r.adj)if(!owned.has(id))front.add(id);
  publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
- notice(owned.size===goal?'Goal reached! You control '+goal+' provinces. Keep expanding!':(owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ if(owned.size>=goal)return finishRound();
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
 }
+const elapsedSeconds=()=>Math.min(roundLimit,Math.floor(Math.max(Date.now()-wallStart,performance.now()-started)/1000));
+const clockText=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(i=>String(i).padStart(2,'0')).join(':');
+function roundExpired(){
+ if(!capital||elapsedSeconds()<roundLimit)return false;
+ finishRound();return true;
+}
+function tickClock(){
+ if(!capital||roundExpired())return;
+ const left=roundLimit-elapsedSeconds();
+ text('roundClock',clockText(left));
+ el('roundClock').hidden=false;
+ el('roundClock').classList.toggle('urgent',left<=300);
+}
+document.addEventListener('visibilitychange',tickClock);
+document.addEventListener('click',e=>{
+ if(roundExpired()){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+function finishRound(){
+ const won=owned.size>=goal,score=owned.size,time=clockText(elapsedSeconds());
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ report(false);
+ text('roundTitle',won?'Victory':'Time is up');
+ text('roundResult',score+' / '+goal+' provinces · '+time);
+ el('endLobby').hidden=parent===window;
+ el('endPanel').showModal();
+}
+el('endLobby').onclick=()=>report(true);
 function report(exit){
- const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
+ clearInterval(clockTimer);el('roundClock').hidden=true;
+ const round=capital?{time:elapsedSeconds(),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
  if(parent!==window)parent.postMessage({type:'lobby-result',exit,round},'*');
  fallout.clear();cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();el('countryPanel').close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
@@ -214,13 +249,13 @@ el('help').onclick=()=>{
  text('heading','Province Conquest');
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
-  '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
+  '2. Gold provinces are yours. Send 200 troops to mint-green provinces. Larger provinces and a larger empire take longer.',
   '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Upgrade price is the base price × current level. Moving is free.',
   '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
   '5. Training costs 2 per civilian. Keep 100 civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
   '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
   '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
-  '8. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
+  '8. Control '+goal+' provinces within 2 hours. Up to two missions can run together. The round ends on victory or timeout.',
   '', 'Drag to pan. Scroll or pinch to zoom.',
   '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Small neighboring provinces under 10,000 km² are grouped within each country. Search by any included province name.'
  ].join('\n'));

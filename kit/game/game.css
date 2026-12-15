@@ -38,6 +38,9 @@ kbd{font:12px var(--mono);padding:3px 5px;border:1px solid #3b5367;border-radius
 .score{margin-right:15px;gap:9px;font-size:13px;white-space:nowrap;color:var(--muted)}
 .score b{font:700 15px var(--mono);color:var(--paper)}
 .score #owned{color:var(--gold)}
+#roundClock{display:block;font:700 13px/1.2 var(--mono);letter-spacing:1px;color:var(--mint)}
+#roundClock.urgent{color:#ffab91}
+#roundResult{font:700 16px var(--mono);color:var(--mint)}
 img{image-rendering:pixelated}#cup{width:31px}
 .progress{height:8px;background:#061729;border:1px solid #365064;border-radius:2px;margin-top:4px;overflow:hidden}
 #fill{height:100%;background:#fabe51;border-top:2px solid #ffe492;transition:width .25s}

@@ -26,7 +26,7 @@
    <section class="list" id="results" hidden></section>
   </div>
   <div class="tools">
-   <div class="score"><img id="cup" alt=""><div><span>Owned <b id="owned">0</b> / <b id="goal">19</b></span><div class="progress"><div id="fill"></div></div></div></div>
+   <div class="score"><img id="cup" alt=""><div><span>Owned <b id="owned">0</b> / <b id="goal">91</b></span><time id="roundClock" role="timer" aria-label="Time left" hidden></time><div class="progress"><div id="fill"></div></div></div></div>
    <button id="restart" title="Restart" aria-label="Restart"><i data-i="restart"></i></button>
    <button id="help" title="How to play" aria-label="How to play"><i data-i="help"></i></button>
    <button id="full" title="Full screen" aria-label="Full screen"><i data-i="full"></i></button>
@@ -181,6 +181,10 @@
    <button id="closeNews" aria-label="Close news"><i data-i="close"></i></button>
   </div>
   <ol id="headlines"></ol>
+ </dialog>
+ <dialog id="endPanel" aria-labelledby="roundTitle">
+  <h2 id="roundTitle"></h2><p id="roundResult"></p>
+  <form method="dialog"><button id="endLobby">Lobby</button><button class="gold" id="again">Play again</button></form>
  </dialog>
  <dialog id="question" aria-labelledby="heading">
   <h2 id="heading"></h2><div id="explanation"></div>

@@ -33,8 +33,8 @@ function industry(){
  return levels;
 }
 function addHousing(){civilians+=houseGrowth();changeApproval(houseApproval())}
-const taxIncome=()=>Math.floor(civilians*(policy.tax||1)/100);
-const factoryIncome=levels=>(15+(policy.factory||0))*levels.factory;
+const taxIncome=()=>Math.max(1,Math.floor(civilians*(policy.tax||1)/500));
+const factoryIncome=levels=>(3+(policy.factory||0))*levels.factory;
 const income=(levels=industry())=>protesting()?0:taxIncome()+factoryIncome(levels);
 const economyPanel=el('economyPanel');
 el('openEconomy').onclick=()=>{

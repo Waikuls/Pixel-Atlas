@@ -259,13 +259,13 @@ function selectMode(){
  const options=[['bot','bot','Vs. bots'],['pvp','team','Multiplayer']].map(([id,pic,title])=>
   '<button data-act="type:'+id+'" aria-pressed="'+(st.mode===id)+'">'+icon(pic)+title+'</button>').join('');
  const tabs='<div class="gameTypes">'+options+'</div>';
- const desc=['Choose a starting province and expand at your own pace.','Claim neighboring provinces one at a time.','Plan a route across national borders.'];
+ const desc=['Choose a starting province and begin your two-hour round.','Claim neighboring provinces one at a time.','Plan a route across national borders.'];
  const stages=levels.map((name,i)=>'<button class="stage" data-act="level:'+i+'" aria-pressed="'+(st.difficulty===i)+'"><i>'+'<b></b>'.repeat(i+1)+'</i>'+name+'</button>').join('');
  const cpu='<h2>Difficulty</h2><div class="stages">'+stages+'</div><p>'+desc[st.difficulty]+'</p>';
  const others=[66,78,60,96,84].filter(i=>list[i].character!==list[st.player].character);
  const lineup=[others[0],others[1],st.player,others[2],others[3]].map((i,j)=>'<div>'+head(i)+(j===2?'<b>You</b>':'')+'</div>').join('');
  const players='<div class="lineup">'+lineup+'</div><p>Choose a starting province and expand on a shared map.</p>';
- show('mode','Game mode',tabs+(bot?cpu:players)+action('play',sym('arrow')+'Open map','gold'),'<small class="sample">Preview</small>');
+ show('mode','Game mode',tabs+(bot?cpu:players)+action('play',sym('arrow')+'Open map','gold'),'<small class="sample">91 provinces · 2 hours</small>');
 }
 
 function settings(){
@@ -279,7 +279,7 @@ function help(){
  ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians and factories earn income. Build houses to keep approval at 40% or higher and end protests. Level 5 barracks activate your marshal’s skill.'],
  ['task','Research and sail','Earn research points from labs. Mine or trade for minerals. Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
  ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
- ['trophy','Control 1% of all provinces','Keep expanding after reaching the goal or return to the lobby to save your stats.'],
+ ['trophy','Control 91 provinces in 2 hours','The countdown starts with your flag. You can run two missions at once. The round ends on victory or timeout.'],
  ['team','Change characters','The PM’s passive starts with your capital. Tap a leader to change characters or skins. Legendary and Mythic cards let you change the background.'],
  ['market','Skin Market','Try a fixed-price sale or a one-for-one swap. Switch demo players in the market to try both sides. Demo skins and balances stay separate from the game.'],
  ['chest','Collect skins','Earn tickets from missions or trade coins for them. Skins are cosmetic. Get free demo tickets in Settings.']

@@ -137,6 +137,11 @@ async function test(p,snap){
  await p.click('#confirm');
  await search(p,'Phrae');await p.click('#confirm');
  assert.deepEqual(await p.evaluate(()=>[missions.size,owned.size]),[2,4]);
+ assert(await p.evaluate(()=>{
+  troops=200;choose(available()[0],false);capture();
+  const blocked=el('confirm').disabled&&missions.size===2&&troops===200;
+  troops=0;choose(null);return blocked;
+ }));
  assert.equal(await p.textContent('#troops'),'0');
  await finishMissions(p);
  assert.equal(await p.textContent('#owned'),'6');
@@ -151,7 +156,7 @@ async function test(p,snap){
  assert.equal(await p.inputValue('#batch'),'500');
  await p.fill('#batch','501');assert(await p.isDisabled('#placeRecruit'));
  await p.fill('#batch','500');await p.click('#placeRecruit');
- assert.deepEqual(await p.evaluate(()=>[civilians,troops,income()]),[before[0]-500,0,before[2]-5]);
+ assert.deepEqual(await p.evaluate(()=>[civilians,troops,income()]),[before[0]-500,0,before[2]-1]);
  await p.waitForFunction(()=>!training,null,{timeout:6000});
  assert(await p.evaluate(n=>treasury>n-1000&&treasury<n,before[1]));
  assert.equal(await p.textContent('#troops'),'500');
@@ -181,7 +186,7 @@ async function test(p,snap){
 async function development(p){
  await p.clock.install();
  await search(p,'Surat Thani');await p.click('#confirm');
- assert.deepEqual(await p.evaluate(()=>[civilians,income(),tech.ships]),[5000,50,0]);
+ assert.deepEqual(await p.evaluate(()=>[civilians,income(),tech.ships]),[5000,10,0]);
  assert(await p.evaluate(()=>all.filter(r=>r.port).every(r=>!cam.land[r.port])));
  const build=async id=>{
   await p.click('#build');await p.click('[data-type="'+id+'"]');
@@ -337,13 +342,13 @@ async function development(p){
  await build('lab');await p.click('#build');await p.click('#upgradeSite');
  await p.click('#placeMove');await p.click('#placeCenter');await p.waitForFunction(()=>!trip);
  assert(await p.evaluate(()=>labCount===1&&!researchPoints));
- await p.evaluate(()=>collectIncome(40));
+ await p.evaluate(()=>collectIncome(300));
  for(let i=0;i<3;i++)await build('lab');
  await p.clock.runFor(31000);
  assert(await p.evaluate(()=>labCount===4&&researchPoints===1));
- await build('factory');assert.deepEqual(await p.evaluate(()=>[income(),buildCost('factory')]),[65,1500]);
+ await build('factory');assert.deepEqual(await p.evaluate(()=>[income(),buildCost('factory')]),[13,1500]);
  await p.click('#build');await p.click('#upgradeSite');await p.click('#closeBuild');
- assert.equal(await p.evaluate(()=>income()),80);
+ assert.equal(await p.evaluate(()=>income()),16);
  await build('mine');
  assert.deepEqual(await p.evaluate(()=>{
   const key=oreOf(capital),before=inventory[key];
@@ -364,9 +369,9 @@ async function development(p){
  await p.click('#openEconomy');await p.click('#housing');await p.click('#construct');await p.click('#placeCenter');
  assert.equal(await p.evaluate(()=>income()),0);
  await p.click('#build');await p.click('#upgradeSite');await p.click('#closeBuild');
- assert.deepEqual(await p.evaluate(()=>[approval,income()]),[40,85]);
+ assert.deepEqual(await p.evaluate(()=>[approval,income()]),[40,17]);
  await p.evaluate(()=>{collectIncome(5)});
- assert(await p.evaluate(n=>treasury>=n-400+425,frozen));
+ assert(await p.evaluate(n=>treasury>=n-400+85,frozen));
  await p.evaluate(()=>{
   const foreign=all.find(r=>oreOf(r)!==oreOf(capital)&&r.km>100000);
   claim(foreign);choose(foreign);
@@ -416,7 +421,7 @@ async function checkMarshals(p){
 async function deployment(p){
  await search(p,'Lamphun');
  assert.equal(await p.textContent('#title'),'Chiang Mai');
- assert.equal(await p.textContent('#goal'),'19');
+ assert.equal(await p.textContent('#goal'),'91');
  await p.click('#inspect');
  assert.equal(await p.textContent('#captureEstimate'),'Free start');
  assert.equal(await p.textContent('#countryEstimate'),'Thailand · 33 provinces × 200 = 6,600 troops');
@@ -487,7 +492,7 @@ async function checkPM(p){
   }
   return values;
  });
- assert.deepEqual(result,[2250,18,4,2.4,900,5350,58,75,6200]);
+ assert.deepEqual(result,[2250,4,4,2.4,900,5350,11,75,6200]);
 }
 async function embedded(p,snap){
  await p.evaluate(()=>character(72));
@@ -503,7 +508,7 @@ async function embedded(p,snap){
  assert.equal(await f.textContent('#pmPolicy'),'Maeve · Discovery');
  await f.click('#closeEconomy');
  await f.click('#strength');await f.click('#construct');await f.click('#placeCenter');
- await f.evaluate(()=>{lastIncome-=120000;settleIncome()});
+ await f.evaluate(()=>{lastIncome-=480000;settleIncome()});
  for(let i=0;i<3;i++)await f.click('#upgradeCamp');
  assert.equal(await f.evaluate(()=>voyageTime()),5000);
  await f.click('#construct');await f.waitForFunction(()=>!trip);
@@ -523,6 +528,27 @@ async function embedded(p,snap){
  await p.setViewportSize({width:390,height:800});await snap('phone');
  await f.locator('#leave').click();await f.locator('#yes').click();
  await p.waitForSelector('#start');assert.equal(await p.evaluate(()=>st.records[0].taken),2);
- console.log('lobby tests OK');
+ await p.click('#start');
+ const again=await (await p.waitForSelector('#match')).contentFrame();
+ await again.waitForFunction(()=>typeof cam!=='undefined'&&!!cam);
+ await again.evaluate(()=>{
+  choose(all[0]);capture();
+  wallStart-=7199000;tickClock();
+ });
+ assert.equal(await again.textContent('#roundClock'),'00:00:01');
+ await again.waitForSelector('#endPanel[open]');
+ assert.equal(await again.textContent('#roundTitle'),'Time is up');
+ await p.waitForFunction(()=>st.records[0].time===7200);
+ assert(await again.evaluate(()=>!capital&&!missions.size&&!owned.size&&!treasury));
+ await again.click('#again');
+ await again.evaluate(()=>{
+  choose(all[0]);capture();
+  for(const r of all.slice(1,goal))claim(r);
+ });
+ await p.waitForFunction(()=>st.records[0].won);
+ assert.equal(await again.textContent('#roundTitle'),'Victory');
+ await again.click('#endLobby');await p.waitForSelector('#start');
+ assert.deepEqual(await p.evaluate(()=>[st.records.length,st.records[0].taken,st.wins]),[3,91,1]);
+ console.log('lobby, victory and timeout tests OK');
 }
 (async()=>{await Promise.all([go(test,'province-map.html'),go(embedded),go(development,'province-map.html'),go(deployment,'province-map.html')])})()

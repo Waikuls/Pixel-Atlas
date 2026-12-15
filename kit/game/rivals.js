@@ -112,7 +112,7 @@ function countryIntel(r){
  const targets=remaining.length-pending-(allied?1:0)-(capital?0:1);
  const population=mine?formatCount(civilians):'≈'+formatCount(provincePopulation*remaining.length+(player?capitalPopulation-provincePopulation:0));
  const power=formatCount(mine?troops:player?.power||0);
- const label=mine?'Your nation':player?.name||'Unclaimed';
+ const label=mine?'Your nation':fallout.has(r.id)?'Unclaimed':player?.name||'Unclaimed';
  const cost=mine?'Owned':!capital?'Free start':missions.has(r.id)?'Sent':rivalAt(r)?.ally?'Allied':captureCost;
  return {label,population,power,cost,targets,pending,allied};
 }

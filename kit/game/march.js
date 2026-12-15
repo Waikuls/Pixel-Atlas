@@ -2,7 +2,7 @@
 const missions=new Map(),army=el('army'),units=army.getContext('2d');
 const soldiers=new Image(),still=matchMedia('(prefers-reduced-motion: reduce)');
 soldiers.src='assets/soldiers.png';
-const captureTime=(r,sea=false)=>100000/attackPower(sea)*(3+2.5*Math.log2(1+r.km/5000));
+const captureTime=(r,sea=false)=>100000/attackPower(sea)*Math.min(7,1+(owned.size-1)/4)*(3+2.5*Math.log2(1+r.km/5000));
 const voyageTime=()=>1000*(skill.voyage||5);
 const timeLabel=r=>((front.has(r.id)?captureTime(r):captureTime(r,true)+voyageTime())/1000).toFixed(1)+' s';
 let marchFrame;
@@ -45,6 +45,7 @@ function clearMissions(){
 }
 function tickMarch(now){
  marchFrame=null;
+ if(roundExpired())return;
  if(army.width!==board.width||army.height!==board.height){army.width=board.width;army.height=board.height}
  units.setTransform(cam.ratio,0,0,cam.ratio,0,0);
  units.clearRect(0,0,cam.vw,cam.vh);
