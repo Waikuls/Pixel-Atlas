@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102435">
+<title>Pixel Atlas · ศึกชิงดินแดน</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main id="game">
+ <canvas id="map" aria-label="แผนที่เกม คลิกบนบกเพื่อเริ่ม ลากแผนที่เพื่อเลื่อน ใช้ล้อเมาส์หรือสองนิ้วเพื่อซูม"></canvas>
+ <div class="brand hud">
+   <svg id="globe" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg>
+   <svg id="wordmark" viewBox="0 0 66 7" shape-rendering="crispEdges"></svg>
+   <button id="help" aria-label="วิธีเล่น" title="วิธีเล่น (?)"><i data-i="help"></i></button>
+ </div>
+ <div class="controls hud">
+   <button id="speed" title="ความเร็วเกม" aria-label="ความเร็วเกม">1×</button>
+   <button id="pause" title="หยุดชั่วคราว (Space)" aria-label="หยุดชั่วคราว" disabled><i data-i="pause"></i></button>
+   <button id="restart" title="เริ่มใหม่ (R)" aria-label="เริ่มใหม่"><i data-i="restart"></i></button>
+   <button id="full" title="เต็มหน้าจอ (F)" aria-label="เต็มหน้าจอ"><i data-i="full"></i></button>
+ </div>
+ <div id="top" class="hud center">
+   <div id="guide"><i data-i="pin"></i><div><strong id="heading">เลือกจุดเริ่มต้น</strong><span id="subtitle">คลิกพื้นที่ว่างบนบกเพื่อตั้งเมืองหลวง</span></div></div>
+   <div id="summary" hidden>
+     <div class="time"><i data-i="clock"></i><b id="clock">00:00</b></div>
+     <div class="progress"><div><span>ครองโลก <b id="percent">0.01%</b></span><small id="objective">เป้า 1%</small></div><div class="bar"><div id="fill"></div></div></div>
+     <button id="ranking" title="อันดับพื้นที่" aria-label="อันดับพื้นที่"><i data-i="cup"></i><b id="rank">#1</b></button>
+   </div>
+ </div>
+ <section id="leaders" hidden class="center hud"></section>
+ <div id="fronts"></div>
+ <div id="tip" class="hud" hidden><strong id="who"></strong><div id="stats"></div><div id="action"></div></div>
+ <div id="mini" class="hud">
+   <canvas id="overview" width="500" height="249" aria-label="แผนที่ย่อ คลิกเพื่อไปยังตำแหน่งนั้น"></canvas>
+   <div id="window"></div><div id="pin"></div>
+ </div>
+ <div class="navigate hud">
+   <button id="home" title="กลับเขตของฉัน (C)" aria-label="กลับเขตของฉัน"><i data-i="aim"></i></button>
+   <button id="world" title="ดูทั้งโลก (0)" aria-label="ดูทั้งโลก"><i data-i="world"></i></button>
+   <div class="divide"></div>
+   <button id="out" title="ซูมออก (−)" aria-label="ซูมออก"><i data-i="minus"></i></button>
+   <button id="level" title="ขนาดจริง (1)" aria-label="ขนาดจริง">1×</button>
+   <button id="in" title="ซูมเข้า (+)" aria-label="ซูมเข้า"><i data-i="plus"></i></button>
+ </div>
+ <div id="notice" class="hud center" hidden role="status"></div>
+ <div class="hud center" id="dock">
+   <div id="setup">
+     <div class="personal"><i data-i="flag"></i><label><small>ชื่อผู้เล่น</small><input id="name" value="Siam" maxlength="14" autocomplete="off" spellcheck="false" aria-label="ชื่อผู้เล่น"></label></div>
+     <div class="starts"><small>จุดแนะนำ</small><div id="regions">
+       <button data-region="0" class="on">แอฟริกา</button><button data-region="1">ไทย</button><button data-region="2">บราซิล</button>
+     </div></div>
+     <button class="primary" id="start"><i data-i="play"></i><span>เริ่มเกม</span></button>
+   </div>
+   <div id="playing" hidden>
+     <div class="personal" id="identity"><i data-i="flag"></i><div><strong id="yourName">Siam</strong><small id="area"></small></div></div>
+     <div class="power"><div><i data-i="units"></i><small>กำลัง</small><small id="gain"></small></div><div><b id="troops"></b><small id="cap"></small></div><div class="bar"><div id="supply"></div></div></div>
+     <div class="dispatch"><div><i data-i="send"></i><small>ส่งกำลัง</small><b id="amount"></b></div><div id="ratios"></div></div>
+   </div>
+ </div>
+ <div id="backdrop" hidden>
+  <section id="dialog" class="hud" role="dialog" aria-modal="true" aria-labelledby="title">
+    <i id="symbol" data-i="flag"></i>
+    <h1 id="title"></h1><div id="message"></div>
+    <div class="buttons"><button id="other" class="secondary"></button><button id="ok" class="primary"></button></div>
+  </section>
+ </div>
+ <div class="center hud" id="loading">กำลังเปิดแผนที่…</div>
+</main>
+<script src="land.js"></script>
+<script src="atlas.js"></script>
+<script src="roster.js"></script>
+<script src="logo.js"></script>
+<script src="world.js"></script>
+<script src="display.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
