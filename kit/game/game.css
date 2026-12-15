@@ -133,9 +133,8 @@ form{flex-wrap:wrap;justify-content:flex-end;margin-top:22px}
 #build{color:var(--gold);font-size:15px}
 #strength span{display:flex;flex-direction:column;text-align:left;line-height:1.24;font-size:12px;color:var(--muted)}
 #strength b{font:700 18px var(--mono);color:var(--paper);margin-top:2px}
-#readyCount{font-size:11px;color:var(--mint);white-space:nowrap;font-variant-numeric:tabular-nums}
 #strength i{width:20px;height:20px;background:#205444;color:#94ffbd;border:1px solid #5fb897;border-radius:4px}
-#strength.low b:has(+[hidden]),#strength.low #readyCount{color:#ff9986}
+#strength.low b{color:#ff9986}
 #management #strength.low{border-color:#ff9676}
 #confirm:disabled{color:#dfe6f2;opacity:1;background:#374757;border:1px solid #718294;box-shadow:none;text-shadow:none}
 dialog:modal{overscroll-behavior:contain}

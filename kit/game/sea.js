@@ -1,13 +1,15 @@
 'use strict';
 function portOfDeparture(){
+ for(const [id,items] of sites)if(owned.has(id)&&regions[id].port&&items.some(b=>b.id==='shipyard'))return regions[id];
  for(const id of owned)if(regions[id].port)return regions[id];
 }
+const readyPort=()=>tech.ships&&hasBuilding('shipyard')&&portOfDeparture();
 function seaBlock(r){
  if(!r.port)return 'This province is inland. Expand from a neighbor.';
  if(!tech.shipyard)return 'Research shipyards at the lab to travel by sea.';
  if(!hasBuilding('shipyard'))return 'Build a shipyard in your territory first.';
- if(!tech.ships)return 'No ships available. · Build more ships at the shipyard.';
  if(!portOfDeparture())return 'You need at least one coastal province.';
+ if(!tech.ships)return 'Ships away. Build another in Research or wait for a return.';
 }
 // Breadth-first search over the same pixel mask used by regionAt.
 function seaRoute(start,end){

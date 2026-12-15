@@ -3,10 +3,12 @@ go(async p=>{
  const result=await p.evaluate(()=>{
   const find=name=>all.find(r=>r.n===name);
   choose(find('Surat Thani'),false);capture();
-  treasury=9000;tech.shipyard=1;tech.ships=4;
+  treasury=9000;tech.shipyard=1;tech.ships=3;
   site=capital;kind='shipyard';beginPlacement();placeAtCenter();
   for(const name of ['Chonburi','Rayong','Trat','Songkhla']){
-   choose(find(name),false);capture()
+   // Use the regular two mission slots, then stress the renderer with two extra ships.
+   if(missions.size<maxMissions){choose(find(name),false);capture()}
+   else dispatch(find(name),capital)
   }
   const fleet=[...missions.values()];
   trip=null;cam.set(1498,435,24);

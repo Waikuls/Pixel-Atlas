@@ -49,15 +49,7 @@ function hideLists(){
  el('frontier').hidden=el('results').hidden=true;
  el('near').setAttribute('aria-expanded','false');
 }
-const troopShare=el('troopShare');
-let sendPercent=15;
-function sendCount(ready,percent=sendPercent){
- return ready>0?Math.max(1,Math.floor(ready*percent/100)):0;
-}
-for(const button of troopShare.children)button.onclick=()=>{
- sendPercent=Number(button.value);
- update();
-};
+const captureCost=balance.captureTroops,maxMissions=2;
 function update(){
  updateEconomy();
  const r=selected,info=r||last;
@@ -70,65 +62,44 @@ function update(){
  }
  el('players').hidden=!capital||!rivals.length;
  const sea=capital&&allowed&&!front.has(r.id);
- const ready=readyTroops(),sending=!!capital&&allowed,count=sendCount(ready);
- const minimum=sending?minimumTroops(r):0;
- troopShare.hidden=!sending;
- if(sending)for(const button of troopShare.children){
-  const amount=sendCount(ready,Number(button.value));
-  button.disabled=!ready;
-  button.classList.toggle('short',amount<minimum);
-  button.title=formatCount(amount)+' troops · Minimum '+formatCount(minimum);
-  button.setAttribute('aria-pressed',Number(button.value)===sendPercent);
- }
+ const cost=capital&&allowed?captureCost:0;
  const mine=r&&owned.has(r.id);
+ const busy=cost>0&&missions.size>=maxMissions;
+ const deployable=updateForces(cost&&!busy?r:null);
  const isolated=r&&!capital&&!r.adj.length;
+ const canSail=readyPort();
  el('key').hidden=el('home').hidden=!capital;
  text('owned',formatCount(owned.size));text('goal',formatCount(goal));
  el('fill').style.width=Math.min(100,100*owned.size/goal)+'%';
  text('title',info?info.n:'Choose a starting province');
  el('country').hidden=!info;
  text('country',info?.country||'');
- let detail='Tap the map or search for a country or province.',outlook='';
+ let detail='Tap the map or search for a country or province.';
  if(r){
   if(!capital)detail=isolated?'No land borders. Coastal provinces can expand by sea.':'Plant your flag here or choose another province.';
-  else if(mine)detail=r===capital?'Your starting province':'You already control this province.';
-  else if(missions.has(r.id))detail='Troops deployed. Check the map for the remaining time.';
+  else if(mine)detail=(r===capital?'Capital · '+formatCount(forceSize(0))+' reserves':'Owned')+' · '+formatCount(forceSize(r.id))+' stationed · Manage in Army.';
+  else if(missions.has(r.id))detail='Troops deployed. Capture starts when they reach the destination.';
   else if(player?.ally)detail=player.name+' is an ally.';
-  else if(allowed){
-   detail=(sea?'By sea · ':'')+formatCount(r.km)+' km² · '+timeLabel(r)+' · Min '+formatCount(minimum);
-   if(count<minimum){
-    const first=[...troopShare.children].find(b=>!b.classList.contains('short'));
-    outlook=first?'Choose '+first.value+'% or more':'Need '+formatCount(minimum-ready)+' more ready';
-   }else if(!player){
-    const {low,high}=lossRange(r,count,sea);
-    outlook='Est. losses '+formatCount(low)+'–'+formatCount(high)+' · '+formatCount(count-high)+'–'+formatCount(count-low)+' back';
-   }else detail+=' · Power '+attackPower(sea);
-  }
+  else if(allowed)detail=(sea?'By sea · ':'')+r.km.toLocaleString('en-US')+' km² · Duration '+timeLabel(r)+' · Power '+attackPower(sea);
   else detail=seaBlock(r);
- }else if(last)detail=missions.size?'Capturing '+provinceCount(missions.size)+' · Tap a timer to view the route.':tech.ships&&portOfDeparture()?'Choose a coastal destination. Ships available '+tech.ships:near.length?'Captured! Select a mint-green province to expand.':'No provinces available by land. Research shipyards to cross the sea.';
- if(sending&&!ready)detail=troops?'Troops are away. Wait for a march to finish.':'Not enough troops. Tap Troops to open the barracks.';
- if(info?.merged.length&&!sending)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+ }else if(last)detail=missions.size?'Troops sent to '+provinceCount(missions.size)+' · Tap a timer to view the route.':canSail?'Choose a coastal destination. Ships available '+tech.ships:near.length?'Captured! Select a mint-green province to expand.':'No provinces available by land. Research shipyards to cross the sea.';
+ if(!deployable)detail='Move '+captureCost+' troops to '+(sea?'a coastal':'a nearby')+' garrison or the reserves in Army.';
+ if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
+ if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+ if(busy)detail='Both missions are active. Wait for one to finish.';
  text('detail',detail);
- if(ready&&outlook){
-  const forecast=document.createElement('span');
-  forecast.className=count<minimum?'short':'';
-  forecast.textContent=outlook;
-  el('detail').append(forecast);
- }
  el('cancel').hidden=!r;
- el('near').hidden=!near.length;
- text('neighborCount',(!ready?'Adjacent ':'Available ')+near.length);
+ el('near').hidden=!near.length&&!canSail;
+ text('neighborCount',canSail?'Available ⚓ '+tech.ships:(troops<captureCost?'Adjacent ':'Available ')+near.length);
  const confirm=el('confirm');
- confirm.disabled=count<minimum;
+ confirm.disabled=busy||!deployable;
  el('strength').hidden=!capital;
- el('strength').classList.toggle('low',!ready);
- text('troops',formatCount(troops));
- el('readyCount').hidden=ready===troops;
- text('readyCount',formatCount(ready)+' ready');
- text('keyAction',!ready?'Adjacent':'Available');
+ el('strength').classList.toggle('low',troops<captureCost);
+ text('troops',troops.toLocaleString('en-US'));
+ text('keyAction',troops<captureCost?'Adjacent':'Available');
  confirm.hidden=!!capital&&!allowed&&!!(near.length||missions.size||r||tech.ships);
  el('near').classList.toggle('prominent',confirm.hidden);
- confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+formatCount(count):icon('flag')+'Plant flag'):icon('restart')+'Restart';
+ confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+cost:icon('flag')+'Plant flag'):icon('restart')+'Restart';
  hideLists();render();
 }
 function choose(r,locate=true){
@@ -146,12 +117,16 @@ function capture(){
   el('remaining').hidden=false;
   tickMatch();matchClock=setInterval(tickMatch,1000);return;
  }
- const count=sendCount(readyTroops());
- if(!count){notice('Not enough troops ready');return}
- if(!dispatch(r,count))return;
+ if(missions.size>=maxMissions)return;
+ if(troops<captureCost){notice('Not enough troops');return}
+ const source=Number(el('unitSource').value);
+ if(!readyForce(source,r)){notice('Open Army to move troops.');return}
+ if(!dispatch(r,regions[source]))return;
+ if(source)setGarrison(source,forceSize(source)-captureCost);
+ troops-=captureCost;
  selected=null;update();
 }
-function claim(r,mission){
+function claim(r){
  if(finished)return;
  if(capital&&owned.size)settleIncome();
  removeRival(r);
@@ -160,8 +135,7 @@ function claim(r,mission){
  publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
  if(owned.size>=goal){finishMatch();return}
- const result=mission?.neutral?' · '+formatCount(mission.remaining)+' returned, '+formatCount(mission.losses)+' lost':'';
- notice((owned.size===1?'Flag planted in ':'Captured ')+r.n+result);
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
  if(dialog.open&&el('yes').onclick)roundSummary();
 }
 function matchElapsed(){
@@ -218,11 +192,11 @@ function report(exit){
  dialog.close();dialog.oncancel=null;finished=false;
  const other=el('yes').previousElementSibling;
  other.onclick=null;other.textContent='Cancel';
- cancelPlacement();clearMissions();resetResearch();clearEconomy();skill={};
+ cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
  if(!exit){
-  sites.clear();troops=startingTroops;sendPercent=15;
+  sites.clear();troops=startingTroops;
   owned.clear();front.clear();capital=selected=last=null;
   el('toast').hidden=true;search.value='';update();initialView();
  }
@@ -283,8 +257,17 @@ el('near').onclick=()=>{
  hideLists();if(wasOpen)return;
  el('near').setAttribute('aria-expanded','true');
  const near=available().sort((a,b)=>a.n.localeCompare(b.n,'en'));
- listTitle(list,'Adjacent provinces · '+near.length+' · '+formatCount(readyTroops())+' ready');
- for(const r of near)row(list,r,r.country+' · '+timeLabel(r)+' · Min '+formatCount(minimumTroops(r)),()=>choose(r));
+ listTitle(list,'Adjacent provinces · '+near.length+' · Cost '+captureCost+' troops each');
+ const port=readyPort();
+ if(port)row(list,{n:'Coastal destinations'},'Ships ready '+tech.ships,()=>{
+  const coasts=all.filter(r=>r.port&&!front.has(r.id)&&canTake(r));
+  coasts.sort((a,b)=>distance(a,port)-distance(b,port));
+  el('near').setAttribute('aria-expanded','true');
+  listTitle(list,'By sea · '+coasts.length+' destinations · '+captureCost+' troops');
+  for(const r of coasts)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
+  list.querySelector('button')?.focus({preventScroll:true});
+ });
+ for(const r of near)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder,#frontier,#near'))hideLists()});
 el('confirm').onclick=()=>{
@@ -300,11 +283,11 @@ el('help').onclick=()=>{
  text('heading','Province Conquest');
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
-  '2. Gold provinces are yours. Choose a mint-green province, select a percentage of ready troops and confirm the number to send. Bigger provinces need more troops. Check the minimum and estimated losses before sending. Survivors return after taking unclaimed land.',
+  '2. Use Army to station or recall troops. Choose a mint-green neighbor and send 200 troops from reserves or an adjacent garrison. Capture starts on arrival. Up to two missions can run together.',
   '3. Fit the entire lot in one gold province. Leave the larger of the two gaps between buildings. The Buildings menu shows how long you need at your current income. Use the menu or place the same type on top to upgrade. Upgrades cost 100 × current level² × the multiplier for that type.',
   'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
-  '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
+  '5. Build a lab to research upgrades. Each new shipyard includes a ship. Own a coast and choose Available → Coastal destinations to send troops by sea.',
   'Coastal shipyards and airports send cargo automatically. Choose Transport to track ships and flights. Both countries earn gold on arrival.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '7. Capture 80% of the world ('+formatCount(goal)+' provinces) to win immediately. Otherwise, the most provinces after two hours wins. The clock starts when you plant your flag.',
@@ -336,6 +319,8 @@ el('mini').onclick=e=>{
 };
 function clickAt(x,y,touch=false){
  if(buildingClick(x,y,touch))return;
+ const marker=forceMarkers.find(m=>Math.abs(x-m.x)<m.half&&Math.abs(y-m.y)<m.h);
+ if(marker){openArmy(marker.id);return}
  const r=regionAt(x,y);
  if(!r){notice('Zoom in and tap a province on land.');return}
  const size=Math.sqrt(r.size)*cam.scale/4;
@@ -363,7 +348,7 @@ function tooltip(p){
  if(!r)return;
  tip.innerHTML='<strong></strong><small></small>';
  tip.firstChild.textContent=r.n;
- tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?'Capturing':rivalAt(r)?.ally?'Allies':front.has(r.id)?(!readyTroops()?'No troops ready':'Min '+formatCount(minimumTroops(r))+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
+ tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?(missions.get(r.id).capturing?'Capturing':'En route'):rivalAt(r)?.ally?'Allies':front.has(r.id)?(troops<captureCost?'Not enough troops':captureCost+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
  tip.style.left=limit(p.x+16,4,cam.vw-tip.offsetWidth-5)+'px';
  tip.style.top=(p.y>tip.offsetHeight+18?p.y-tip.offsetHeight-12:p.y+12)+'px';
 }

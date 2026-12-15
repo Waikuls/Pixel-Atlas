@@ -64,8 +64,9 @@
   <div id="management">
    <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="assets/buildings/house.png"><span>Buildings</span></button>
    <button id="strength" aria-haspopup="dialog" title="Open the barracks to train civilians" hidden>
-    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b><small id="readyCount" hidden></small></span><i data-i="plus"></i>
+    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b></span><i data-i="plus"></i>
    </button>
+   <button id="organize" hidden title="Manage garrisons" aria-label="Army deployment" aria-haspopup="dialog"><i data-i="units"></i>Army</button>
    <button id="research" title="Research and Production" aria-label="Research and Production" aria-haspopup="dialog" hidden><img src="assets/buildings/lab.png" alt=""><span>Research</span></button>
   </div>
   <div class="hud" id="navigation">
@@ -80,22 +81,32 @@
   <button id="mini" title="Go to location on minimap" aria-label="Go to location on minimap"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><p id="detail"></p></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><p id="detail"></p><label id="sendFrom" hidden>From <select id="unitSource"></select></label></div>
   </div>
   <div class="actions">
-   <div id="troopShare" role="group" aria-label="Percentage of ready troops to send" hidden>
-    <button value="15">15%</button>
-    <button value="35">35%</button>
-    <button value="50">50%</button>
-    <button value="75">75%</button>
-    <button value="100">100%</button>
-   </div>
    <button id="cancel" hidden>Cancel</button>
    <button id="near" aria-expanded="false" aria-controls="frontier" hidden><i data-i="list"></i><span id="neighborCount"></span></button>
    <button id="confirm" class="gold"></button>
   </div>
   <section id="frontier" class="list" hidden></section>
  </footer>
+ <dialog id="armyPanel" aria-labelledby="armyTitle">
+  <div class="workTop"><div><h2 id="armyTitle">Army deployment</h2><span id="forceTotal"></span></div>
+   <button id="closeArmy" aria-label="Close army"><i data-i="close"></i></button>
+  </div>
+  <div class="armyBody">
+   <div><h3>Choose a force</h3><div id="roster"></div></div>
+   <form id="transfer" novalidate>
+    <label>Move to<select id="station"></select></label>
+    <label>Troops<input type="number" id="unitCount" min="1" step="1" inputmode="numeric" required></label>
+    <div class="amounts"><button type="button" id="oneUnit">200</button><button type="button" id="halfUnit">Half</button><button type="button" id="allUnits">All</button></div>
+    <p id="transferHint" role="status"></p>
+    <button id="moveUnits" class="gold">Station troops</button>
+   </form>
+  </div>
+  <p id="armyPassive" class="armyNote"></p>
+  <p class="armyNote">Reserves can deploy anywhere. Garrisons can capture adjacent provinces or sail from a coastal province. Select a destination on the map to choose a force.</p>
+ </dialog>
  <dialog id="construction" aria-labelledby="buildTitle">
   <div class="workTop">
    <div><h2 id="buildTitle">Buildings</h2><p id="siteName"></p></div><b id="budget"></b>
@@ -204,6 +215,7 @@
 <script src="research.js"></script>
 <script src="sea.js"></script>
 <script src="march.js"></script>
+<script src="garrison.js"></script>
 <script src="news.js"></script>
 <script src="transport.js"></script>
 <script src="cargo.js"></script>

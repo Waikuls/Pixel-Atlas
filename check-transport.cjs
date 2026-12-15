@@ -49,13 +49,13 @@ go(async p=>{
    const b=build(r,id),s=cargo.services.get(b),t=s.trip;
    check(t?.to.partner&&t.to.b.id===id&&t.distance>=cargo.minimum[id],'Same terminal type on a foreign route');
    if(id==='shipyard')check(t.path.length>1&&t.path.every(pt=>!cam.isLand(pt.x,pt.y)),'All sea steps are navigable');
-   const partner=t.to.partner,initial=treasury,foreign=partner.treasury,rate=income();
+   const ships=tech.ships,partner=t.to.partner,initial=treasury,foreign=partner.treasury,rate=income();
    tick(t.duration-1);
    check(!cargo.earned&&!partner.deliveryGold&&treasury===initial+Math.floor(rate*(t.duration-1)/60),'No payout before arrival');
    tick(1);
    check(cargo.delivered===1&&cargo.earned===t.net&&partner.treasury===foreign+t.net&&partner.deliveryGold===t.net,'Equal bilateral settlement');
    check(treasury===initial+Math.floor(rate*t.duration/60)+t.net,'No duplicate per-minute income');
-   check(tech.ships===0&&troops===startingTroops,'Civil freight leaves units alone');
+   check(ships===Number(id==='shipyard')&&tech.ships===ships&&troops===startingTroops,'Civil freight leaves units alone');
    const interrupted=s.trip;
    tick(interrupted.duration-1);
    openDiplomacy(interrupted.to.partner);el('war').click();el('warConfirm').click();el('closeDiplomacy').click();
