@@ -306,3 +306,4 @@ td,th{padding:12px;border-bottom:1px solid #415972}td+td,th+th{text-align:right}
 #modal.mode .lineup+p{margin-top:13px}
 @media(max-width:480px){.lineup{--face:14vw;height:100px}.lineup>div:nth-child(3){margin-inline:5px}.lineup>div{margin-inline:2px}#modal .sample{padding:3px 6px;font-size:11px}}
 @media(max-height:500px){.gameTypes{padding-bottom:10px;margin-bottom:9px}.gameTypes button{padding:5px;flex-direction:row}.gameTypes .ico{height:29px;width:29px}.stages{margin:8px 0}.stage{flex-direction:row;padding:8px}.lineup{--face:52px;height:75px}#modal.mode p{margin:10px 0}.mode .gold{padding-block:6px;font-size:15px}}
+.dressing .skillPreview{margin:6px 0 12px;color:#9ef0cd;font-size:14px}

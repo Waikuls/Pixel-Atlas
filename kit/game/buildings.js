@@ -4,17 +4,59 @@ let troops=startingTroops;
 const sites=new Map();
 const workshop=el('construction');
 const structures={
- house:['บ้าน','ชุมชน','ที่พักอาศัยของชาวเมือง','assets/buildings/house.png'],
+ house:['บ้าน','ชุมชน','เพิ่มพลเรือน 250 คนต่อระดับ','assets/buildings/house.png'],
  fort:['ป้อม','กองทัพ','ป้อมประจำจังหวัดและจุดสังเกตการณ์','assets/buildings/fort.png'],
- camp:['ค่ายทหาร','กองทัพ','เติมกำลังพลได้ครั้งละ 500 นาย สูงสุด 1,000 นาย','assets/buildings/camp.png'],
+ camp:['ค่ายทหาร','กองทัพ','ฝึกพลเรือนครั้งละไม่เกิน 500 คน ความจุเพิ่ม 500 นายต่อระดับ','assets/buildings/camp.png'],
  factory:['โรงงาน','อุตสาหกรรม','แหล่งผลิตสินค้าของจังหวัด','assets/buildings/factory.png'],
  mine:['เหมือง','ทรัพยากร','แหล่งแร่และวัตถุดิบสำหรับโรงงาน','assets/buildings/mine.png'],
- lab:['ศูนย์วิจัย','วิทยาศาสตร์','ศูนย์พัฒนาเทคโนโลยีของเมือง','assets/buildings/lab.png'],
- nuclear:['โรงงานนิวเคลียร์','พลังงาน','โรงไฟฟ้านิวเคลียร์สำหรับชุมชนและอุตสาหกรรม','assets/buildings/nuclear.png'],
- shipyard:['อู่ต่อเรือ','คมนาคม','ท่าเรือสำหรับต่อและซ่อมเรือ','assets/buildings/shipyard.png'],
- airport:['สนามบิน','คมนาคม','ศูนย์การเดินทางและขนส่งทางอากาศ','assets/buildings/airport.png']
+ lab:['ศูนย์วิจัย','วิทยาศาสตร์','วิจัยปืน เกราะ รถถัง อู่ต่อเรือ และนิวเคลียร์','assets/buildings/lab.png'],
+ nuclear:['โรงงานนิวเคลียร์','พลังงาน','ผลิตนิวเคลียร์เข้าคลังเมื่อวิจัยสำเร็จ','assets/buildings/nuclear.png'],
+ shipyard:['อู่ต่อเรือ','คมนาคม','ผลิตเรือเพื่อส่งทหารระหว่างเขตชายฝั่ง','assets/buildings/shipyard.png'],
+ airport:['สนามบิน','คมนาคม','ส่งออกทรัพยากรให้ประเทศอื่นผ่านหน้าการทูต','assets/buildings/airport.png']
 };
-let site,kind;
+const maxCamp=5;
+let commander='shion',commanderName='ชิออน',skill={};
+let site,kind,designBuilding;
+const upgradeCost=b=>100*b.level*b.level;
+const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
+function upgradeBuilding(b){
+ if(maxLevel(b)||treasury<upgradeCost(b))return false;
+ treasury-=upgradeCost(b);
+ b.level++;
+ if(b.id==='house')civilians+=250;
+ if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
+  skill=marshalSkills[commander];
+  publish('กองทัพ','ค่ายทหารถึง LV 5 · พาสซีฟของจอมพล'+commanderName+' ทำงานแล้ว');
+ }
+ return true;
+}
+function showCommander(camp){
+ el('marshalCard').hidden=!camp;
+ if(!camp)return;
+ const enabled=skill===marshalSkills[commander];
+ text('commanderName','จอมพล'+commanderName+' · ค่าย LV '+camp.level+' / '+maxCamp);
+ text('commanderSkill',(enabled?'พาสซีฟทำงาน · ':'พาสซีฟเมื่อค่าย LV 5 · ')+marshalSkills[commander].text);
+}
+function showPrice(){
+ const b=designBuilding;
+ text('budget',site?'เงินคลัง '+formatCount(treasury):'');
+ el('upgradeSite').hidden=!b||b.id==='camp';
+ if(!b)return;
+ const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
+ const cost=upgradeCost(b);
+ button.disabled=maxLevel(b)||treasury<cost;
+ button.textContent=maxLevel(b)?'ระดับสูงสุด':treasury<cost?'ราคา '+formatCount(cost)+' · ขาด '+formatCount(cost-treasury):
+    'อัปเกรด LV '+(b.level+1)+' · '+formatCount(cost);
+ button.title='ค่าอัปเกรด '+formatCount(cost);
+ if(maxLevel(b))button.removeAttribute('title');
+}
+el('upgradeSite').onclick=el('upgradeCamp').onclick=()=>{
+ const b=designBuilding;
+ if(!workshop.open||!b||!owned.has(site.id)||!sites.get(site.id)?.includes(b)||kind!==b.id)return;
+ if(!upgradeBuilding(b))return;
+ inspected=b;
+ selectDesign(kind);update();
+};
 const sprites={};
 for(const [id,[name,,,src]] of Object.entries(structures)){
  const card=document.createElement('button');
@@ -35,68 +77,246 @@ art('trooper',(r,p)=>{
 });
 el('soldier').src=iconBank.trooper;
 
-function openBuildings(training=false){
+// World texels. A single footprint drives placement, picking, preview and drawing.
+const lotSize=2;
+let inspected,placement,placePointer,trainingView;
+el('buildAction').insertAdjacentHTML('beforeend',`
+ <button id="airportAccess" hidden>ส่งออกทรัพยากร</button>
+ <button id="placeMove" hidden>ย้ายตำแหน่ง</button>
+`);
+document.querySelector('#game footer').insertAdjacentHTML('beforeend',`
+ <div id="placeToolbar" hidden>
+  <img id="placeModel" alt="" width="56" height="49">
+  <div class="placeInfo"><strong id="placeName"></strong><span id="placeHint" role="status"></span></div>
+  <button id="placeCancel">ยกเลิก</button>
+  <button id="placeCenter" class="gold">วางกลางเขต</button>
+ </div>`);
+
+function openBuildings(training=false,region,building){
+ if(isPlacing())return;
  hideLists();el('tip').hidden=true;
- site=selected&&owned.has(selected.id)?selected:last;
- if(training&&!sites.get(site?.id)?.includes('camp')){
-  const existing=[...sites].find(([,ids])=>ids.includes('camp'));
+ trainingView=training;
+ site=region||(selected&&owned.has(selected.id)?selected:last);
+ if(training&&!sites.get(site?.id)?.some(b=>b.id==='camp')){
+  const existing=[...sites].find(([id,items])=>owned.has(id)&&items.some(b=>b.id==='camp'));
   if(existing)site=regions[existing[0]];
  }
- const stocked=sites.get(site?.id)||[];
- selectDesign(training?'camp':stocked.at(-1)||'house');
+ inspected=building;
+ selectDesign(training?'camp':building?.id||sites.get(site?.id)?.at(-1)?.id||'house');
  workshop.showModal();
- el('catalog').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ const focus=training&&!el('trainControls').hidden&&!el('placeRecruit').disabled
+  ?el('placeRecruit'):el('catalog').querySelector('[aria-pressed=true]');
+ focus.focus({preventScroll:true});
 }
 function selectDesign(id){
  kind=id;
- const items=sites.get(site?.id)||[],done=items.includes(kind);
+ const items=sites.get(site?.id)||[];
  const [name,category,desc,src]=structures[id];
- text('siteName',site?site.n+' · '+site.country+'   '+items.length+'/9':'เลือกชมอาคารก่อนปักธง');
+ const existing=inspected?.id===id?inspected:items.findLast(b=>b.id===id);
+ designBuilding=existing;showPrice();
+ text('siteName',site?site.n+' · '+site.country+' · '+items.length+' อาคาร':'เลือกชมอาคารก่อนปักธง');
  for(const b of el('catalog').children){
-  const has=items.includes(b.dataset.type);
+  const has=items.some(item=>item.id===b.dataset.type);
   b.setAttribute('aria-pressed',b.dataset.type===id);
   b.classList.toggle('built',has);
   b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' สร้างแล้ว':''));
  }
  el('model').src=src;
- text('sector',category);text('buildingName',name);text('purpose',desc);
- const training=kind==='camp'&&done;
- const add=Math.min(reinforcements,startingTroops-troops);
- text('siteStatus',!site?'ปักธงก่อนสร้างอาคาร':id==='camp'?'กำลังพล '+troops.toLocaleString('en-US')+' / 1,000 นาย':done?'สร้างแล้วในจังหวัดนี้':'สร้างได้จังหวัดละ 1 แห่ง');
- const action=el('construct');
- action.disabled=done&&(!training||!add);
- action.textContent=!site?'กลับไปเลือกจังหวัด':!done?'สร้าง'+name:training?(add?'เติมกำลังพล +'+add:'กำลังพลเต็มแล้ว'):'สร้างแล้ว';
+ text('sector',category);
+ text('buildingName',name+(existing?' · LV '+existing.level:''));
+ text('purpose',desc);
+ text('siteStatus',!site?'ปักธงก่อนสร้างอาคาร':id==='camp'?'กำลังพล '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' นาย':'วางซ้ำบนอาคารชนิดเดียวกันเพื่ออัปเกรด');
+ text('construct',site?'เลือกจุดวาง'+name:'กลับไปเลือกจังหวัด');
+ el('placeMove').hidden=!existing;
+ text('placeMove',inspected===existing?'ย้ายอาคารนี้':'ย้ายหลังล่าสุดในเขต');
+ el('placeMove').onclick=()=>beginPlacement(existing);
+ const locked=site&&id==='shipyard'&&!tech.shipyard;
+ el('construct').disabled=!!locked;
+ if(locked)text('siteStatus','ต้องวิจัยอู่ต่อเรือที่ศูนย์วิจัยก่อน');
+ el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
+ el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
+ showCommander(id==='camp'&&existing);
+ if(id==='camp')text('purpose','ฝึกพลเรือนครั้งละไม่เกิน '+(skill.batch||reinforcements)+' คน · เพิ่มความจุ 500 นายต่อระดับ');
+ showTraining(id==='camp'&&!!existing);
 }
+el('airportAccess').onclick=()=>{
+ workshop.close();openDiplomacy();el('exportGoods').click();
+};
 el('build').onclick=()=>openBuildings();
 el('strength').onclick=()=>openBuildings(true);
 el('closeBuild').onclick=()=>workshop.close();
-el('construct').onclick=()=>{
- if(!site||!owned.has(site.id)){workshop.close();return}
- const items=sites.get(site.id)||[];
- if(items.includes(kind)){
-  if(kind!=='camp'||troops>=startingTroops)return;
-  troops=Math.min(startingTroops,troops+reinforcements);
-  workshop.close();update();
-  notice('กำลังพลพร้อมใช้งาน '+troops.toLocaleString('en-US')+' นาย');
-  return;
- }
- items.push(kind);sites.set(site.id,items);
- if(kind==='camp'&&troops<startingTroops){
-  selectDesign(kind);render();return;
- }
+el('construct').onclick=()=>beginPlacement();
+el('placeCancel').onclick=cancelPlacement;
+el('placeCenter').onclick=placeAtCenter;
+
+function isPlacing(){return !!placement}
+function beginPlacement(moving){
  workshop.close();
- if(!selected||owned.has(selected.id))choose(site,cam.scale<3);
- else update();
- notice('สร้าง'+structures[kind][0]+'ที่'+site.n+'แล้ว');
-};
-function drawSite(ctx,ids,x,y,capitalFlag){
- const sprite=sprites[ids.at(-1)];
- if(!sprite.naturalWidth)return;
- ctx.imageSmoothingEnabled=false;
- ctx.drawImage(sprite,x-32,y-43,64,56);
- if(capitalFlag)flag(ctx,x-23,y-21,2);
- if(ids.length>1){
-  ctx.fillStyle='#163247';ctx.fillRect(x+16,y-8,19,17);
-  ctx.fillStyle='#fff4c2';ctx.fillText('+'+(ids.length-1),x+25,y+1,17);
+ if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
+ placement={id:kind,origin:site,moving,training:trainingView};
+ el('game').classList.add('placeActive');
+ el('placeToolbar').hidden=false;
+ el('placeModel').src=structures[kind][3];
+ text('placeName',(moving?'ย้าย':'วาง')+structures[kind][0]+(moving?' · LV '+moving.level:''));
+ el('placeCenter').title='วางในจุดว่างใกล้กลางเขต '+site.n;
+ placeHint();
+ el('placeCenter').focus({preventScroll:true});
+ const {x,y}=moving||{x:site.x/4,y:site.y/4};
+ const p=cam.worldToScreen(x,y);
+ if(cam.scale<10||p.x<0||p.y<0||p.x>cam.vw||p.y>cam.vh)fly(x,y,Math.max(cam.scale,20));
+ else render();
+}
+function cancelPlacement(){
+ if(!placement)return;
+ placement=placePointer=null;
+ el('game').classList.remove('placeActive');
+ el('placeToolbar').hidden=true;
+ el('build').focus({preventScroll:true});
+ render();
+}
+function placeHint(result){
+ const message=result?.error|| (result?.upgrade
+  ?'LV '+(result.upgrade.level+1)+' · ราคา '+formatCount(upgradeCost(result.upgrade))+' · มี '+formatCount(treasury)
+  :placement.moving?'แตะจุดว่างในเขตสีทองเพื่อย้ายอาคาร':'แตะเขตสีทองเพื่อสร้าง · วางทับชนิดเดิมเพื่ออัปเกรด');
+ const hint=el('placeHint');
+ if(hint.textContent!==message)hint.textContent=message;
+ hint.classList.toggle('placeError',!!result?.error);
+}
+function lotAt(point,distance,ignore){
+ for(const [id,items] of sites){
+  const building=items.find(item=>item!==ignore&&Math.abs(point.x-item.x)<distance&&Math.abs(point.y-item.y)<distance);
+  if(building)return {region:regions[id],building};
  }
+}
+function planBuilding(x,y){
+ const point=cam.screenToWorld(x,y);
+ if(cam.scale<=borderStart())return {error:'ซูมเข้าเพื่อเลือกตำแหน่ง'};
+ const region=regionAt(x,y);
+ if(!region||!owned.has(region.id))return {error:'วางได้เฉพาะบนแผ่นดินในเขตสีทอง'};
+ const {id,moving}=placement;
+ const target=lotAt(point,lotSize/2);
+ if(!moving&&target?.building.id===id&&owned.has(target.region.id)){
+  if(maxLevel(target.building))return {error:'ค่ายทหารถึงระดับสูงสุดแล้ว'};
+  const cost=upgradeCost(target.building);
+  if(treasury<cost)return {error:'ราคา '+formatCount(cost)+' · ขาดอีก '+formatCount(cost-treasury)};
+  return {region:target.region,point:target.building,upgrade:target.building};
+ }
+ if(lotAt(point,lotSize,moving))return {error:'ตำแหน่งทับอาคารอื่น · เลือกจุดว่าง'};
+ return {region,point};
+}
+function buildingClick(x,y){
+ if(placement){
+  settleIncome();
+  const plan=planBuilding(x,y);
+  if(plan.error){placeHint(plan);notice(plan.error)}
+  else commitBuilding(plan);
+  return true;
+ }
+ if(cam.scale<=borderStart())return false;
+ const target=lotAt(cam.screenToWorld(x,y),lotSize/2);
+ if(!target||!owned.has(target.region.id))return false;
+ openBuildings(false,target.region,target.building);
+ return true;
+}
+function commitBuilding({region,point,upgrade}){
+ const {id,moving,origin,training}=placement;
+ if(!owned.has(region.id)||!owned.has(origin.id))return cancelPlacement();
+ const building=upgrade||moving||{id,level:1};
+ if(upgrade){if(!upgradeBuilding(upgrade))return}
+ else{
+  if(moving){
+   const rest=sites.get(origin.id).filter(b=>b!==moving);
+   if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
+  }
+  building.x=point.x;building.y=point.y;
+  if(!sites.has(region.id))sites.set(region.id,[]);
+  sites.get(region.id).push(building);
+ }
+ if(id==='house'&&!moving&&!upgrade)civilians+=250;
+ cancelPlacement();
+ if(!selected||owned.has(selected.id))choose(region,false);
+ else update();
+ notice((upgrade?'อัปเกรด':moving?'ย้าย':'สร้าง')+structures[id][0]+' · LV '+building.level+' · '+region.n);
+ if(training&&id==='camp')openBuildings(true,region,building);
+}
+// The keyboard shortcut searches outward in boundary units. Never auto-upgrade.
+function placeAtCenter(){
+ if(!placement)return;
+ const {origin:r,moving}=placement;
+ const [left,top,right,bottom]=r.box;
+ const maxRadius=Math.max(right-left,bottom-top);
+ for(let radius=0;radius<=maxRadius;radius++){
+  for(let dy=-radius;dy<=radius;dy++){
+   const step=Math.abs(dy)===radius?1:2*radius;
+   for(let dx=-radius;dx<=radius;dx+=step){
+    const x=r.x+dx,y=r.y+dy;
+    if(x<left||x>=right||y<top||y>=bottom||!cam.isLand(x/4,y/4))continue;
+    const point={x:x/4,y:y/4};
+    if(lotAt(point,lotSize,moving)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
+    commitBuilding({region:r,point});
+    fly(point.x,point.y,Math.max(20,cam.scale));
+    return;
+   }
+  }
+ }
+ placeHint({error:'ไม่มีช่องว่างกลางเขตนี้ ลองแตะจุดอื่นหรือยกเลิก'});
+}
+el('map').addEventListener('pointermove',e=>{
+ if(!placement||e.pointerType==='touch')return;
+ const rect=el('map').getBoundingClientRect();
+ placePointer={x:e.clientX-rect.left,y:e.clientY-rect.top};render();
+});
+el('map').addEventListener('pointerleave',()=>{
+ if(placement&&placePointer){placePointer=null;placeHint();render()}
+});
+function drawBuildings(ctx){
+ if(cam.scale<=borderStart()&&!placement)return;
+ const side=lotSize*cam.scale;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.textAlign='center';ctx.textBaseline='middle';
+ function drawLot({x,y},id,level,preview){
+  const left=x-side/2,top=y-side/2;
+  if(left>=cam.vw||top>=cam.vh||left+side<0||top+side<0)return;
+  const sprite=sprites[id];
+  if(preview){
+   ctx.fillStyle=preview.error?'#ee474c80':preview.upgrade?'#ffce5288':'#39eaaca1';
+   ctx.fillRect(left,top,side,side);
+  }
+  if(sprite.naturalWidth)ctx.drawImage(sprite,left,top,side,side*7/8);
+  if(side>=17){
+   const compact=side<35;
+   const h=compact?11:15,w=compact?16:Math.min(side,42);
+   ctx.fillStyle='#102638';ctx.fillRect(x-w/2,top+side-h,w,h);
+   ctx.fillStyle=level>1?'#ffda71':'#fff7e4';
+   ctx.font='bold '+(compact?10:12)+'px monospace';
+   ctx.fillText((compact?'':'LV ')+level,x,top+side-h/2+1,w-2);
+  }
+  if(preview){
+   ctx.lineWidth=2;
+   ctx.strokeStyle=preview.error?'#ee474c':preview.upgrade?'#ffda52':'#046852';
+   ctx.strokeRect(left+1,top+1,side-2,side-2);
+  }
+ }
+ if(cam.scale>borderStart()){
+  for(const items of sites.values())for(const b of items){
+   ctx.globalAlpha=placement?.moving===b ? .4 : 1;
+   const pos=cam.worldToScreen(b.x,b.y);
+   drawLot(pos,b.id,b.level);
+   if(placement&&!placement.moving&&placement.id===b.id&&side>=30){
+    const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
+    ctx.fillStyle='#102638';ctx.fillRect(pos.x-side/2,pos.y-side/2,side,15);
+    ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
+    ctx.font='bold 12px monospace';ctx.fillText(price,pos.x,pos.y-side/2+8,side-2);
+   }
+  }
+ }
+ if(placement&&placePointer){
+  const result=planBuilding(placePointer.x,placePointer.y);
+  placeHint(result);
+  if(cam.scale>borderStart()){
+   const p=result.upgrade?cam.worldToScreen(result.point.x,result.point.y):placePointer;
+   ctx.globalAlpha=result.error ? .6 : .9;
+   drawLot(p,placement.id,result.upgrade?result.upgrade.level+1:placement.moving?.level||1,result);
+  }
+ }
+ ctx.restore();
 }

@@ -91,10 +91,28 @@ def regions(grid):
   d=nd.distance_transform_edt(m)
   y,x=np.unravel_index(d.argmax(),d.shape)
   yield i,dict(x=float(x+x0-.5),y=float(y+y0-.5),box=[x0,y0,x0+w,y0+h],size=int(mask.sum()),path=outline(m,x0,y0))
+# Match the navigable ocean component of the full world, excluding inland lakes.
+water,_=nd.label(~land[::S,::S])
+ocean=water==water[0,0]
+coast=np.zeros(grid.shape,np.int32)
+for dy,dx in [(1,0),(-1,0),(0,1),(0,-1)]:
+ y,x=np.nonzero(~ocean & np.roll(ocean,(-dy,-dx),axis=(0,1)))
+ valid=(x+dx>=0)&(x+dx<W//S)&(y+dy>=0)&(y+dy<H//S)
+ y,x=y[valid],x[valid]
+ for offset in range(S):
+  yy=y*S+(offset if dx else (S-1 if dy>0 else 0))
+  xx=x*S+(offset if dy else (S-1 if dx>0 else 0))
+  coast[yy,xx]=(y+dy)*(W//S)+x+dx
 areas={}
 for i,shape in regions(grid):
  r=rec[i]
- areas[i]=dict(id=i,n=title(i),en=r['n'] if title(i)!=r['n'] else r['alt'],cc=r['cc'],a2=r['a2'],c=r['c'],iso=r['iso'],merged=[title(j) for j in members[i]],**shape)
+ areas[i]=dict(id=i,km=r["km"]+sum(rec[j]["km"] for j in members[i]),n=title(i),en=r['n'] if title(i)!=r['n'] else r['alt'],cc=r['cc'],a2=r['a2'],c=r['c'],iso=r['iso'],merged=[title(j) for j in members[i]],**shape)
+ x0,y0,x1,y1=shape['box']
+ shore=coast[y0:y1,x0:x1]
+ yy,xx=np.where((shore!=0)&(grid[y0:y1,x0:x1]==i))
+ if len(xx):
+  j=np.argmin((xx+x0+.5-shape['x'])**2+(yy+y0+.5-shape['y'])**2)
+  areas[i]['port']=int(shore[yy[j],xx[j]])
 for i,r in areas.items():
  r['adj']=sorted(adj[i]&areas.keys())
  assert all(i in adj[j] for j in r['adj'])

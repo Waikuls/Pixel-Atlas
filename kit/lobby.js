@@ -177,9 +177,10 @@ function character(index){
    const i=list[worn]?.character===a.character?Number(worn):a.index;
    return '<button class="person '+(base===a.index?'selected':'')+'" data-act="view:'+i+'" aria-label="'+a.name+'" aria-pressed="'+(base===a.index)+'">'+head(i)+'<b>'+a.name+'</b>'+(st[category]-st[category]%6===a.index?'<i>'+sym('check')+'</i>':'')+'</button>'
  }).join('');
+ const ability=category==='marshal'?'<p class="skillPreview">พาสซีฟเมื่อค่าย LV 5 · '+marshalSkills[s.character].text+'</p>':'';
  const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'ชุดเดิม')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="ยังไม่ได้รับ"></em>')+'</div>'+a.rarity+'</button>').join('');
  const op=has?action('wear:'+index,wearing?'กำลังใช้งาน':'เลือกใช้','gold',wearing):action('draw','ไปสุ่มสกิน','gold');
- show('wardrobe','ตัวละคร','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'ชุดดั้งเดิม')+'</h2><div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','เปลี่ยนฉาก'):'')+op+'</div></div></div>','<small>สกิน '+st.owned.length+' / 90</small>')
+ show('wardrobe','ตัวละคร','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'ชุดดั้งเดิม')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','เปลี่ยนฉาก'):'')+op+'</div></div></div>','<small>สกิน '+st.owned.length+' / 90</small>')
 }
 function chooseScene(){
  const s=focusSkin,cur=media.scenes[s.index];
@@ -273,9 +274,11 @@ function settings(){
 function help(){
  show('help','วิธีเล่น',[
  ['flag','เลือกจังหวัดเริ่มต้น','ค้นหาชื่อประเทศหรือจังหวัด หรือแตะแผนที่เพื่อดูขอบเขต กดปักธงเมื่อเลือกได้แล้ว'],
- ['task','ขยายเขตสีทอง','เลือกเขตสีเขียวมิ้นต์ที่ติดกับเขตของเรา ใช้กำลังพล 200 นายต่อเขต ข้ามพรมแดนประเทศได้เมื่อเขตติดกัน'],
- ['flag','สร้างอาคารและเติมกำลังพล','เลือกจังหวัดสีทองแล้วกดสิ่งปลูกสร้าง หรือกดที่ยอดกำลังพลเพื่อเข้าค่ายทหาร เติมได้ครั้งละ 500 นาย'],
- ['trophy','ครองให้ได้ 1% ของจำนวนเขต','ยึดต่อได้หลังถึงเป้า หรือกลับล็อบบี้เพื่อบันทึกสถิติ เกาะที่ไม่มีเขตติดกันจะขยายต่อไม่ได้'],
+ ['task','ขยายเขตสีทอง','เลือกเขตสีเขียวมิ้นต์ที่ติดกับเขตของเรา ส่งทหาร 200 นายต่อเขต ยิ่งพื้นที่มากยิ่งใช้เวลานาน'],
+ ['flag','สร้างเมืองและฝึกพลเรือน','วางอาคารในเขตสีทอง วางชนิดเดิมซ้ำเพื่ออัปเกรด พลเรือนสร้างรายได้หรือเข้าค่ายฝึกเป็นทหารได้ ค่าย LV 5 เปิดพาสซีฟจอมพลอัตโนมัติ'],
+ ['task','วิจัยและเดินเรือ','สร้างศูนย์วิจัยเพื่อพัฒนากองทัพ วิจัยอู่ต่อเรือ สร้างอู่แล้วผลิตเรือ เลือกเขตชายฝั่งเพื่อส่งทหารทางทะเล'],
+ ['team','การทูตและข่าว','แตะธงเพื่อดูผู้เล่น ขอเป็นพันธมิตร ประกาศสงคราม หรือแลกของ สนามบินใช้ส่งออกทรัพยากร แตะข่าวโลกเพื่อดูเหตุการณ์ย้อนหลัง'],
+ ['trophy','ครองให้ได้ 1% ของจำนวนเขต','ยึดต่อได้หลังถึงเป้า หรือกลับล็อบบี้เพื่อบันทึกสถิติ'],
  ['team','เปลี่ยนตัวละคร','แตะนายกฯ หรือจอมพลเพื่อเลือกตัวละครและสกิน ชุด Legendary กับ Mythic เปลี่ยนฉากในการ์ดได้'],
  ['chest','สะสมสกิน','รับตั๋วจากภารกิจหรือแลกด้วยเหรียญ สกินเปลี่ยนรูปลักษณ์เท่านั้น เติมตั๋วทดลองได้ในหน้าตั้งค่า']
  ].map(([pic,name,line])=>'<div class="entry">'+icon(pic)+'<div><strong>'+name+'</strong><p>'+line+'</p></div></div>').join(''))
@@ -303,7 +306,8 @@ window.addEventListener('message',e=>{
  const match=el('match');
  if(!match||e.source!==match.contentWindow)return;
  if(e.data?.type==='lobby-ready'){
-  match.contentWindow.postMessage({type:'lobby-init',mode:st.mode,difficulty:st.difficulty,name:playerName(),face:media.sheets[st.player].src},'*');
+  match.contentWindow.postMessage({type:'lobby-init',mode:st.mode,difficulty:st.difficulty,name:playerName(),face:media.sheets[st.player].src,
+   marshal:list[st.marshal].character,marshalName:list[st.marshal].name,marshalFace:media.sheets[st.marshal].src},'*');
  }else if(e.data?.type==='lobby-result'){
   const message=e.data.round&&record(e.data.round);
   if(!e.data.exit)return;

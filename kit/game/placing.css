@@ -1,0 +1,85 @@
+/* Replace the capture controls with a placement toolbar. Leave pan/zoom available. */
+#game.placeActive :is(footer>.info,footer>.actions,#management){display:none}
+#placeToolbar{display:flex;align-items:center;flex:1;min-width:0;gap:12px}
+#placeModel{image-rendering:pixelated;flex:none}
+.placeInfo{display:grid;flex:1;gap:2px;min-width:0}
+#placeName{color:var(--gold);font-size:18px}
+#placeHint{font-size:14px;color:#b5d7e9}
+#placeHint.placeError{color:#ffaf94}
+#placeToolbar button,#placeMove,#placeRecruit{min-height:42px;padding:4px 14px}
+#placeCancel,#placeMove,#placeRecruit{border:1px solid #476782;background:#1d3c55;box-shadow:0 3px #061729}
+#placeRecruit{color:var(--mint);border-color:#378377;background:#123c43}
+:is(#placeCancel,#placeMove,#placeRecruit):hover:not(:disabled){background:#2d5372}
+#construction #plate{min-height:0;flex:1}
+#construction #buildingName{font-size:clamp(16px,2.45vw,22px)}
+#construction #buildAction{gap:10px}
+#construction #construct{padding:4px 10px}
+@media(max-width:830px){
+ #placeToolbar{gap:7px}
+ #placeToolbar button,#placeMove,#placeRecruit{padding-inline:8px;font-size:13px}
+ #placeName{font-size:16px}
+ #placeHint{font-size:12px}
+}
+@media(max-width:640px){
+ #construction #buildAction{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #construction #siteStatus,#construct{grid-column:1/-1}
+ #construct{order:1}
+ #placeMove,#labAccess,#airportAccess{grid-column:1/-1}
+ #placeModel{width:42px;height:auto}
+}
+@media(max-width:610px) and (min-height:501px){
+ #placeToolbar{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:8px}
+ .placeInfo{grid-column:1/-1;padding-left:50px;min-height:46px}
+ #placeModel{position:absolute;top:13px}
+ #placeToolbar button{font-size:14px}
+}
+@media(max-height:500px){
+ #placeModel{display:none}
+ #placeToolbar button,#placeMove,#placeRecruit{min-height:36px}
+ #placeToolbar button{padding-inline:6px}
+}
+#economy{left:16px;top:62px;border-radius:6px;display:grid;grid-template-columns:auto auto;gap:4px 16px;padding:8px 12px;font-size:12px;white-space:nowrap;pointer-events:none}
+#economy div{display:grid;gap:2px}
+#economy b{font:700 16px var(--mono)}
+#economy #treasury{color:var(--gold)}
+#economy small,#trainees{color:var(--mint);font-size:12px}
+#trainees{grid-column:1/-1;border-top:1px solid #39566f;padding-top:4px}
+#trainControls{display:grid;gap:6px;grid-column:1/-1;order:-1}
+#trainControls label{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:4px;color:var(--muted)}
+#batch{width:78px;background:#172f47;border:1px solid #456988;padding:6px 8px;border-radius:4px;color:#fff;font-size:16px}
+#construction #siteStatus{order:-2}
+#game.placeActive #economy{display:none}
+@media(max-width:780px),(max-height:500px){
+ #economy{left:9px;top:9px;padding:5px 7px;gap:3px 9px;font-size:11px}
+ #economy b{font-size:14px}
+ #economy small,#trainees{font-size:11px}
+ #key{display:none}
+}
+@media(max-width:365px){#economy{gap:3px 6px}#operations button{width:140px}}
+.designs{display:flex;flex-direction:column;gap:10px;min-width:0}
+#catalog{flex:1}
+#marshalCard{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;border:1px solid #557b88;background:#0b2033;border-radius:6px;padding:8px 10px}
+#marshalCard strong{color:var(--gold)}
+#marshalCard #commanderSkill{font-size:13px}
+#marshalCard button{padding:4px 10px;white-space:normal}
+.marshalFace{border-radius:4px;background:#33506a;overflow:hidden;width:56px;height:59px}
+#commander{width:100%;display:block}
+#construction .workTop{position:sticky;top:0;z-index:1}
+@media(max-width:640px){
+ #marshalCard{grid-template-columns:44px 1fr 78px;gap:6px;padding:6px;font-size:12px}
+ .marshalFace{width:44px;height:48px}
+ #marshalCard #commanderSkill{font-size:11px}
+ #marshalCard button{font-size:12px;padding:4px}
+}
+#budget{margin-left:auto;font-size:14px;color:var(--gold);white-space:nowrap}
+#upgradeSite{color:var(--gold);border-color:#af7d40;min-height:42px}
+#upgradeSite:disabled,#upgradeCamp:disabled{color:#ffdb94;background:#213c4d;border:1px solid #5c7182;text-shadow:none;box-shadow:none;opacity:1}
+#upgradeCamp{max-width:132px}
+@media(max-width:640px){
+ #upgradeSite{grid-column:1/-1}
+ #budget{font-size:12px}
+ #construction .workTop{gap:6px}
+ #construction .workTop p{font-size:12px}
+}
+
+#upgradeSite{white-space:normal;padding:4px 6px}

@@ -185,3 +185,24 @@ dialog::backdrop{overflow:hidden}
  #catalog img{width:45%}#plate{display:none}.description{padding:10px}
  #buildAction{padding:6px 10px 12px}#buildingName{font-size:18px}
 }
+#newsBar{top:16px;left:50%;translate:-50% 0;width:min(465px,calc(100% - 500px));min-height:38px;gap:10px;border-radius:6px;padding:4px 12px;justify-content:flex-start}
+#newsBar b,#headlines b{color:var(--gold)}
+#newsBar.urgent b,#headlines .urgent b{color:#ff9c90}
+#newsBar span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left;font-size:13px}
+#newsBar i{color:var(--muted)}
+#newsPanel{width:min(550px,94vw);padding:0}
+#newsPanel .workTop{font-size:13px;color:var(--muted)}
+#headlines{list-style:none;padding:0 16px;max-height:61dvh;overflow:auto;margin:0}
+#headlines li{display:grid;grid-template-columns:46px 82px 1fr;align-items:baseline;gap:8px;padding:14px 0}
+#headlines li+li{border-top:1px solid var(--line)}
+#headlines time{font:13px var(--mono);color:var(--muted)}
+#headlines span{overflow-wrap:anywhere}
+@media(min-width:781px) and (min-height:501px){#newsBar:not([hidden])~#toast{top:68px}}
+@media(max-width:780px),(max-height:500px){
+ #newsBar{top:7px;width:calc(100% - 18px);min-height:32px;padding:4px 9px;font-size:12px}
+ #newsBar span{font-size:12px}
+ #view #operations,#view #economy{top:46px}
+ #headlines li{grid-template-columns:40px 1fr;gap:5px}
+ #headlines span{grid-column:1/-1}
+}
+@media(max-height:500px){#newsBar{max-width:calc(100% - 120px)}}
