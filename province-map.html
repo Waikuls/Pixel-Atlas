@@ -23,7 +23,7 @@ canvas{display:block;touch-action:none}
 i{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 svg{display:block;width:18px;height:18px;pointer-events:none;fill:currentColor}
 .hud{position:absolute;background:rgba(14,34,51,.963);border:1px solid #476175;border-radius:12px;box-shadow:0 3px 0 #0b1d29c4,0 6px 15px #071b2d29,inset 0 1px #ffffff0e}
-#game{display:grid;grid-template-rows:auto minmax(0,1fr) auto;--navy:#102638;--edge:#305268}
+#game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;--navy:#102638;--edge:#305268}
 header,footer,.tools,.brand,.score,#finder label,.heading,.info,.actions,#profile,form{display:flex;align-items:center;gap:10px}
 header,footer{position:relative;background:var(--navy);padding:0 max(18px,env(safe-area-inset-left));z-index:2}
 header{min-height:66px;border-bottom:2px solid var(--edge);justify-content:space-between;padding-top:env(safe-area-inset-top);z-index:3}
@@ -50,7 +50,7 @@ kbd{font:12px var(--mono);padding:3px 5px;border:1px solid #3b5367;border-radius
 img{image-rendering:pixelated}#cup{width:31px}
 .progress{height:8px;background:#061729;border:1px solid #365064;border-radius:2px;margin-top:4px;overflow:hidden}
 #fill{height:100%;background:#fabe51;border-top:2px solid #ffe492;transition:width .25s}
-#view{position:relative;isolation:isolate;overflow:hidden}
+#view{container-type:size;position:relative;isolation:isolate;overflow:hidden}
 #key,#toast,#tip{display:flex;align-items:center;padding:8px 14px;pointer-events:none;font-size:13px;gap:8px;border-radius:6px}
 #key{left:16px;top:16px}
 #key span{width:13px;height:13px;background:#f9bc46;border:2px solid #ffe6a0}
@@ -68,7 +68,7 @@ footer{min-height:88px;gap:22px;padding-block:10px max(10px,env(safe-area-inset-
 #mini{overflow:hidden;border:2px solid #59839c;background:#365f84;flex-shrink:0;width:128px;height:64px;border-radius:5px}
 #overview{width:100%;height:100%;cursor:crosshair}
 .info{gap:15px;flex:1;min-width:0}
-.info>div{min-width:0}
+.info>div{min-width:0;flex:1;container-type:inline-size}
 #banner{width:40px}
 .heading{gap:10px;line-height:1.5}
 #title{font-size:21px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
@@ -141,8 +141,9 @@ form{flex-wrap:wrap;justify-content:flex-end;margin-top:22px}
 #build{color:var(--gold);font-size:15px}
 #strength span{display:flex;flex-direction:column;text-align:left;line-height:1.24;font-size:12px;color:var(--muted)}
 #strength b{font:700 18px var(--mono);color:var(--paper);margin-top:2px}
+#readyCount{font-size:11px;color:var(--mint);white-space:nowrap;font-variant-numeric:tabular-nums}
 #strength i{width:20px;height:20px;background:#205444;color:#94ffbd;border:1px solid #5fb897;border-radius:4px}
-#strength.low b{color:#ff9986}
+#strength.low b:has(+[hidden]),#strength.low #readyCount{color:#ff9986}
 #management #strength.low{border-color:#ff9676}
 #confirm:disabled{color:#dfe6f2;opacity:1;background:#374757;border:1px solid #718294;box-shadow:none;text-shadow:none}
 dialog:modal{overscroll-behavior:contain}
@@ -215,6 +216,37 @@ dialog::backdrop{overflow:hidden}
  #headlines span{grid-column:1/-1}
 }
 @media(max-height:500px){#newsBar{max-width:calc(100% - 120px)}}
+/* Keep the dispatch controls visible when the selected province has a player button. */
+#inspect{flex:none;min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;display:block}
+@container (max-width:405px){#inspectName{display:none}}
+#country{flex-shrink:4}
+#confirm{white-space:normal;line-height:1.2}
+@media(max-width:960px){
+ .actions{gap:6px}
+ .actions #confirm{padding-inline:8px}
+ .heading{gap:6px}
+}
+@media(max-width:780px){
+ #inspect{padding-inline:6px;font-size:12px}
+ #cancel,.actions button{padding-inline:7px}
+}
+@media(max-width:610px){
+ .actions #cancel{flex:0 0 auto}
+ .actions #confirm{flex:1.35;min-width:0;gap:0}
+ .actions #near{flex:1}
+ .actions #confirm svg{display:none}
+}
+@media(max-width:540px){
+ #banner{display:none}
+ footer{flex-direction:column;gap:7px}
+ .info,.actions{width:100%}
+ .info{flex:0 0 auto}
+ #detail{font-size:12px}
+}
+@media(max-width:370px){
+ .actions #confirm{padding-inline:4px}
+ .actions #near{padding-inline:3px}
+}
 </style>
 <style>#army,#rivalMarks{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 #operations{position:absolute;right:15px;top:15px;display:grid;gap:6px;max-height:min(38%,250px);overflow:auto;overscroll-behavior:contain}
@@ -225,6 +257,18 @@ dialog::backdrop{overflow:hidden}
 #operations span{grid-column:2/-1;font-size:12px;color:var(--muted)}
 #operations small{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
 #operations i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:#ffbf57;transform-origin:left}
+#detail span{display:block;color:var(--mint);font-weight:600;font-variant-numeric:tabular-nums}
+#detail span.short{color:#ffb39d}
+.actions:has(#troopShare:not([hidden])){display:grid;grid-template-columns:auto 1fr auto;row-gap:8px}
+#troopShare{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#troopShare button{height:34px;min-height:0;padding:0 7px;background:#1b374e;border:1px solid #456178;color:#c4d9e5;font-size:14px;font-variant-numeric:tabular-nums;box-shadow:none}
+#troopShare button:hover:not(:disabled){background:#28516b}
+#troopShare button[aria-pressed=true]:not(:disabled){background:var(--mint);color:#0e3635;border-color:#aef5dc;box-shadow:inset 0 -3px #46ac92}
+#troopShare button.short{color:#e2a79b;border-color:#765453}
+#troopShare button.short[aria-pressed=true]:not(:disabled){background:#56353a;color:#ffcfb9;border-color:#ffad91;box-shadow:inset 0 -3px #904c40}
+#troopShare:not([hidden])~#near[hidden]+#confirm{grid-column:2/-1}
+@media(max-width:610px){#troopShare button{height:38px;padding:0 3px;font-size:13px}}
+@media(max-height:500px){#troopShare button{height:28px;font-size:12px}}
 #navigation #players,#inspect{color:var(--mint)}
 #inspect{min-height:31px;padding:0 10px;font-size:13px}
 #game.placeActive #players{display:none}
@@ -256,6 +300,7 @@ dialog::backdrop{overflow:hidden}
 #placeCancel,#placeMove,#placeRecruit{border:1px solid #476782;background:#1d3c55;box-shadow:0 3px #061729}
 #placeRecruit{color:var(--mint);border-color:#378377;background:#123c43}
 :is(#placeCancel,#placeMove,#placeRecruit):hover:not(:disabled){background:#2d5372}
+#lotInfo{font-size:13px;font-variant-numeric:tabular-nums;color:var(--gold);margin-bottom:5px}
 #construction #plate{min-height:0;flex:1}
 #construction #buildingName{font-size:clamp(16px,2.45vw,22px)}
 #construction #buildAction{gap:10px}
@@ -269,8 +314,8 @@ dialog::backdrop{overflow:hidden}
 @media(max-width:640px){
  #construction #buildAction{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #construction #siteStatus,#construct{grid-column:1/-1}
- #construct{order:1}
- #placeMove,#labAccess,#airportAccess{grid-column:1/-1}
+ #construct{order:0}
+ #placeMove,#labAccess,#airportAccess{grid-column:1/-1;order:2}
  #placeModel{width:42px;height:auto}
 }
 @media(max-width:610px) and (min-height:501px){
@@ -322,13 +367,123 @@ dialog::backdrop{overflow:hidden}
 #upgradeSite:disabled,#upgradeCamp:disabled{color:#ffdb94;background:#213c4d;border:1px solid #5c7182;text-shadow:none;box-shadow:none;opacity:1}
 #upgradeCamp{max-width:132px}
 @media(max-width:640px){
- #upgradeSite{grid-column:1/-1}
+ #upgradeSite{grid-column:1/-1;order:1}
  #budget{font-size:12px}
  #construction .workTop{gap:6px}
  #construction .workTop p{font-size:12px}
 }
 
 #upgradeSite{white-space:normal;padding:4px 6px}
+
+/* Use the same mint network marker on the blueprint and treasury. */
+.networkIcon{width:16px;height:14px;flex:none;position:relative;display:inline-block;color:var(--mint)}
+.networkIcon:before{content:"";position:absolute;left:3px;top:4px;width:8px;height:8px;transform:rotate(45deg);border:2px solid currentColor;border-right:0;border-bottom:0}
+.networkIcon:after{content:"";position:absolute;left:6px;width:5px;height:5px;background:currentColor;box-shadow:-6px 9px currentColor,6px 9px currentColor}
+.infraDetails,#infraSummary,#infraPreview strong{display:flex;align-items:center;gap:8px}
+.infraDetails{color:var(--mint);font-size:13px;margin-top:10px}
+#infraSummary{grid-column:1/-1;border-top:1px solid #39566f;padding:5px 0 1px;color:var(--muted)}
+#infraValue,#infraDelta{color:var(--mint);margin-left:auto;font:700 13px var(--mono)}
+#infraPreview{display:none;left:16px;top:16px;width:220px;pointer-events:none;padding:10px 13px;border-color:#539c94;border-radius:7px;gap:5px}
+#infraPreview strong{color:var(--mint);font-size:14px;border-bottom:1px solid #39566f;padding-bottom:6px}
+#infraPreview div{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+#infraPreview.loss #infraDelta{color:#ffad91}
+#infraProjected{color:var(--gold);font:700 14px var(--mono)}
+#game.placeActive #key{display:none}
+#game.placeActive #infraPreview{display:grid}
+#game.placeActive #map{cursor:crosshair}
+@media(max-width:780px),(max-height:500px){
+ #infraPreview{top:46px;left:9px;width:178px;padding:6px 8px;gap:3px}
+ #infraPreview strong{font-size:12px;padding-bottom:4px}
+ #infraPreview div,#infraValue,#infraDelta,#infraProjected{font-size:11px}
+ #infraSummary,.infraDetails{font-size:11px;gap:5px}
+ .infraDetails{margin-top:5px}
+ #game.placeActive #operations{max-width:calc(100% - 180px)}
+}
+@media(max-width:375px){
+ #game.placeActive #operations{display:none}
+ #infraSummary{gap:4px}
+}
+#catalog .buildPrice{color:var(--gold);font:700 12px var(--mono);line-height:1.1}
+.buildPrice:before{content:"";display:inline-block;margin-right:5px;width:7px;height:7px;background:var(--gold);border:1px solid #bf772b;box-shadow:inset 1px 1px #fff2a0;vertical-align:baseline}
+#catalog img{max-width:96px}
+@media(max-width:640px){
+ #catalog img{width:min(70%,7.5dvh)}
+ #construction #buildAction{gap:6px}
+ #construction #construct,#construction #upgradeSite,#placeMove{min-height:38px}
+}
+#economy{pointer-events:auto}
+#ledgerButton{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;box-shadow:none;background:transparent}
+#ledgerButton:hover{box-shadow:inset 0 0 0 2px var(--mint)}
+#ledger{width:min(410px,95vw);max-width:95vw;padding:0;max-height:90dvh;overflow:auto}
+#ledger h2{font-size:21px}
+#ledger .workTop{position:sticky;top:0}
+#ledger .workTop button{width:36px;height:36px;background:#122b40;border:1px solid #52728b}
+.ledgerBody{padding:18px 20px}
+.ledgerBody div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+.ledgerBody h3{font-size:14px;color:var(--gold);margin:18px 0 4px}
+.ledgerBody b,.ledgerBody strong{font:700 15px var(--mono);text-align:right}
+.ledgerBody strong{color:var(--gold);font-size:17px}
+.ledgerBody .net{margin-top:7px;padding-top:8px;color:var(--mint);border-top:1px solid #426479}
+.ledgerBody p{color:var(--muted);font-size:13px;font-weight:500;margin:6px 0 0}
+#infraSummary #infraValue{font-size:12px}
+@media(max-width:780px){
+ #economy{gap:3px 8px;padding-inline:6px;max-width:176px}
+ #income,#infraSummary #infraValue{font-size:10px}
+ #infraPreview div{gap:4px}
+ #operations button{width:146px}
+}
+@media(max-width:370px){
+ #operations button{width:132px;padding-inline:4px}
+ #operations span{font-size:11px}
+}
+@media(max-height:560px) and (min-width:641px){
+ #catalog button{flex-wrap:wrap}
+ #catalog img{width:38%}
+}
+#tradeSummary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:var(--gold);border-top:1px solid #39566f;padding-top:4px}
+#priceCurve{margin-top:8px;display:block;font-size:12px;color:var(--gold)}
+#infraPreview #freightPreview,#infraPreview #freightDelta{color:var(--gold)}
+#infraPreview #freightDelta{font-family:var(--mono)}
+#economy #income{font-size:11px}
+#infraPreview #infraNearby,#routePreview{overflow-wrap:anywhere}
+#infraPreview b{white-space:nowrap}
+@media(max-width:780px){
+ #economy #income{font-size:10px}
+ #priceCurve{font-size:11px}
+}
+@media(max-width:390px){#economy{max-width:152px}}
+@media(max-width:780px){
+ #economy div:nth-child(2) span{display:flex;flex-direction:column}
+ #economy div{align-content:space-between}
+ #infraSummary{gap:4px}
+}
+@media(max-width:610px){
+ #game.placeActive #newsBar{display:none}
+ #game.placeActive #infraPreview{top:9px}
+}
+
+#tip img{image-rendering:pixelated}
+#savings{display:grid;gap:6px;grid-column:1/-1;order:-3;font-size:12px}
+#savings div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#savingsTotal{color:var(--gold);font:700 12px var(--mono)}
+#savingsTime{color:var(--mint);font-variant-numeric:tabular-nums}
+#savingsProgress{appearance:none;width:100%;height:8px;border:0;background:#203d53;accent-color:var(--mint)}
+#savingsProgress::-webkit-progress-bar{background:#203d53}
+#savingsProgress::-webkit-progress-value{background:var(--mint)}
+#construct:disabled{opacity:1;background:#264057;color:#c1d4df;border:1px solid #49677d;box-shadow:none;text-shadow:none}
+
+/* Preserve the treasury, troop count and dispatch controls on short maps.
+   The income breakdown stays available by tapping Treasury. */
+@container (max-height:245px){
+ #economy #tradeSummary,#economy #infraSummary{display:none}
+}
+@container (max-height:375px) and (min-width:450px) and (max-width:780px){
+ #view #operations{right:64px}
+}
+@container (max-height:370px) and (max-width:449px){
+ #view #operations{right:9px;max-height:54px}
+ #navigation{max-height:calc(100% - 120px);overflow:auto}
+}
 </style>
 <style>#researchPanel{width:min(625px,96vw);max-width:96vw;max-height:94dvh;padding:0;overflow:auto}
 #researchPanel .workTop{position:sticky;top:0;z-index:1;padding:12px 16px}
@@ -454,6 +609,15 @@ dialog::backdrop{overflow:hidden}
 #warChoice button{white-space:normal}
 #rivalMarks .atWar{--nation:#ff9b94!important;background:#682439}
 .nation.atWar span:before{content:"× "}
+#delegations{max-height:min(74dvh,630px)}
+#freightPanel{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border:1px solid #886b41;background:#292d34;border-radius:6px}
+#freightPanel strong{color:#ffda86}
+#freightPanel small{display:block;color:#cddaea}
+#findDepot{padding:6px 10px;min-height:34px;color:var(--gold)}
+@media(max-width:680px){
+ #freightPanel{padding:7px;font-size:12px}
+ #delegations{max-height:none}
+}
 </style>
 </head>
 <body>
@@ -486,14 +650,23 @@ dialog::backdrop{overflow:hidden}
   <div class="hud" id="economy" hidden>
    <div>Civilians<b id="population"></b></div>
    <div><span>Treasury <small id="income"></small></span><b id="treasury"></b></div>
+   <span id="tradeSummary" hidden><span id="routeCount"></span><strong id="routeValue"></strong></span>
+   <span id="infraSummary"><i class="networkIcon"></i><span id="infraCount"></span><strong id="infraValue"></strong></span>
+   <button id="ledgerButton" aria-haspopup="dialog" aria-label="Open treasury breakdown" title="View treasury breakdown"></button>
    <span id="trainees" hidden></span>
   </div>
+  <section class="hud" id="infraPreview" aria-label="Infrastructure preview">
+   <strong><i class="networkIcon"></i>Infrastructure</strong>
+   <div><span id="infraNearby"></span><b id="infraDelta"></b></div>
+   <div id="freightPreview" hidden><span id="routePreview"></span><b id="freightDelta"></b></div>
+   <div><span>New income</span><b id="infraProjected"></b></div>
+  </section>
   <div class="hud" id="tip" hidden></div>
   <div class="hud" id="toast" role="status" hidden></div>
   <div id="management">
    <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="data:image/png;base64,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"><span>Buildings</span></button>
    <button id="strength" aria-haspopup="dialog" title="Open the barracks to train civilians" hidden>
-    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b></span><i data-i="plus"></i>
+    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b><small id="readyCount" hidden></small></span><i data-i="plus"></i>
    </button>
    <button id="research" title="Research and Production" aria-label="Research and Production" aria-haspopup="dialog" hidden><img src="data:image/png;base64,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" alt=""><span>Research</span></button>
   </div>
@@ -509,9 +682,16 @@ dialog::backdrop{overflow:hidden}
   <button id="mini" title="Go to location on minimap" aria-label="Go to location on minimap"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>View player</button></div><p id="detail"></p></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><p id="detail"></p></div>
   </div>
   <div class="actions">
+   <div id="troopShare" role="group" aria-label="Percentage of ready troops to send" hidden>
+    <button value="15">15%</button>
+    <button value="35">35%</button>
+    <button value="50">50%</button>
+    <button value="75">75%</button>
+    <button value="100">100%</button>
+   </div>
    <button id="cancel" hidden>Cancel</button>
    <button id="near" aria-expanded="false" aria-controls="frontier" hidden><i data-i="list"></i><span id="neighborCount"></span></button>
    <button id="confirm" class="gold"></button>
@@ -534,8 +714,12 @@ dialog::backdrop{overflow:hidden}
    </div>
    <div id="blueprint">
     <div id="plate"><img id="model" alt="" width="192" height="168"></div>
-    <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><p id="purpose"></p></div>
+    <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><div id="lotInfo"></div><p id="purpose"></p><small id="priceCurve"></small><div class="infraDetails"><i class="networkIcon"></i><span id="infraDesign"></span></div></div>
     <div id="buildAction">
+     <div id="savings" hidden>
+      <div><span id="savingsTotal"></span><b id="savingsTime"></b></div>
+      <progress id="savingsProgress" aria-label="Treasury toward construction price"></progress>
+     </div>
      <p role="status" id="siteStatus"></p>
      <div id="trainControls" hidden>
       <label>Civilians<input id="batch" type="number" min="1" step="1" inputmode="numeric"></label>
@@ -548,10 +732,22 @@ dialog::backdrop{overflow:hidden}
    </div>
   </div>
  </dialog>
+ <dialog id="ledger" aria-labelledby="ledgerTitle">
+  <div class="workTop"><h2 id="ledgerTitle">City economy</h2><button id="closeLedger" aria-label="Close treasury"><i data-i="close"></i></button></div>
+  <div class="ledgerBody">
+   <div class="bank"><span>Treasury</span><strong id="cashTotal"></strong></div>
+   <h3>Income per minute</h3>
+   <div><span id="taxLabel"></span><b id="taxValue"></b></div>
+   <div><span id="linkLabel"></span><b id="linkValue"></b></div>
+   <div><span id="freightLabel"></span><b id="freightValue"></b></div>
+   <div class="net"><span>Total income</span><b id="netValue"></b></div>
+   <p id="yieldHint"></p>
+  </div>
+ </dialog>
  <dialog id="researchPanel" aria-labelledby="labTitle">
   <div class="workTop">
    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAItElEQVR4Ae3Bf0hUCQLA8e/Tl1F3epxH0YtNlAHl4I1u1I5rGuVbvD26Nqg/DBYn8hIy4TAI3NyoHKUzgoXmDsI5hAFnuD/8o2CVa/e8nopGO5aU4wMZwXNZNh8Mh7LqJnle7+YtzTE7zG/Nrb39fPjJT/6/CbzhJFkxiKJrqkCKsnjNSLJikKa5idvMVR9mrvow6criNSTJiiHJikGqzv+JTIm8huYmbuO4OYzLjUGIrqmCJCsGceweHCJTIq8RSVYMQmbmc7h6/hAutxOTJCsGIbqmCkR5/+0W4/MnNwRCJFkxdE0VSIPIBpFkxSBFuqYKJDEzn8PIYD+W/FVMjpvDuNwYhOiaKhDy/tstxudPbgisg8A6SbJiVHX3UleeSzxe3xJfT32LaX5cxbQ45EHXVIEIkqwYZ+ubqTtVQzRL/iomx81hXG4npeJ+Pn9yQyCKJCuGrqkCKRLJkCQrRlV3L3XlucTT8oe/cuPPH2J669c/4+upbzHl71Mw5R22G4tDHnRNFUhiZj4H09Xzh3jguU+FvRL/mmIQomuqQIayyYAkK0ZVdy915bmEHXuxQomxRomxRomxRkDYwsDdSWqOWPE/XcW0+K9/s213EfPjKmFbC8vIebbUthycdSwHZx2BuWDb709/SDwLK9n87tRhjlfv4cK5kyw/30VgLtiWu7OobTk461gOzjokWTGWg7MOUpBNmiRZMaq6e6krzyXs2IsVogWELQzcnaTmiBX/01VMTUd/RdXbP2c8uIMVfZawrYVl5DxbalsOzjpydxa15WTtoLTMQiILK9ksrGRzvHoPF86dZPn5LgJzwbbcnUVthCwHZx2kIJs0SLJiVHX3UleeS9ixFyuYPs3aRkDYQkDYQkDYgmng7iQ1R6z4n65iKn1rK6bRJ8ts213Eij5L2NbCMnKeLbXpmioE5oJtOVk7KC2zkMzCSjYLK9kcr97DhXMnWX6+i/EnPnJ3FrUtB2cdJJFNiiRZMaq6e6krzyXs2IsVTJ9mbSOWgbuT1Byx4n+6isn/dJW//WOBsBV9lkhbC8vIebbURsj+ve/in/gnpWUWUrGwks3CSjbHq/dw4dxJlp/vIjAXbMvdWdS2HJx1EIdImry+JUy974iYah+uAUvE4/UtEU/+PoX5cZVouqYKLjfG2fpmvD0DmOpO1ZCMt2eAMJfbiUnXVIEEBFIgyYpR1d1LWO87Iqbah2sk4vf2UVr3AZG+nvqWaPPjKpEWhzzomipIsmKcrW8mUt2pGsK8PQNEc7mdhOmaKpCESAZqH66xGXRNFVxuDELO1jdj8vYMEIvL7SSSrqkCKRBJU+87Iqbah2tsBl1TBUlWDJfbSSp0TRVIQxZJSLJiVHX3spnyDtuRZMXgJV1TBULmJm4TTddUQddUQddUQddUgTQJJCHJilF4wU0m5sdV8vcpJDM/rhJtcchDJnRNFUiDSBq+/KSedC0OeUhH3mE7kUYG+0nVweqjSLJiEKJrqkAKRFL05Sf1mOwl13iVPEOXyDtsxzQy2E86Rgb7CTtYfdQgRNdUgQQEkpBkxSDEXnKNDxrexVT1m29Yj9G//4JY+rq/wOQJXMI0MtjPeh2sPopJ11SBGAQSkGTFsJdcI+yDhnd5lfq6vyCSJ3CJkcF+MuXtGcDkcjvRNVUgBoE4JFkx7CXX+KF5ApcYGewnHd6eASK53E50TRWIQSQBT+AS9pJr/BC2HwjynQAp8/YMkC6RJDyBS9hLrrFZth8IEs2Sv0osM/M5mLw9A2RKJIGRwX5MlvxVXpWZ+RxM3p4B4vmodopYth8Isl5Z/Eg98Nzngec+yYgkcbD6KJvhbH0z6/XAcx9Thb2SvK4W/N4+KkhMJAVdk3cJu7X3Mk2POwi7tfcyTY87SOTW3ss0Pe4g7NbeyzQ97sDrW8I02lBLIhMzd4il4kAlDzz3MVXYK8nrasHv7aOC1ImkwOtbIpLXt0Qkr2+JZLy+JSJ5fUusx2fjH+O4OUxeVwt+bx8VZCaLN0jT4w42msg6LDbewLTYeINkFhtvkNfVwmbxe/tIhUgKRhtqCSsV9zPaUIupVNxPmeU4qZiYucNoQy2mUnE/ow21bDS/t4+wwtEpvlNUSSJZpMm/9oj18q89Il1NjzswNT3uIJLf20dY4egUhaNTpEMkiZHBfiz5q8Ty231/ZGLmDv61RyRSKu7HNDdxm2gz8zmYvD0DZKJwdIrvFFUSqcJeSSpEokiyYpCBqu5ewjot22mdeYZptKGWjXBr72WSqbBXEo8kKwYhuqYKRBB5SZIVg5fu3Xbz3ol6XhefjX9MPBX2SlJx77ab907UI8mKQYiuqQIhIhHu3XYzNjnN2OQ0PwYut5OwsclpOh2t2KzFvHeinjCRDeL39vE/V0/i9/axXi63k3S53E4idTpaSUQkib80TrBRPqqdIp7tB/gel9tJ2O6yE8Rytr4Zk8vtJFrDmdOYZr7SsRRIxCOSwMHqo9hLrrGZXG4nqXK5nURqOHOadInE0elopfVqJxMzd0jF4pCHsINDHmKZmLlDPBUHKnG5nWSi4cxpYrEUSCQjkoR/7RGxnK1v5ur5Q6TDcXMYl9tJLH73I0wNZ06zXpYCiVSJRLFZizGNTU7T6Wil9Won8ThuDrORGs6cZj0sBRLx2KzFxCISof16F6YrFxuxWYsxdTpaMdmsxUTK+eUOMvGfrG/YaJYCiXhs1mLC2q93EU0khvbrXZiuXGzEZi3GNDY5zfdNkwlLgcRmsFmLCWu/3kU8IhGGx3yYDtnKMbVf78J05WIjNmsxprHJaeKZ+UonkqVA4lWwWYuJZWxyGpu1mLD2611EGh7zEU3gJUlWDKIcspUT6crFRt4E7de7iDQ85iOarqkCIQJRJFkxiHLIVs6baHjMRzRdUwUiCMQhyYpBlEO2ct4Ew2M+oumaKhCDQBKSrBi8wXRNFUhAIEWSrBi8QXRNFfhJcv8FuHE1LDLpvKsAAAAASUVORK5CYII=" alt="">
-   <div><h2 id="labTitle">Research and Production</h2><span id="power"></span><span id="fleet"></span></div>
+   <div><h2 id="labTitle">Research and Production</h2><span id="power"></span><span id="fleet"></span><span id="labCash"></span></div>
    <button id="closeLab" aria-label="Close lab"><i data-i="close"></i></button>
   </div>
   <div id="projects"></div>
@@ -597,7 +793,7 @@ class PixelMap {
     if (fill) this.land.fill(1, pos);
     this.cx = this.width / 2;
     this.cy = this.height / 2;
-    this.max = 32;
+    this.max = 80;
     this.resize();
   }
   resize() {
@@ -911,7 +1107,22 @@ function makeBorders(areas){
   ctx.restore();
   return step;
  }
- return {draw,shape,at};
+ // Unscaled boundary cells. Check every row, including indentations
+ // and water inside the rectangle that a corner-only test would miss.
+ function containsRect(r,x,y,w,h){
+  const [left,top,right,bottom]=r.box;
+  if(x<left||y<top||x+w>right||y+h>bottom)return false;
+  for(let j=y;j<y+h;j++){
+   const row=rows[j];
+   let end=x;
+   for(let i=0;row&&i<row.length&&end<x+w;i+=3){
+    if(row[i+2]===r.id&&row[i]<=end&&row[i+1]>end)end=row[i+1];
+   }
+   if(end<x+w)return false;
+  }
+  return true;
+ }
+ return {draw,shape,at,containsRect};
 }
 
 </script>
@@ -985,6 +1196,22 @@ function regionAt(px,py){
  return cell||all.find(r=>x>=r.box[0]&&x<r.box[2]&&y>=r.box[1]&&y<r.box[3]&&hit.isPointInPath(r.path,x,y,'evenodd'));
 }
 const borderStart=()=>Math.max(1,cam.fit*1.4);
+// Draw construction cells only on the owned portions of the visible map.
+function drawLotGrid(ctx,here,k){
+ if(!isPlacing()||k<6)return;
+ const area=new Path2D();
+ for(const r of here)if(owned.has(r.id))area.addPath(r.path);
+ ctx.save();
+ ctx.clip(area,'evenodd');
+ const {left,top,vw,vh}=cam;
+ const x0=Math.floor(-left/k),y0=Math.floor(-top/k);
+ const x1=Math.ceil((vw-left)/k),y1=Math.ceil((vh-top)/k);
+ ctx.beginPath();
+ for(let x=x0;x<=x1;x++){ctx.moveTo(x,y0);ctx.lineTo(x,y1)}
+ for(let y=y0;y<=y1;y++){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}
+ ctx.strokeStyle='#71441740';ctx.lineWidth=1/k;ctx.stroke();
+ ctx.restore();
+}
 function paint(){
  cam.draw();
  const {ctx,scale:s,left,top,vw,vh}=cam;
@@ -1018,14 +1245,19 @@ function paint(){
   mark(selected,valid?'#ffe278c9':'#ffffff33','#142c3e',w+3);
   mark(selected,null,valid?'#fff4bb':'#ecf8ff',w);
  }
+ drawLotGrid(ctx,here,k);
  ctx.restore();
+ const plan=placement?placementPlan():null;
+ const markers=buildingLayout(plan);
+ infrastructure.draw(ctx,plan,markers);
  // Prioritise the capital, current selection and frontier over neutral labels.
  const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id);
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;
  const labels=here.filter(r=>inPlay(r)||s>=2.2&&Math.sqrt(r.size)*k>88).sort((a,b)=>order(b)-order(a));
  const used=[];
- if(s>borderStart())for(const items of sites.values())for(const b of items){
-  used.push({...cam.worldToScreen(b.x,b.y),half:s,h:s-4});
+ for(const {x,y,side,partner} of markers.values()){
+  used.push({x,y,half:side/2,h:side/2});
+  if(partner)used.push({x,y:y-side/2-10,half:46,h:9});
  }
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const r of labels){
@@ -1037,7 +1269,17 @@ function paint(){
   ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px system-ui, sans-serif';
   const half=ctx.measureText(label).width/2+6;
   if(!showFlag&&r!==selected&&(Math.sqrt(r.size)*k<Math.max(52,half*1.3)||s<1.55))continue;
-  if(showFlag)flag(ctx,x,buildings?y-s-5:y,3);
+  if(showFlag){
+   // Keep the capital flag beside a crowded settlement at province zoom.
+   let pole=x,base=y;
+   for(const b of markers.values()){
+    if(Math.abs(b.x-pole-10)<b.side/2+16&&Math.abs(base-b.y-15)<b.side/2+16){
+     if(s<10)pole=Math.min(pole,b.x-b.side/2-30);
+     else base=Math.min(base,b.y-b.side/2-4);
+    }
+   }
+   flag(ctx,pole,base,3);
+  }
   const crowded=()=>used.some(b=>Math.abs(x-b.x)<b.half+half&&Math.abs(textY-b.y)<b.h+13);
   if(buildings)while(crowded()&&textY<y+s*3+20)textY+=Math.max(13,s/2);
   if(crowded())continue;
@@ -1055,8 +1297,8 @@ function paint(){
   ctx.strokeText(label,x,textY);ctx.fillText(label,x,textY);
  }
  ctx.restore();
- drawBuildings(ctx);
- positionRivals();
+ drawBuildings(ctx,plan,markers);
+ positionRivals(markers);
  const m=el('overview').getContext('2d');
  m.drawImage(cam.image,0,0,400,200);
  const a=-left/s/5,b=-top/s/5,mw=vw/s/5,mh=vh/s/5;
@@ -1075,8 +1317,8 @@ function paint(){
 const marshalSkills={
  alden:{text:'Power +20',power:20},
  vega:{text:'Training time falls from 4 to 2 seconds',seconds:2},
- soren:{text:'30 extra troops return per capture',back:30},
- shion:{text:'Power +10 · 15 extra troops return per capture',power:10,back:15},
+ soren:{text:'Save up to 30 troops per capture',back:30},
+ shion:{text:'Power +10 · Save up to 15 troops per capture',power:10,back:15},
  dario:{text:'Tank power increases by 40',tank:40},
  astra:{text:'Train up to 700 people in 3 seconds',batch:700,seconds:3},
  tarek:{text:'Extra troop capacity 500 troops · Power +5',capacity:500,power:5},
@@ -1087,7 +1329,36 @@ const marshalSkills={
 </script>
 <script>
 'use strict';
-const startingTroops=1000,captureCost=200,reinforcements=500;
+// The match and the pacing simulation use the same prices and rates.
+// "copies" counts just one owner's buildings of one type, across provinces.
+const balance=(()=>{
+ const initial=120,population=5000,captureTroops=200;
+ // At the opening 360/min, saving straight for a house takes 90 s,
+ // a mine 4 min, a factory 6 min and an airport 15 min. No timer gates.
+ const build={house:660,fort:1020,camp:1200,mine:1560,factory:2280,lab:3000,shipyard:3720,airport:5520,nuclear:7320};
+ const research={gun:[400,700,1000,1300],armor:[600],tank:[750],shipyard:[450],nuclear:[1600]};
+ const produce={armor:250,tank:120,shipyard:350,nuclear:500};
+ const factor=ordinal=>1+Math.min(5,Math.max(0,ordinal-1))*3/10;
+ const price=(id,copies)=>Math.round(build[id]*factor(copies+1));
+ const upgrade=(level,copies)=>Math.round(100*level**2*factor(copies));
+ const taxes=people=>240+Math.floor(120*Math.sqrt(people/population));
+ // No link ceiling. Doubling (links + 1) adds another 32/min locally or
+ // 24/min to each partner on a bilateral route. Settle fractional credits.
+ const bonus=links=>Math.round(3200*Math.log2(1+links))/100;
+ const freight=routes=>Math.round(2400*Math.log2(1+routes))/100;
+ const rate=(people,links,trade=0)=>taxes(people)+bonus(links)+trade;
+ function credit(cash,remainder,perMinute,seconds){
+  const amount=remainder+Math.round(perMinute*100)*seconds;
+  return [cash+Math.floor(amount/6000),amount%6000];
+ }
+ return {initial,population,build,research,produce,factor,price,upgrade,captureTroops,taxes,bonus,freight,rate,credit};
+})();
+if(typeof module!=='undefined')module.exports=balance;
+
+</script>
+<script>
+'use strict';
+const startingTroops=1000,reinforcements=500;
 let troops=startingTroops;
 const sites=new Map();
 const workshop=el('construction');
@@ -1105,7 +1376,13 @@ const structures={
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
 let site,kind,designBuilding;
-const upgradeCost=b=>100*b.level*b.level;
+function copies(id){
+ let count=0;
+ for(const buildings of sites.values())for(const b of buildings)if(b.id===id)count++;
+ return count;
+}
+const buildPrice=id=>balance.price(id,copies(id));
+const upgradeCost=b=>balance.upgrade(b.level,copies(b.id));
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
@@ -1127,6 +1404,19 @@ function showCommander(camp){
 }
 function showPrice(){
  const b=designBuilding;
+ const price=buildPrice(kind);
+ const saving=site&&treasury<price;
+ el('savings').hidden=!saving;
+ if(saving){
+  text('savingsTotal',formatCount(treasury)+' / '+formatCount(price));
+  text('savingsTime','Funds in '+savingsTime(price));
+  el('savingsProgress').max=price;el('savingsProgress').value=treasury;
+  el('savings').title='At current income of +'+formatCount(income())+'/min';
+ }
+ if(site){
+  text('construct',treasury<price?'Need '+formatCount(price-treasury)+' more':'Place '+structures[kind][0]+' · '+formatCount(price));
+  el('construct').disabled=treasury<price||kind==='shipyard'&&!tech.shipyard;
+ }
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
@@ -1141,6 +1431,7 @@ function showPrice(){
 el('upgradeSite').onclick=el('upgradeCamp').onclick=()=>{
  const b=designBuilding;
  if(!workshop.open||!b||!owned.has(site.id)||!sites.get(site.id)?.includes(b)||kind!==b.id)return;
+ settleIncome();
  if(!upgradeBuilding(b))return;
  inspected=b;
  selectDesign(kind);update();
@@ -1152,7 +1443,8 @@ for(const [id,[name,,,src]] of Object.entries(structures)){
  const img=new Image(96,84);img.alt='';img.src=src;
  sprites[id]=img;
  const caption=document.createElement('span');caption.textContent=name;
- card.append(img,caption);
+ const price=document.createElement('small');price.className='buildPrice';
+ card.append(img,caption,price);
  card.onclick=()=>selectDesign(id);
  el('catalog').append(card);
 }
@@ -1165,8 +1457,23 @@ art('trooper',(r,p)=>{
 });
 el('soldier').src=iconBank.trooper;
 
-// World texels. A single footprint drives placement, picking, preview and drawing.
-const lotSize=2;
+// Four construction cells per terrain pixel, matching the province grid.
+// The larger of two setbacks applies between their outside edges.
+const lots={
+ house:   {w:5, h:5, gap:1},
+ fort:    {w:8, h:8, gap:2},
+ camp:    {w:7, h:6, gap:2},
+ factory: {w:9, h:8, gap:2},
+ mine:    {w:9, h:6, gap:2},
+ lab:     {w:6, h:6, gap:2},
+ nuclear: {w:10,h:9, gap:3},
+ shipyard:{w:10,h:6, gap:2},
+ airport: {w:18,h:10,gap:4}
+};
+function lotLabel(id){
+ const {w,h,gap}=lots[id];
+ return w+' × '+h+' tiles · '+gap+'-tile gap';
+}
 let inspected,placement,placePointer,trainingView;
 el('buildAction').insertAdjacentHTML('beforeend',`
  <button id="airportAccess" hidden>Export resources</button>
@@ -1201,25 +1508,30 @@ function selectDesign(id){
  const items=sites.get(site?.id)||[];
  const [name,category,desc,src]=structures[id];
  const existing=inspected?.id===id?inspected:items.findLast(b=>b.id===id);
- designBuilding=existing;showPrice();
+ designBuilding=existing;showPrice();infrastructure.describe(existing);
  text('siteName',site?site.n+' · '+site.country+' · '+items.length+' Buildings':'Preview buildings before planting your flag');
  for(const b of el('catalog').children){
   const has=items.some(item=>item.id===b.dataset.type);
   b.setAttribute('aria-pressed',b.dataset.type===id);
   b.classList.toggle('built',has);
-  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' Built':''));
+  const cost=formatCount(buildPrice(b.dataset.type));
+  b.querySelector('.buildPrice').textContent=cost;
+  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' Built':'')+' · '+cost);
  }
  el('model').src=src;
- text('sector',category);
+ const count=copies(id);
+ text('sector',category+' · '+count+' owned');
+ text('priceCurve','Build ×'+balance.factor(count+1).toFixed(1)+(count?' · Upgrade ×'+balance.factor(count).toFixed(1):'')+' · Max ×2.5');
+ text('lotInfo',lotLabel(id));
  text('buildingName',name+(existing?' · LV '+existing.level:''));
  text('purpose',desc);
  text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
- text('construct',site?'Place '+name:'Choose province');
+ if(!site)text('construct','Choose province');
  el('placeMove').hidden=!existing;
  text('placeMove',inspected===existing?'Move this building':'Move last building');
  el('placeMove').onclick=()=>beginPlacement(existing);
  const locked=site&&id==='shipyard'&&!tech.shipyard;
- el('construct').disabled=!!locked;
+ if(!site)el('construct').disabled=false;
  if(locked)text('siteStatus','Research shipyards at the lab first.');
  el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
  el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
@@ -1238,20 +1550,31 @@ el('placeCancel').onclick=cancelPlacement;
 el('placeCenter').onclick=placeAtCenter;
 
 function isPlacing(){return !!placement}
+// Aim for 14 CSS pixels per tile. Keep the full lot and gap on small screens.
+function placementZoom(id){
+ const {w,h,gap}=lots[id];
+ const fit=Math.floor(Math.min((board.clientWidth-28)/(w+2*gap),(board.clientHeight-32)/(h+2*gap)));
+ return Math.min(Math.max(cam.scale,56),Math.max(4,fit)*4);
+}
 function beginPlacement(moving){
  workshop.close();
  if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
  placement={id:kind,origin:site,moving,training:trainingView};
+ placement.center=centerPlan();
+ text('placeCenter','Place at center');
+ el('placeCenter').disabled=!placement.center;
  el('game').classList.add('placeActive');
  el('placeToolbar').hidden=false;
  el('placeModel').src=structures[kind][3];
- text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:''));
+ text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:'')+' · '+lotLabel(kind));
  el('placeCenter').title='Place near the center in an empty spot in '+site.n;
  placeHint();
  el('placeCenter').focus({preventScroll:true});
- const {x,y}=moving||{x:site.x/4,y:site.y/4};
- const p=cam.worldToScreen(x,y);
- if(cam.scale<10||p.x<0||p.y<0||p.x>cam.vw||p.y>cam.vh)fly(x,y,Math.max(cam.scale,20));
+ const {x,y}=moving||placement.center?.point||{x:site.x/4,y:site.y/4};
+ const p=cam.worldToScreen(x,y),zoom=placementZoom(kind);
+ const {w,h,gap}=lots[kind];
+ const insetX=(w/2+gap)*zoom/4,insetY=(h/2+gap)*zoom/4;
+ if(cam.scale!==zoom||p.x<insetX||p.y<insetY||p.x>cam.vw-insetX||p.y>cam.vh-insetY)fly(x,y,zoom);
  else render();
 }
 function cancelPlacement(){
@@ -1262,48 +1585,78 @@ function cancelPlacement(){
  el('build').focus({preventScroll:true});
  render();
 }
-function placeHint(result){
+function placeHint(result=placementPlan()){
  const message=result?.error|| (result?.upgrade
   ?'LV '+(result.upgrade.level+1)+' · Price '+formatCount(upgradeCost(result.upgrade))+' · Owned '+formatCount(treasury)
-  :placement.moving?'Tap an empty spot in your territory to move the building.':'Tap a gold province to build. Place over the same type to upgrade.');
+  :placement.pin?(placement.moving?'Free move':'Cost '+formatCount(buildPrice(placement.id)))+' · Choose another spot or confirm here.'
+  :placement.moving?'Moving is free. Preview the income change before placing.':'Cost '+formatCount(buildPrice(placement.id))+' · Link nearby buildings for extra income.');
  const hint=el('placeHint');
  if(hint.textContent!==message)hint.textContent=message;
  hint.classList.toggle('placeError',!!result?.error);
 }
-function lotAt(point,distance,ignore){
- for(const [id,items] of sites){
-  const building=items.find(item=>item!==ignore&&Math.abs(point.x-item.x)<distance&&Math.abs(point.y-item.y)<distance);
-  if(building)return {region:regions[id],building};
+function requiredGap(a,b){return Math.max(lots[a].gap,lots[b].gap)}
+function lotAt(point){
+ for(const [id,items] of sites)for(const building of items){
+  const {w,h}=lots[building.id];
+  if(Math.abs(point.x-building.x)*8<w&&Math.abs(point.y-building.y)*8<h)return {region:regions[id],building};
+ }
+}
+function snapLot(point,id){
+ const {w,h}=lots[id];
+ return {x:(Math.round(point.x*4-w/2)+w/2)/4,y:(Math.round(point.y*4-h/2)+h/2)/4};
+}
+function lotError(region,point,id,moving){
+ const {w,h}=lots[id];
+ if(infrastructure.hubAt(point,w/8+1,h/8+1))return 'Leave room for the trade depot.';
+ if(!borders.containsRect(region,point.x*4-w/2,point.y*4-h/2,w,h))
+  return 'The whole lot must fit inside one gold province.';
+ for(const items of sites.values())for(const b of items){
+  if(b===moving)continue;
+  const other=lots[b.id],space=requiredGap(id,b.id);
+  const dx=Math.abs(point.x-b.x)*4-(w+other.w)/2;
+  const dy=Math.abs(point.y-b.y)*4-(h+other.h)/2;
+  if(Math.max(dx,dy)<space)return 'Leave a '+space+'-tile gap from the '+structures[b.id][0]+'.';
  }
 }
 function planBuilding(x,y){
- const point=cam.screenToWorld(x,y);
  if(cam.scale<=borderStart())return {error:'Zoom in to choose a location.'};
- const region=regionAt(x,y);
- if(!region||!owned.has(region.id))return {error:'Choose land in a gold province.'};
  const {id,moving}=placement;
- const target=lotAt(point,lotSize/2);
- if(!moving&&target?.building.id===id&&owned.has(target.region.id)){
-  if(maxLevel(target.building))return {error:'Barracks at maximum level.'};
-  const cost=upgradeCost(target.building);
-  if(treasury<cost)return {error:'Price '+formatCount(cost)+' · Need '+formatCount(cost-treasury)};
-  return {region:target.region,point:target.building,upgrade:target.building};
+ const cursor=cam.screenToWorld(x,y);
+ const target=moving?null:lotAt(cursor);
+ if(target?.building.id===id&&owned.has(target.region.id)){
+  const b=target.building,cost=upgradeCost(b);
+  if(maxLevel(b))return {point:b,error:'Barracks at maximum level.'};
+  if(treasury<cost)return {point:b,error:'Price '+formatCount(cost)+' · Need '+formatCount(cost-treasury)};
+  return {region:target.region,point:b,upgrade:b};
  }
- if(lotAt(point,lotSize,moving))return {error:'Another building is in the way. Choose an empty spot.'};
- return {region,point};
+ const point=snapLot(cursor,id);
+ const region=regionAt(x,y);
+ if(!region||!owned.has(region.id))return {point,error:'Choose land in a gold province.'};
+ return {region,point,error:lotError(region,point,id,moving)};
 }
-function buildingClick(x,y){
+function buildingClick(x,y,touch){
  if(placement){
   settleIncome();
   const plan=planBuilding(x,y);
+  if(touch){
+   // Touch has no hover. Keep the chosen point anchored while panning.
+   placePointer=null;
+   placement.pin=cam.screenToWorld(x,y);
+   text('placeCenter',plan.upgrade?'Upgrade here':'Confirm here');
+   el('placeCenter').disabled=!!plan.error;
+   if(plan.error)notice(plan.error);
+   render();return true;
+  }
   if(plan.error){placeHint(plan);notice(plan.error)}
   else commitBuilding(plan);
   return true;
  }
  if(cam.scale<=borderStart())return false;
- const target=lotAt(cam.screenToWorld(x,y),lotSize/2);
- if(!target||!owned.has(target.region.id))return false;
- openBuildings(false,target.region,target.building);
+ const marker=buildingAtScreen(x,y,touch);
+ if(!marker)return false;
+ if(marker.count>1)fly(marker.item.x,marker.item.y,22);
+ else if(marker.partner)openDiplomacy(marker.partner);
+ else openBuildings(false,regions[marker.region],marker.item);
  return true;
 }
 function commitBuilding({region,point,upgrade}){
@@ -1312,6 +1665,11 @@ function commitBuilding({region,point,upgrade}){
  const building=upgrade||moving||{id,level:1};
  if(upgrade){if(!upgradeBuilding(upgrade))return}
  else{
+  if(!moving){
+   const price=buildPrice(id);
+   if(treasury<price){notice('Not enough funds.');return}
+   treasury-=price;
+  }
   if(moving){
    const rest=sites.get(origin.id).filter(b=>b!==moving);
    if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
@@ -1319,6 +1677,7 @@ function commitBuilding({region,point,upgrade}){
   building.x=point.x;building.y=point.y;
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
+  infrastructure.connect(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
  cancelPlacement();
@@ -1330,80 +1689,173 @@ function commitBuilding({region,point,upgrade}){
 // The keyboard shortcut searches outward in boundary units. Never auto-upgrade.
 function placeAtCenter(){
  if(!placement)return;
- const {origin:r,moving}=placement;
+ settleIncome();
+ const plan=placement.pin?placementPlan():placement.center;
+ if(!plan||plan.error){notice(plan?.error||'No space at the center. Choose a different spot.');return}
+ const {x,y}=plan.point,zoom=placementZoom(placement.id);
+ commitBuilding(plan);
+ fly(x,y,zoom);
+}
+function centerPlan(){
+ const {origin:r,moving,id}=placement;
+ const {w,h}=lots[id];
  const [left,top,right,bottom]=r.box;
+ const center=snapLot({x:r.x/4,y:r.y/4},id);
  const maxRadius=Math.max(right-left,bottom-top);
- for(let radius=0;radius<=maxRadius;radius++){
-  for(let dy=-radius;dy<=radius;dy++){
-   const step=Math.abs(dy)===radius?1:2*radius;
-   for(let dx=-radius;dx<=radius;dx+=step){
-    const x=r.x+dx,y=r.y+dy;
-    if(x<left||x>=right||y<top||y>=bottom||!cam.isLand(x/4,y/4))continue;
-    const point={x:x/4,y:y/4};
-    if(lotAt(point,lotSize,moving)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
-    commitBuilding({region:r,point});
-    fly(point.x,point.y,Math.max(20,cam.scale));
-    return;
+ if(right-left>=w&&bottom-top>=h&&r.size>=w*h){
+  for(let radius=0;radius<=maxRadius;radius++){
+   for(let dy=-radius;dy<=radius;dy++){
+    const step=Math.abs(dy)===radius?1:2*radius;
+    for(let dx=-radius;dx<=radius;dx+=step){
+     const point={x:center.x+dx/4,y:center.y+dy/4};
+     if(lotError(r,point,id,moving))continue;
+     return {region:r,point};
+    }
    }
   }
  }
- placeHint({error:'No space at the center. Tap elsewhere or cancel.'});
+}
+function placementPlan(){
+ if(placement.pin){
+  const p=cam.worldToScreen(placement.pin.x,placement.pin.y);
+  return planBuilding(p.x,p.y);
+ }
+ if(placePointer)return planBuilding(placePointer.x,placePointer.y);
+ return placement.center||{error:'No room for this lot. Try another gold province.'};
 }
 el('map').addEventListener('pointermove',e=>{
  if(!placement||e.pointerType==='touch')return;
+ if(placement.pin){
+  placement.pin=null;
+  text('placeCenter','Place at center');
+  el('placeCenter').disabled=!placement.center;
+ }
  const rect=el('map').getBoundingClientRect();
  placePointer={x:e.clientX-rect.left,y:e.clientY-rect.top};render();
 });
 el('map').addEventListener('pointerleave',()=>{
  if(placement&&placePointer){placePointer=null;placeHint();render()}
 });
-function drawBuildings(ctx){
+// Draw in CSS pixels. A minimum readable size avoids sub-pixel sprites at
+// province zoom. Shrink close neighbors before allowing their edges to touch.
+function buildingSize(){
+ return Math.round(limit(28+cam.scale*2.3,32,112));
+}
+function buildingLayout(plan){
+ const markers=new Map();
+ if(cam.scale<=borderStart())return markers;
+ const size=buildingSize(),overview=cam.scale<5&&!placement;
+ function add(item,region,partner){
+  const {x,y}=cam.worldToScreen(item.x,item.y);
+  if(x<-size||y<-size||x>cam.vw+size||y>cam.vh+size)return;
+  const marker={item,x,y,region,partner,side:overview?32:size,count:1};
+  for(const other of markers.values()){
+   const dx=Math.abs(x-other.x),dy=Math.abs(y-other.y);
+   if(dx>=size+9||dy>=size+9)continue;
+   if(overview&&Math.max(dx,dy)<32){
+    other.count++;return;
+   }
+   // The sprite corners are transparent. Leave room for the rest of the art.
+   const spacing=Math.max(32,Math.floor(Math.max(dx,dy)+(placement?-9:.35*Math.min(dx,dy))));
+   marker.side=Math.min(marker.side,spacing);
+   other.side=Math.min(other.side,spacing);
+  }
+  markers.set(item,marker);
+ }
+ for(const [region,items] of sites)for(const b of items)add(b,region);
+ if(cam.scale>=5)for(const p of rivals)add(p.hub,p.region.id,p);
+ if(plan?.region&&!plan.upgrade)add(plan.point,plan.region.id);
+ return markers;
+}
+function buildingAtScreen(x,y,touch=false){
+ let best,distance=Infinity;
+ for(const marker of buildingLayout().values()){
+  const half=Math.max(marker.side/2,touch?22:0);
+  const dx=x-marker.x,dy=y-marker.y,d=dx*dx+dy*dy;
+  if(Math.abs(dx)<=half&&Math.abs(dy)<=half&&d<distance){
+   best=marker;distance=d;
+  }
+ }
+ return best;
+}
+function drawBuildings(ctx,result,markers){
  if(cam.scale<=borderStart()&&!placement)return;
- const side=lotSize*cam.scale;
+ const cell=cam.scale/4;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.textAlign='center';ctx.textBaseline='middle';
- function drawLot({x,y},id,level,preview){
-  const left=x-side/2,top=y-side/2;
-  if(left>=cam.vw||top>=cam.vh||left+side<0||top+side<0)return;
+ function drawLot({x,y,side,count,partner},id,level,preview){
+  const lot=lots[id],exact=placement&&!partner;
+  const w=exact?lot.w*cell:side,h=exact?lot.h*cell:side;
+  const left=x-w/2,top=y-h/2;
+  if(left>=cam.vw||top>=cam.vh||left+w<0||top+h<0)return;
   const sprite=sprites[id];
-  if(preview){
-   ctx.fillStyle=preview.error?'#ee474c80':preview.upgrade?'#ffce5288':'#39eaaca1';
-   ctx.fillRect(left,top,side,side);
+  const width=Math.min(w,h*8/7),height=width*7/8;
+  // Keep the pixel art proportional. Extend the apron under the airport.
+  if(exact&&id==='airport'){
+   ctx.fillStyle='#283949';ctx.fillRect(left,top+h*.53,w,h*.37);
+   ctx.fillStyle='#708397';ctx.fillRect(left+cell*.3,top+h*.58,w-cell*.6,h*.26);
+   ctx.fillStyle='#fff0ae';
+   for(let i=0;i<lots[id].w/2;i++)ctx.fillRect(left+(i*2+.5)*cell,top+h*.69,cell,Math.max(1,cell*.22));
   }
-  if(sprite.naturalWidth)ctx.drawImage(sprite,left,top,side,side*7/8);
-  if(side>=17){
-   const compact=side<35;
-   const h=compact?11:15,w=compact?16:Math.min(side,42);
-   ctx.fillStyle='#102638';ctx.fillRect(x-w/2,top+side-h,w,h);
-   ctx.fillStyle=level>1?'#ffda71':'#fff7e4';
+  if(sprite.naturalWidth)ctx.drawImage(sprite,x-width/2,top,width,height);
+  const group=count>1;
+  if(group||level>1||h>=30){
+   const compact=w<42||h<35;
+   const lh=compact?12:15,lw=compact?(group?27:18):42;
+   ctx.fillStyle='#102638';ctx.fillRect(x-lw/2,top+h-lh,lw,lh);
+   ctx.fillStyle=group||level>1?'#ffda71':'#fff7e4';
    ctx.font='bold '+(compact?10:12)+'px monospace';
-   ctx.fillText((compact?'':'LV ')+level,x,top+side-h/2+1,w-2);
+   ctx.fillText(group?'×'+count:(compact?'':'LV ')+level,x,top+h-lh/2+1,lw-2);
   }
   if(preview){
+   ctx.fillStyle=preview.error?'#eb36465c':preview.upgrade?'#ffc5364a':'#2de7ac40';
+   ctx.fillRect(left,top,w,h);
    ctx.lineWidth=2;
-   ctx.strokeStyle=preview.error?'#ee474c':preview.upgrade?'#ffda52':'#046852';
-   ctx.strokeRect(left+1,top+1,side-2,side-2);
+   ctx.strokeStyle=preview.error?'#e3283c':preview.upgrade?'#ffda52':'#046852';
+   ctx.strokeRect(left+1,top+1,w-2,h-2);
   }
  }
  if(cam.scale>borderStart()){
-  for(const items of sites.values())for(const b of items){
-   ctx.globalAlpha=placement?.moving===b ? .4 : 1;
-   const pos=cam.worldToScreen(b.x,b.y);
-   drawLot(pos,b.id,b.level);
-   if(placement&&!placement.moving&&placement.id===b.id&&side>=30){
-    const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
-    ctx.fillStyle='#102638';ctx.fillRect(pos.x-side/2,pos.y-side/2,side,15);
-    ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
-    ctx.font='bold 12px monospace';ctx.fillText(price,pos.x,pos.y-side/2+8,side-2);
+  // Draw setbacks below all sprites in a single pass so overlaps stay legible.
+  if(placement){
+   ctx.beginPath();
+   for(const items of sites.values())for(const b of items){
+    if(placement.moving===b)continue;
+    const pos=cam.worldToScreen(b.x,b.y),pad=requiredGap(b.id,placement.id);
+    const w=(lots[b.id].w+2*pad)*cell,h=(lots[b.id].h+2*pad)*cell;
+    ctx.rect(pos.x-w/2,pos.y-h/2,w,h);
    }
+   ctx.fillStyle='#84372038';ctx.fill();
+   ctx.strokeStyle='#843720';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);
   }
  }
- if(placement&&placePointer){
-  const result=planBuilding(placePointer.x,placePointer.y);
+ const ordered=[...markers.values()].sort((a,b)=>a.y-b.y);
+ for(const marker of ordered){
+  const {item:b,x,y,side,partner}=marker;
+  if(b===result?.point)continue;
+  ctx.globalAlpha=placement?.moving===b ? .4 : 1;
+  drawLot(marker,b.id,b.level||1);
+  if(partner){
+   const title=partner.region.cc+(side<48?'':partner.war?' · Closed':' · Trade');
+   ctx.font='bold 12px monospace';
+   const w=ctx.measureText(title).width+12;
+   ctx.fillStyle='#152939';ctx.fillRect(x-w/2,y-side/2-19,w,18);
+   ctx.fillStyle=partner.war?'#ff9b82':'#ffe28a';ctx.fillText(title,x,y-side/2-10);
+  }else if(placement&&!placement.moving&&placement.id===b.id){
+   const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
+   const w=lots[b.id].w*cell,top=y-lots[b.id].h*cell/2;
+   ctx.fillStyle='#102638';ctx.fillRect(x-w/2,top,w,15);
+   ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
+   ctx.font='bold 12px monospace';ctx.fillText(price,x,top+8,w-2);
+  }
+ }
+ if(placement){
   placeHint(result);
-  if(cam.scale>borderStart()){
-   const p=result.upgrade?cam.worldToScreen(result.point.x,result.point.y):placePointer;
+  if(placement.pin)el('placeCenter').disabled=!!result.error;
+  const point=result.point||placement.pin;
+  const p=point?cam.worldToScreen(point.x,point.y):placePointer;
+  if(p&&cam.scale>borderStart()){
    ctx.globalAlpha=result.error ? .6 : .9;
-   drawLot(p,placement.id,result.upgrade?result.upgrade.level+1:placement.moving?.level||1,result);
+   drawLot(markers.get(point)||{...p,side:buildingSize()},placement.id,result.upgrade?result.upgrade.level+1:placement.moving?.level||1,result);
   }
  }
  ctx.restore();
@@ -1412,9 +1864,235 @@ function drawBuildings(ctx){
 </script>
 <script>
 'use strict';
+// All building centers use world coordinates. The economy and the map share
+// this graph, with one undirected edge per pair, even across province borders.
+const infrastructure=(()=>{
+ const depotSize=2,radius=8;
+ let edges=[];
+ const lanes=[];
+ const links=()=>edges.length;
+ const bonus=()=>balance.bonus(links());
+ const touchesRadius=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2<=radius**2;
+ const routes=()=>rivals.reduce((sum,p)=>sum+(p.war?0:p.routes.size),0);
+ const freight=()=>rivals.reduce((sum,p)=>sum+(p.war?0:balance.freight(p.routes.size)),0);
+ const hubAt=(point,dx=depotSize/2,dy=dx)=>rivals.find(p=>Math.abs(p.hub.x-point.x)<dx&&Math.abs(p.hub.y-point.y)<dy);
+ function register(p,index){
+  Object.assign(p,{routes:new Set(),treasury:balance.initial,receipts:0,carry:0});
+  relocate(p,['factory','mine','airport'][index%3]);
+ }
+ function relocate(p,id=p.hub.id){
+  const r=p.region;
+  // Put the depot just inside the boundary facing the capital. All checks
+  // use the actual land mask and province, even for narrow coastal regions.
+  const hub={id,x:r.x/4,y:r.y/4};
+  const dx=capital.x-r.x,dy=capital.y-r.y,len=Math.hypot(dx,dy);
+  const extent=Math.hypot(r.box[2]-r.box[0],r.box[3]-r.box[1]);
+  let edge;
+  for(let d=Math.min(len,extent);d>0;d-=2){
+   const x=r.x+dx*d/len,y=r.y+dy*d/len;
+   if(!cam.isLand(x/4,y/4)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
+   if(hubAt({x:x/4,y:y/4},depotSize))continue;
+   if(!edge)edge={x:x/4,y:y/4};
+   // Leave space for the sprite and for construction at a small capital.
+   if(Math.abs(capital.x-x)<depotSize*4&&Math.abs(capital.y-y)<depotSize*4)continue;
+   hub.x=x/4;hub.y=y/4;
+   if(Math.hypot(hub.x-edge.x,hub.y-edge.y)>=depotSize/2)break;
+  }
+  p.hub=hub;
+  p.routes.clear();
+  if(!p.war)for(const building of nearby(hub))p.routes.add(building);
+ }
+ function payPartners(ticks){
+  for(const p of rivals){
+   const rate=p.war?0:balance.freight(p.routes.size);
+   const [earned,carry]=balance.credit(0,p.carry,rate,ticks);
+   p.treasury+=earned;p.receipts+=earned;p.carry=carry;
+  }
+  diplomacy.showFreight();
+ }
+ const touches=([a,b],item)=>a===item||b===item;
+ const degree=item=>edges.reduce((n,pair)=>n+Number(touches(pair,item)),0);
+ function nearby(point,ignore){
+  const found=[];
+  for(const [region,items] of sites){
+   if(!owned.has(region))continue;
+   for(const b of items){
+    if(b!==ignore&&touchesRadius(b,point))found.push(b);
+   }
+  }
+  return found;
+ }
+ function connect(building){
+  for(const p of rivals){
+   p.routes.delete(building);
+   if(!p.war&&touchesRadius(building,p.hub))p.routes.add(building);
+  }
+  edges=edges.filter(pair=>!touches(pair,building));
+  for(const other of nearby(building,building))edges.push([building,other]);
+ }
+ function clear(){edges=[];lanes.length=0}
+ const count=n=>formatCount(n)+(n===1?' link':' links');
+ const perMinute=n=>(n<0?'−':'+')+formatCount(Math.abs(n))+'/min';
+ function summary(){
+  text('infraCount',count(edges.length));
+  text('infraValue',perMinute(bonus()));
+  const n=routes();
+  el('tradeSummary').hidden=!n;
+  text('routeCount',n+(n===1?' route':' routes'));
+  text('routeValue',perMinute(freight()));
+ }
+ function describe(b){
+  const n=b?degree(b):0;
+  const marginal=balance.bonus(links()+1)-bonus();
+  const partners=rivals.filter(p=>!p.war&&p.routes.has(b)).map(p=>p.region.cc);
+  text('infraDesign',b?count(n)+' · '+perMinute(bonus()-balance.bonus(links()-n))+(partners.length?' · Freight '+partners.join(', '):''):'Next link '+perMinute(marginal));
+ }
+ // Compare the proposed links with those that would be removed by a move.
+ function preview(plan){
+  if(!plan||plan.error)return null;
+  const item=plan.upgrade||placement.moving;
+  const neighbors=nearby(plan.point,item);
+  const next=links()+neighbors.length-(item?degree(item):0);
+  const people=civilians+(placement.id==='house'&&!placement.moving?250:0);
+  const partners=[];
+  let change=0,lost=false;
+  for(const p of rivals){
+   if(p.war)continue;
+   const inRange=touchesRadius(p.hub,plan.point);
+   if(inRange)partners.push(p);
+   const diff=Number(inRange)-Number(p.routes.has(item));
+   if(diff<0)lost=true;
+   if(diff)change+=balance.freight(p.routes.size+diff)-balance.freight(p.routes.size);
+  }
+  return {neighbors,partners,change,lost,delta:balance.bonus(next)-bonus(),total:balance.rate(people,next,freight()+change)};
+ }
+ function showPreview(plan){
+  const info=preview(plan);
+  const panel=el('infraPreview');
+  const n=info?.neighbors.length||0;
+  const message=info?count(n):'Unavailable';
+  const change=info?perMinute(info.delta):'—';
+  const projected=info?perMinute(info.total):'—';
+  if(el('infraDelta').textContent!==change)text('infraDelta',change);
+  if(el('infraProjected').textContent!==projected)text('infraProjected',projected);
+  if(el('infraNearby').textContent!==message)text('infraNearby',message);
+  el('freightPreview').hidden=!info||(!info.partners.length&&!info.change);
+  if(!el('freightPreview').hidden){
+   const codes=info.partners.map(p=>p.region.cc);
+   text('routePreview',info.lost?'Net freight':codes.length===1?codes[0]+' · each':codes.length+' partners');
+   text('freightDelta',perMinute(info.change));
+  }
+  panel.classList.toggle('loss',!!info&&info.delta<0);
+  return info;
+ }
+ // Animate parcels on the existing moving-unit layer. The map and graph
+ // stay cached even when several freight lanes are in view.
+ function drawParcels(ctx,now){
+  const phase=still.matches ? .25 : now/4400%1;
+  for(const {hub,to,pad} of lanes){
+   for(const u of [phase,1-phase]){
+    const t=pad+u*(1-2*pad);
+    const x=Math.round(hub.x+(to.x-hub.x)*t),y=Math.round(hub.y+(to.y-hub.y)*t);
+    ctx.fillStyle='#482d28';ctx.fillRect(x-5,y-5,10,10);
+    ctx.fillStyle='#fff5a9';ctx.fillRect(x-3,y-3,6,6);
+   }
+  }
+  return lanes.length>0&&!still.matches;
+ }
+ function draw(ctx,plan,markers){
+  if(lanes.length)requestMarchFrame();
+  lanes.length=0;
+  const info=placement&&showPreview(plan);
+  if(cam.scale<=borderStart()||(!placement&&cam.scale<5))return;
+  const {scale:s,vw,vh}=cam,r=radius*s;
+  const pos=p=>cam.worldToScreen(p.x,p.y);
+  const visible=p=>p.x>=-r&&p.x<vw+r&&p.y>=-r&&p.y<vh+r;
+  const stroke=(color,w,dash=[])=>{
+   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.stroke();
+  };
+  const route=(a,b)=>{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)};
+  ctx.save();
+  ctx.lineCap='round';
+  const moving=placement?.moving;
+  const point=info&&pos(plan.point);
+  if(point){
+   ctx.beginPath();ctx.arc(point.x,point.y,r,0,2*Math.PI);
+   ctx.fillStyle='#0b9a8840';ctx.fill();
+   stroke('#093f49df',4);
+   stroke('#96ffe2',2,[9,6]);
+  }
+  // Draw all active routes in one path. Never draw a moved building twice.
+  ctx.beginPath();
+  for(const pair of edges){
+   if(info&&moving&&touches(pair,moving))continue;
+   const a=pos(pair[0]);if(visible(a))route(a,pos(pair[1]));
+  }
+  const width=limit(s*.28,2,7);
+  stroke('#153849cc',width);
+  stroke('#54dbc3',width*.49);
+  if(point){
+   ctx.beginPath();
+   for(const b of info.neighbors)route(point,pos(b));
+   stroke('#073e4d',width+1);
+   stroke('#bcffed',Math.max(2,width*.55),[7,5]);
+   for(const b of info.neighbors){
+    const p=pos(b),pad=(markers.get(b)?.side||buildingSize())/2+2;
+    ctx.beginPath();ctx.rect(p.x-pad,p.y-pad,pad*2,pad*2);
+    stroke('#163b48',4);stroke('#8bffe0',2);
+   }
+  }
+  // Gold is reserved for freight. Two moving parcels show two-way flow.
+  for(const p of rivals){
+   if(p.war)continue;
+   const hub=pos(p.hub);
+   if(!visible(hub))continue;
+   const lane=(item,draft)=>{
+    const to=pos(item);
+    ctx.beginPath();route(hub,to);
+    stroke('#503525',width+2);stroke('#ffbb3f',width);
+    stroke('#fff4bb',Math.max(1,width*.45),draft?[6,5]:[]);
+    if(s<10||Math.max(hub.x,to.x)<0||Math.min(hub.x,to.x)>vw||
+       Math.max(hub.y,to.y)<0||Math.min(hub.y,to.y)>vh)return;
+    const half=Math.max(markers.get(item)?.side||0,markers.get(p.hub)?.side||0)/2;
+    const pad=(half+5)/Math.max(Math.abs(hub.x-to.x),Math.abs(hub.y-to.y));
+    if(pad<.5){lanes.push({hub,to,pad});requestMarchFrame()}
+   };
+   for(const b of p.routes)if(!info||moving!==b)lane(b,false);
+   if(!plan?.upgrade&&info?.partners.includes(p))lane(plan.point,true);
+  }
+  ctx.restore();
+ }
+ return {register,relocate,hubAt,routes,freight,payPartners,links,bonus,connect,clear,summary,describe,draw,drawParcels,preview,radius};
+})();
+
+</script>
+<script>
+'use strict';
 let civilians=0,treasury=0,training,incomeClock,lastIncome;
 const formatCount=n=>n.toLocaleString('en-US');
-const income=()=>Math.floor(civilians/100);
+let remainder=0;
+const income=()=>balance.rate(civilians,infrastructure.links(),infrastructure.freight());
+const ledger=el('ledger');
+el('ledgerButton').onclick=()=>{showLedger();ledger.showModal()};
+el('closeLedger').onclick=()=>ledger.close();
+// Match the one-second treasury ticks, including the fractional credit carried forward.
+function savingsTime(cost){
+ const seconds=Math.max(0,Math.ceil(((cost-treasury)*6000-remainder)/Math.round(income()*100)));
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function showLedger(){
+ const links=infrastructure.links(),extra=infrastructure.bonus();
+ text('cashTotal',formatCount(treasury));
+ text('taxLabel',formatCount(civilians)+' civilians');
+ text('taxValue','+'+balance.taxes(civilians));
+ text('linkLabel','Infrastructure · '+links+(links===1?' link':' links'));
+ text('linkValue','+'+formatCount(extra));
+ const routes=infrastructure.routes();
+ text('freightLabel','International freight · '+routes+(routes===1?' route':' routes'));
+ text('freightValue','+'+formatCount(infrastructure.freight()));
+ text('netValue','+'+formatCount(income()));
+ text('yieldHint','Next local link +'+formatCount(balance.bonus(links+1)-extra)+'/min. Links have no limit. Gold routes pay both countries. Open Diplomacy to locate partner depots.');
+}
 function troopLimit(){
  let capacity=startingTroops+(skill.capacity||0);
  for(const items of sites.values())for(const b of items)if(b.id==='camp')capacity+=500*b.level;
@@ -1423,16 +2101,21 @@ function troopLimit(){
 function updateEconomy(){
  el('economy').hidden=!capital;
  if(!capital)return;
+ infrastructure.summary();
  text('population',formatCount(civilians));
  text('treasury',formatCount(treasury));
- text('income','+'+formatCount(income())+'/s');
+ text('income','+'+formatCount(income())+'/min');
+ if(ledger.open)showLedger();
  el('trainees').hidden=!training;
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
 function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
  if(ticks>0){
-  treasury+=ticks*income();lastIncome+=ticks*1000;
+  [treasury,remainder]=balance.credit(treasury,remainder,income(),ticks);
+  infrastructure.payPartners(ticks);
+  lastIncome+=ticks*1000;
+  if(lab.open&&!project)showProjects();
   if(workshop.open)showPrice();
   if(isPlacing())render();
  }
@@ -1447,31 +2130,33 @@ function settleIncome(){
 function settleProvince(){
  if(owned.size===1){
   lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
-  civilians=5000;treasury=1000;
+  civilians=balance.population;treasury=balance.initial;remainder=0;
  }else{
-  settleIncome();civilians+=500;
+  civilians+=500;
  }
 }
 function clearEconomy(){
+ infrastructure.clear();ledger.close();remainder=0;
  clearInterval(incomeClock);training=null;civilians=treasury=0;
 }
 const batch=el('batch');
 function showTraining(visible){
  el('trainControls').hidden=!visible;
  if(!visible)return;
- const max=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
- batch.max=max;batch.value=Math.max(0,max);
- batch.disabled=!!training||max<1;
- updateBatch();
+ updateBatch(true);
 }
-function updateBatch(){
+function updateBatch(reset=false){
+ const max=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
+ batch.max=max;
+ if(reset)batch.value=Math.max(0,max);
+ batch.disabled=!!training||max<1;
  const n=batch.valueAsNumber;
- const valid=Number.isSafeInteger(n)&&n>0&&n<=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
+ const valid=Number.isSafeInteger(n)&&n>0&&n<=max;
  text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Civilians '+formatCount(civilians));
  text('placeRecruit',training?'Training '+training.count+' people':!civilians?'No civilians':troops>=troopLimit()?'Barracks full':valid?'Train '+n+' people · '+(skill.seconds||4)+' s':'Enter 1 to '+batch.max+' people');
  el('placeRecruit').disabled=!!training||!valid;
 }
-batch.oninput=updateBatch;
+batch.oninput=()=>updateBatch();
 el('placeRecruit').onclick=()=>{
  if(!workshop.open||kind!=='camp'||!owned.has(site?.id)||!sites.get(site.id)?.some(b=>b.id==='camp'))return;
  updateBatch();if(el('placeRecruit').disabled)return;
@@ -1560,7 +2245,8 @@ function populateRivals(){
  el('rivalMarks').replaceChildren();
  const names=['Cedar','Mango','Quartz','Orion','Seabird','Violet','Sora','Nova'];
  const colors=['#fa7876','#ec9a47','#76b5ff','#ad94ff','#43d5c7','#f08acd','#a2d851','#efbf62'];
- const byDistance=all.slice().sort((a,b)=>distance(a,capital)-distance(b,capital));
+ // Prefer adjacent foreign provinces so trade can start at the border.
+ const byDistance=all.slice().sort((a,b)=>Number(capital.adj.includes(b.id))-Number(capital.adj.includes(a.id))||distance(a,capital)-distance(b,capital));
  const taken=new Set([capital.cc]);
  const nearby=byDistance.filter(r=>{
   if(taken.has(r.cc)||!r.adj.length)return false;
@@ -1570,10 +2256,17 @@ function populateRivals(){
   if(nearby.length>=names.length)break;
   if(cc!==capital.cc&&!nearby.some(r=>r.cc===cc))nearby.push(countries.get(cc).items[0]);
  }
+ // Fill the remaining seats with one simulated partner per country.
+ const included=new Set([capital.cc,...nearby.map(r=>r.cc)]);
+ for(const r of byDistance){
+  if(nearby.length>=49)break;
+  if(!included.has(r.cc)){included.add(r.cc);nearby.push(r)}
+ }
  nearby.forEach((region,i)=>{
-  const interval=45000+i*1000;
-  const player={id:region.id,region,provinces:new Set([region.id]),name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
-   interval,nextTurn:interval,power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-i*20,fuel:140+i*22}};
+  const interval=i<names.length?45000+i*1000:Infinity;
+  const player={id:region.id,region,provinces:new Set([region.id]),interval,nextTurn:interval,name:names[i]||region.cc+' Guild',color:colors[i%8],pm:leaders[i%8],marshal:leaders[i%8+8],
+   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-(i%8)*20,fuel:140+i*22}};
+  infrastructure.register(player,i);
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -1581,6 +2274,7 @@ function populateRivals(){
   pin.innerHTML=icon('flag')+'<span></span>';
   pin.querySelector('span').textContent=player.name;
   pin.onclick=()=>openDiplomacy(player);
+  player.pin=pin;
   el('rivalMarks').append(pin);
  });
 }
@@ -1628,13 +2322,15 @@ function openDiplomacy(p){
 }
 el('players').onclick=()=>openDiplomacy();
 el('inspect').onclick=()=>openDiplomacy(rivalAt(selected));
-function positionRivals(){
+function positionRivals(markers){
  const used=[];
- for(const p of rivals){
-  const pin=el('rivalMarks').querySelector('[data-rival="'+p.id+'"]');
+ for(const [index,p] of rivals.entries()){
+  const pin=p.pin;
   const {x,y}=cam.worldToScreen(p.region.x/4,p.region.y/4);
   const near=cam.scale>=4;
-  pin.hidden=isPlacing()||x<9||x>cam.vw-9||y<(near?45:26)||y>cam.vh+15||
+  const depot=markers.get(p.hub);
+  const atDepot=depot&&Math.abs(x-depot.x)<depot.side/2+48&&Math.abs(y-depot.y)<depot.side/2+50;
+  pin.hidden=atDepot||isPlacing()||(cam.scale<2&&index>=8)||x<9||x>cam.vw-9||y<(near?45:26)||y>cam.vh+15||
     used.some(q=>Math.abs(q.x-x)<(near?85:26)&&Math.abs(q.y-y)<36);
   if(pin.hidden)continue;
   used.push({x,y});
@@ -1649,12 +2345,13 @@ function removeRival(r){
  const player=rivalAt(r);
  if(!player)return;
  player.provinces.delete(r.id);
- const pin=el('rivalMarks').querySelector('[data-rival="'+player.id+'"]');
+ const pin=player.pin;
  if(!player.provinces.size){
   rivals.splice(rivals.indexOf(player),1);
   pin.remove();
  }else if(player.region.id===r.id){
   player.region=regions[player.provinces.values().next().value];
+  infrastructure.relocate(player);
   pin.setAttribute('aria-label','View player '+player.name+' · '+player.region.n);
  }
  diplomacy.refresh();
@@ -1692,6 +2389,10 @@ const diplomacy=(()=>{
      <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
      <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
     </div>
+    <div id="freightPanel">
+     <div><strong id="freightStatus"></strong><small id="partnerBalance"></small></div>
+     <button id="findDepot">View depot</button>
+    </div>
     <table aria-label="Resources on both sides">
      <thead><tr><th scope="col">Stock</th>
       <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>Food</th>
@@ -1711,7 +2412,7 @@ const diplomacy=(()=>{
     </div>
     <div id="warChoice" hidden>
      <strong id="warTarget"></strong>
-     <span>Alliances, trades and exports with this player will be unavailable for the rest of the round.</span>
+     <span>Freight, alliances, trades and exports with this player will be unavailable for the rest of the round.</span>
      <button id="warCancel">Cancel</button><button id="warConfirm">Confirm declaration</button>
     </div>
     <form id="tradeForm" novalidate hidden>
@@ -1745,7 +2446,7 @@ const diplomacy=(()=>{
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
-  current.war=true;
+  settleIncome();current.war=true;current.routes.clear();
   publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
   showWar(false);showRelations();update();
   status('War declared on '+current.name+'.');
@@ -1773,8 +2474,21 @@ const diplomacy=(()=>{
    theirs[i+1].textContent=fmt(current.stock[key]);
   });
  }
+ function showFreight(){
+  if(!panel.open||!active(current))return;
+  const p=current,n=p.routes.size;
+  get('freightStatus').textContent=p.war?'Freight suspended':n?n+(n===1?' route':' routes')+' · +'+fmt(balance.freight(n))+'/min each':'Connect a building to this depot';
+  get('partnerBalance').textContent=p.region.cc+' treasury '+fmt(p.treasury)+' · Freight earned '+fmt(p.receipts);
+ }
+ get('findDepot').onclick=()=>{
+  const p=current;
+  if(!active(p))return;
+  panel.close();fly(p.hub.x,p.hub.y,Math.min(28,cam.vw/19));
+  notice(p.region.country+' · '+(p.war?'Trade closed':'Build within range on your land'));
+ };
  function showRelations(){
   get('playerRegion').textContent=current.region.n+' · '+current.region.country+' · '+provinceCount(current.provinces.size);
+  showFreight();
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.querySelector('b').textContent=p.name+' · '+p.provinces.size;
@@ -1922,7 +2636,7 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset,updateScores(){if(panel.open&&current)showRelations()}};
+ return {open,refresh,reset,showFreight,updateScores(){if(panel.open&&current)showRelations()}};
 })();
 
 </script>
@@ -1931,7 +2645,7 @@ const diplomacy=(()=>{
 const tech={gun:0,armor:0,tank:0,nuclear:0,shipyard:0,equipped:0,tanks:0,stockpile:0,ships:0};
 const projects={
  gun:['Infantry',()=> 'Power '+(10+(skill.gun||0))+' per level · Faster captures','lab',4],
- armor:['Armor','Return 40 troops after capture','camp',1,'equipped','Produce armor'],
+ armor:['Armor','Save up to 40 troops per capture','camp',1,'equipped','Produce armor'],
  tank:['Tank',()=> 'Power '+(25+(skill.tank||0))+' · Cost 1 per capture','factory',1,'tanks','Produce tank'],
  shipyard:['Shipyard','Transport troops between coastal provinces.','shipyard',1,'ships','Build ship'],
  nuclear:['Nuclear','Unlock production for your stockpile.','nuclear',1,'stockpile','Produce nuclear unit']
@@ -1966,7 +2680,11 @@ for(const [id,[name,,building]] of Object.entries(projects)){
  row.lastChild.onclick=()=>startProject(id);
  el('projects').append(row);
 }
+function projectCost(id){
+  return balance.research[id][tech[id]]??balance.produce[id];
+}
 function showProjects(){
+ text('labCash','Treasury '+formatCount(treasury));
  text('power','Power '+attackPower());
  text('fleet','Ships ready '+tech.ships);
  for(const b of lab.querySelectorAll('[data-project]')){
@@ -1981,7 +2699,9 @@ function showProjects(){
   desc.classList.toggle('unlocked',!!tech[id]);
   b.textContent=complete?'Complete':needs?'Build '+structures[building][0]:done?produce:id==='gun'?'Research level '+(tech.gun+1):'Research';
   b.classList.toggle('gold',!done);
-  b.disabled=!!complete||!!project;
+  const cost=projectCost(id);
+  if(!complete&&!needs)desc.textContent+=' · Cost '+formatCount(cost);
+  b.disabled=!!complete||!!project||(!needs&&cost>treasury);
  }
  if(!project)text('labStatus','Run one project at a time. · You can close this window while waiting.');
  el('labProgress').hidden=!project;
@@ -1993,6 +2713,10 @@ function startProject(id){
  if(make&&!hasBuilding(building)){
   lab.close();openBuildings();selectDesign(building);return;
  }
+ settleIncome();
+ const cost=projectCost(id);
+ if(treasury<cost)return;
+ treasury-=cost;updateEconomy();
  const duration=make?2000:3000+(id==='gun'?tech.gun*1000:0);
  const label=make?produce:'Research '+name+(id==='gun'?' Level '+(tech.gun+1):'');
  const start=performance.now();
@@ -2087,6 +2811,27 @@ soldiers.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABACAYAAAD1Xam+
 const captureTime=(r,sea=false)=>100000/attackPower(sea)*(3+2.5*Math.log2(1+r.km/5000));
 const voyageTime=()=>1000*(skill.voyage||5);
 const timeLabel=r=>((front.has(r.id)?captureTime(r):captureTime(r,true)+voyageTime())/1000).toFixed(1)+' s';
+// Neutral parties stay on the roster while away, but cannot be sent twice.
+function readyTroops(){
+ let ready=troops;
+ for(const m of missions.values())if(m.neutral)ready-=m.remaining;
+ return ready;
+}
+const returnBonus=()=>(tech.equipped?40:0)+(skill.back||0);
+// Scale with the span of the province: 10,000 km² needs 100 troops.
+const minimumTroops=r=>Math.ceil(Math.sqrt(r.km));
+function lossRange(r,sent,sea=false){
+ const need=minimumTroops(r);
+ if(sent<need)return null;
+ // A thin party has more ground to cover per person. A very large one
+ // carries its own overhead. The lowest expected loss is near 3x the minimum.
+ const exposure=need*(.18+.20*need/sent)+.025*sent;
+ const base=exposure*Math.sqrt(100/attackPower(sea));
+ // Protection has diminishing returns so small journeys still have a cost.
+ const expected=base*base/(base+returnBonus());
+ const low=Math.max(1,Math.floor(expected*.88));
+ return {low,high:Math.min(sent-1,Math.max(low+1,Math.ceil(expected*1.12)))};
+}
 let marchFrame;
 function follow({from,to,route,start,sailingTime}){
  if(route){
@@ -2098,7 +2843,9 @@ function follow({from,to,route,start,sailingTime}){
  const s=Math.min(cam.max,cam.vw*2.25/Math.max(1,Math.abs(from.x-to.x)),cam.vh*2/Math.max(1,Math.abs(from.y-to.y)));
  fly((from.x+to.x)/8,(from.y+to.y)/8,s);
 }
-function dispatch(to){
+function dispatch(to,sent){
+ if(!Number.isSafeInteger(sent)||sent>readyTroops())return false;
+ if(sent<minimumTroops(to)){notice('At least '+formatCount(minimumTroops(to))+' troops needed');return false}
  const sea=!front.has(to.id);
  const from=sea?portOfDeparture():to.adj.filter(id=>owned.has(id)).map(id=>regions[id]).sort((a,b)=>distance(a,to)-distance(b,to))[0];
  const route=sea?seaRoute(from.port,to.port):null;
@@ -2109,16 +2856,24 @@ function dispatch(to){
  card.querySelector('strong').textContent=to.n;
  card.title='View route from '+from.n+'  to '+to.n;
  const sailingTime=sea?voyageTime():0;
- const back=(tech.equipped?40:0)+(skill.back||0);
- const m={from,to,card,route,sailingTime,back,start:performance.now(),duration:captureTime(to,sea)+sailingTime};
+ const landMs=captureTime(to,sea),neutral=!rivalAt(to);
+ // Roll once per successful dispatch, never when redrawing the preview.
+ const range=neutral?lossRange(to,sent,sea):null;
+ const losses=range?range.low+Math.floor(Math.random()*(range.high-range.low+1)):0;
+ const m={from,to,card,route,sailingTime,neutral,start:performance.now(),duration:landMs+sailingTime,
+  sent,remaining:sent,losses,back:neutral?0:Math.min(sent,returnBonus())};
+ if(!neutral)troops-=sent;
  if(sea)tech.ships--;
  if(tech.tanks)tech.tanks--;
  missions.set(to.id,m);
  card.onclick=()=>follow(m);
  el('operations').prepend(card);
  follow(m);
- if(!marchFrame)marchFrame=requestAnimationFrame(tickMarch);
+ requestMarchFrame();
  return true;
+}
+function requestMarchFrame(){
+ if(!marchFrame)marchFrame=requestAnimationFrame(tickMarch);
 }
 function clearMissions(){
  cancelAnimationFrame(marchFrame);marchFrame=null;
@@ -2129,13 +2884,17 @@ function clearMissions(){
 function settleCaptures(cutoff){
  for(const [id,m] of missions){
   if(m.start+m.duration>cutoff)continue;
+  if(m.losses){
+   troops-=m.remaining-(m.sent-m.losses);
+   m.remaining=m.sent-m.losses;
+  }
   if(m.route)tech.ships++;
   if(m.back){
    const returned=Math.min(m.back,troopLimit()-troops-(training?.count||0));
    troops+=returned;civilians+=m.back-returned;
   }
   if(lab.open)showProjects();
-  missions.delete(id);m.card.remove();claim(m.to);
+  missions.delete(id);m.card.remove();claim(m.to,m);
   if(finished)return;
  }
 }
@@ -2148,15 +2907,26 @@ function tickMarch(now){
  units.setTransform(cam.ratio,0,0,cam.ratio,0,0);
  units.clearRect(0,0,cam.vw,cam.vh);
  units.imageSmoothingEnabled=false;
+ const freightActive=infrastructure.drawParcels(units,now);
  for(const m of missions.values()){
   const {to,from,card,start,duration,sailingTime}=m;
   const elapsed=Math.max(0,now-start),progress=elapsed/duration;
+  const landProgress=limit((elapsed-sailingTime)/(duration-sailingTime),0,1);
+  // Derive cumulative losses from elapsed time, including skipped frames.
+  if(m.losses){
+   const remaining=m.sent-Math.floor(m.losses*landProgress);
+   if(remaining<m.remaining){
+    troops-=m.remaining-remaining;
+    m.remaining=remaining;
+    text('troops',formatCount(troops));
+    if(workshop.open&&kind==='camp'&&!el('trainControls').hidden)updateBatch();
+   }
+  }
   const sailing=m.route&&elapsed<sailingTime;
-  const landProgress=m.route?(elapsed-sailingTime)/(duration-sailingTime):progress;
   const walking=landProgress<.55;
   const countdown=Math.ceil((duration-elapsed)/1000)+' s';
   if(card.children[2].textContent!==countdown)card.children[2].textContent=countdown;
-  const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+captureCost+' troops';
+  const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+formatCount(m.remaining)+(m.remaining===1?' troop':' troops');
   if(card.children[3].textContent!==status)card.children[3].textContent=status;
   card.lastChild.style.transform='scaleX('+progress+')';
   if(sailing){sail(m,elapsed);continue}
@@ -2186,7 +2956,7 @@ function tickMarch(now){
   }
   units.restore();
  }
- if(missions.size)marchFrame=requestAnimationFrame(tickMarch);
+ if(missions.size||freightActive)requestMarchFrame();
 }
 
 </script>
@@ -2267,16 +3037,37 @@ function hideLists(){
  el('frontier').hidden=el('results').hidden=true;
  el('near').setAttribute('aria-expanded','false');
 }
+const troopShare=el('troopShare');
+let sendPercent=15;
+function sendCount(ready,percent=sendPercent){
+ return ready>0?Math.max(1,Math.floor(ready*percent/100)):0;
+}
+for(const button of troopShare.children)button.onclick=()=>{
+ sendPercent=Number(button.value);
+ update();
+};
 function update(){
  updateEconomy();
  const r=selected,info=r||last;
  const allowed=canTake(r),near=available(),player=rivalAt(r);
  el('research').hidden=!hasBuilding('lab');
  el('inspect').hidden=!player;
- if(player)text('inspect',player.war?'Enemy · '+player.name:'View player · '+player.name);
+ if(player){
+  text('inspectAction',player.war?'Enemy':'View player');
+  text('inspectName',' · '+player.name);
+ }
  el('players').hidden=!capital||!rivals.length;
  const sea=capital&&allowed&&!front.has(r.id);
- const cost=capital&&allowed?captureCost:0;
+ const ready=readyTroops(),sending=!!capital&&allowed,count=sendCount(ready);
+ const minimum=sending?minimumTroops(r):0;
+ troopShare.hidden=!sending;
+ if(sending)for(const button of troopShare.children){
+  const amount=sendCount(ready,Number(button.value));
+  button.disabled=!ready;
+  button.classList.toggle('short',amount<minimum);
+  button.title=formatCount(amount)+' troops · Minimum '+formatCount(minimum);
+  button.setAttribute('aria-pressed',Number(button.value)===sendPercent);
+ }
  const mine=r&&owned.has(r.id);
  const isolated=r&&!capital&&!r.adj.length;
  el('key').hidden=el('home').hidden=!capital;
@@ -2285,30 +3076,47 @@ function update(){
  text('title',info?info.n:'Choose a starting province');
  el('country').hidden=!info;
  text('country',info?.country||'');
- let detail='Tap the map or search for a country or province.';
+ let detail='Tap the map or search for a country or province.',outlook='';
  if(r){
   if(!capital)detail=isolated?'No land borders. Coastal provinces can expand by sea.':'Plant your flag here or choose another province.';
   else if(mine)detail=r===capital?'Your starting province':'You already control this province.';
   else if(missions.has(r.id))detail='Troops deployed. Check the map for the remaining time.';
   else if(player?.ally)detail=player.name+' is an ally.';
-  else if(allowed)detail=(sea?'By sea · ':'')+r.km.toLocaleString('en-US')+' km² · Duration '+timeLabel(r)+' · Power '+attackPower(sea);
+  else if(allowed){
+   detail=(sea?'By sea · ':'')+formatCount(r.km)+' km² · '+timeLabel(r)+' · Min '+formatCount(minimum);
+   if(count<minimum){
+    const first=[...troopShare.children].find(b=>!b.classList.contains('short'));
+    outlook=first?'Choose '+first.value+'% or more':'Need '+formatCount(minimum-ready)+' more ready';
+   }else if(!player){
+    const {low,high}=lossRange(r,count,sea);
+    outlook='Est. losses '+formatCount(low)+'–'+formatCount(high)+' · '+formatCount(count-high)+'–'+formatCount(count-low)+' back';
+   }else detail+=' · Power '+attackPower(sea);
+  }
   else detail=seaBlock(r);
  }else if(last)detail=missions.size?'Capturing '+provinceCount(missions.size)+' · Tap a timer to view the route.':tech.ships&&portOfDeparture()?'Choose a coastal destination. Ships available '+tech.ships:near.length?'Captured! Select a mint-green province to expand.':'No provinces available by land. Research shipyards to cross the sea.';
- if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
- if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+ if(sending&&!ready)detail=troops?'Troops are away. Wait for a march to finish.':'Not enough troops. Tap Troops to open the barracks.';
+ if(info?.merged.length&&!sending)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
  text('detail',detail);
+ if(ready&&outlook){
+  const forecast=document.createElement('span');
+  forecast.className=count<minimum?'short':'';
+  forecast.textContent=outlook;
+  el('detail').append(forecast);
+ }
  el('cancel').hidden=!r;
  el('near').hidden=!near.length;
- text('neighborCount',(troops<captureCost?'Adjacent ':'Available ')+near.length);
+ text('neighborCount',(!ready?'Adjacent ':'Available ')+near.length);
  const confirm=el('confirm');
- confirm.disabled=troops<cost;
+ confirm.disabled=count<minimum;
  el('strength').hidden=!capital;
- el('strength').classList.toggle('low',troops<captureCost);
- text('troops',troops.toLocaleString('en-US'));
- text('keyAction',troops<captureCost?'Adjacent':'Available');
+ el('strength').classList.toggle('low',!ready);
+ text('troops',formatCount(troops));
+ el('readyCount').hidden=ready===troops;
+ text('readyCount',formatCount(ready)+' ready');
+ text('keyAction',!ready?'Adjacent':'Available');
  confirm.hidden=!!capital&&!allowed&&!!(near.length||missions.size||r||tech.ships);
  el('near').classList.toggle('prominent',confirm.hidden);
- confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+cost:icon('flag')+'Plant flag'):icon('restart')+'Restart';
+ confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+formatCount(count):icon('flag')+'Plant flag'):icon('restart')+'Restart';
  hideLists();render();
 }
 function choose(r,locate=true){
@@ -2326,20 +3134,22 @@ function capture(){
   el('remaining').hidden=false;
   tickMatch();matchClock=setInterval(tickMatch,1000);return;
  }
- if(troops<captureCost){notice('Not enough troops');return}
- if(!dispatch(r))return;
- troops-=captureCost;
+ const count=sendCount(readyTroops());
+ if(!count){notice('Not enough troops ready');return}
+ if(!dispatch(r,count))return;
  selected=null;update();
 }
-function claim(r){
+function claim(r,mission){
  if(finished)return;
+ if(capital&&owned.size)settleIncome();
  removeRival(r);
  owned.add(r.id);front.delete(r.id);settleProvince();
  for(const id of r.adj)if(!owned.has(id))front.add(id);
  publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
  if(owned.size>=goal){finishMatch();return}
- notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ const result=mission?.neutral?' · '+formatCount(mission.remaining)+' returned, '+formatCount(mission.losses)+' lost':'';
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n+result);
  if(dialog.open&&el('yes').onclick)roundSummary();
 }
 function matchElapsed(){
@@ -2400,7 +3210,7 @@ function report(exit){
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
  if(!exit){
-  sites.clear();troops=startingTroops;
+  sites.clear();troops=startingTroops;sendPercent=15;
   owned.clear();front.clear();capital=selected=last=null;
   el('toast').hidden=true;search.value='';update();initialView();
  }
@@ -2461,8 +3271,8 @@ el('near').onclick=()=>{
  hideLists();if(wasOpen)return;
  el('near').setAttribute('aria-expanded','true');
  const near=available().sort((a,b)=>a.n.localeCompare(b.n,'en'));
- listTitle(list,'Adjacent provinces · '+near.length+' · Cost '+captureCost+' troops each');
- for(const r of near)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
+ listTitle(list,'Adjacent provinces · '+near.length+' · '+formatCount(readyTroops())+' ready');
+ for(const r of near)row(list,r,r.country+' · '+timeLabel(r)+' · Min '+formatCount(minimumTroops(r)),()=>choose(r));
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder,#frontier,#near'))hideLists()});
 el('confirm').onclick=()=>{
@@ -2478,8 +3288,9 @@ el('help').onclick=()=>{
  text('heading','Province Conquest');
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
-  '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
-  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Cost 100 × current level² from your treasury.',
+  '2. Gold provinces are yours. Choose a mint-green province, select a percentage of ready troops and confirm the number to send. Bigger provinces need more troops. Check the minimum and estimated losses before sending. Survivors return after taking unclaimed land.',
+  '3. Fit the entire lot in one gold province. Leave the larger of the two gaps between buildings. The Buildings menu shows how long you need at your current income. Use the menu or place the same type on top to upgrade. Upgrades cost 100 × current level² × the multiplier for that type.',
+  'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
   '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
@@ -2510,8 +3321,8 @@ el('mini').onclick=e=>{
  if(!e.detail)return el('world').click();
  fly((e.clientX-b.left)*2000/b.width,(e.clientY-b.top)*996/b.height,Math.max(2,cam.scale));
 };
-function clickAt(x,y){
- if(buildingClick(x,y))return;
+function clickAt(x,y,touch=false){
+ if(buildingClick(x,y,touch))return;
  const r=regionAt(x,y);
  if(!r){notice('Zoom in and tap a province on land.');return}
  const size=Math.sqrt(r.size)*cam.scale/4;
@@ -2520,12 +3331,26 @@ function clickAt(x,y){
 function tooltip(p){
  const tip=el('tip');
  if(isPlacing()||trip||!el('results').hidden||!el('frontier').hidden){tip.hidden=true;return}
+ const marker=buildingAtScreen(p.x,p.y);
+ if(marker){
+  const {item,partner,count,x,y,side}=marker;
+  const image=sprites[item.id].cloneNode();
+  image.width=64;image.height=56;
+  const name=document.createElement('strong'),detail=document.createElement('small');
+  name.textContent=count>1?count+' buildings':structures[item.id][0]+(partner?' · '+partner.region.cc:' · LV '+item.level);
+  detail.textContent=count>1?'Click to zoom in':partner?partner.region.country+' · Diplomacy':regions[marker.region].n+' · Manage building';
+  tip.replaceChildren(image,name,detail);tip.hidden=false;
+  tip.style.left=limit(x-tip.offsetWidth/2,4,cam.vw-tip.offsetWidth-5)+'px';
+  const above=y-side/2-tip.offsetHeight-8;
+  tip.style.top=(above>4?above:y+side/2+8)+'px';
+  return;
+ }
  const r=regionAt(p.x,p.y);
  tip.hidden=!r;
  if(!r)return;
  tip.innerHTML='<strong></strong><small></small>';
  tip.firstChild.textContent=r.n;
- tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?'Capturing':rivalAt(r)?.ally?'Allies':front.has(r.id)?(troops<captureCost?'Not enough troops':captureCost+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
+ tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?'Capturing':rivalAt(r)?.ally?'Allies':front.has(r.id)?(!readyTroops()?'No troops ready':'Min '+formatCount(minimumTroops(r))+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
  tip.style.left=limit(p.x+16,4,cam.vw-tip.offsetWidth-5)+'px';
  tip.style.top=(p.y>tip.offsetHeight+18?p.y-tip.offsetHeight-12:p.y+12)+'px';
 }
@@ -2569,7 +3394,7 @@ function controls(c){
     const p=handles.get(e.pointerId);handles.delete(e.pointerId);
     if(handles.size===1){const q=[...handles.values()][0];gesture={at:q,prev:q};moved=true;return}
     board.classList.remove('drag');
-    if(!moved&&e.type==='pointerup')clickAt(p.x,p.y);
+    if(!moved&&e.type==='pointerup')clickAt(p.x,p.y,e.pointerType==='touch');
   };
   board.onpointerleave=()=>{el('tip').hidden=true};
   board.addEventListener('wheel',e=>{
@@ -2631,7 +3456,8 @@ function connect(){
 terrain.onload=()=>{
  cam=new PixelMap(board,terrain,landRuns);
  controls(cam);initialView();update();connect();
- new ResizeObserver(()=>{trip=null;cam.resize();render()}).observe(board);
+ // Opening or closing the troop selector changes the map height mid-flight.
+ new ResizeObserver(()=>{cam.resize();render()}).observe(board);
  el('load').hidden=true;
 };
 terrain.onerror=()=>text('load','Could not load the map.');

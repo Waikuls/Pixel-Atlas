@@ -174,5 +174,20 @@ function makeBorders(areas){
   ctx.restore();
   return step;
  }
- return {draw,shape,at};
+ // Unscaled boundary cells. Check every row, including indentations
+ // and water inside the rectangle that a corner-only test would miss.
+ function containsRect(r,x,y,w,h){
+  const [left,top,right,bottom]=r.box;
+  if(x<left||y<top||x+w>right||y+h>bottom)return false;
+  for(let j=y;j<y+h;j++){
+   const row=rows[j];
+   let end=x;
+   for(let i=0;row&&i<row.length&&end<x+w;i+=3){
+    if(row[i+2]===r.id&&row[i]<=end&&row[i+1]>end)end=row[i+1];
+   }
+   if(end<x+w)return false;
+  }
+  return true;
+ }
+ return {draw,shape,at,containsRect};
 }

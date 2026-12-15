@@ -39,17 +39,23 @@ go(async (page, snap) => {
   assert.equal(skins.size, 90);
   await click('shop:pick-5');
   assert.equal(await page.locator('[data-act="shop:buy-5"]').count(), 0);
+  assert.match(await page.textContent('.shop-left'), /Character Draw/);
+  await click('shop:back-5');
+  await click('shop:pick-29');
+  assert.equal(await page.locator('[data-act="shop:buy-29"]').count(), 0);
   assert.match(await page.textContent('.shop-left'), /9,000/);
   assert.deepEqual((await saved()).owned, []);
   await click('close');
 
   await click('draw');
+  await click('draw:skins');
   await click('pull:1');
   await page.waitForSelector('.resultsGrid .prize');
   const first = await saved();
   assert.deepEqual([first.coins, first.tickets, first.draws.length, first.owned.length], [0,0,1,1]);
   await reload();
   await click('draw');
+  await click('draw:skins');
   await click('pull:1');
   assert(await page.isVisible('#modal.store'));
   const retry = await saved();
@@ -57,7 +63,7 @@ go(async (page, snap) => {
 
   // Seed an older save only in the disposable browser context created by go.cjs.
   await page.evaluate(([k, state]) => localStorage.setItem(k, JSON.stringify(state)),
-    [key, {...fresh, profile:'Alex', coins:1200, tickets:15}]);
+    [key, {...fresh, profile:'Alex', recruited:['alden'], coins:1200, tickets:15}]);
   await reload();
   assert.equal(await page.textContent('#money'), '1,200');
   assert.equal(await page.textContent('#tickets'), '15');

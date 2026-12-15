@@ -67,6 +67,22 @@ function regionAt(px,py){
  return cell||all.find(r=>x>=r.box[0]&&x<r.box[2]&&y>=r.box[1]&&y<r.box[3]&&hit.isPointInPath(r.path,x,y,'evenodd'));
 }
 const borderStart=()=>Math.max(1,cam.fit*1.4);
+// Draw construction cells only on the owned portions of the visible map.
+function drawLotGrid(ctx,here,k){
+ if(!isPlacing()||k<6)return;
+ const area=new Path2D();
+ for(const r of here)if(owned.has(r.id))area.addPath(r.path);
+ ctx.save();
+ ctx.clip(area,'evenodd');
+ const {left,top,vw,vh}=cam;
+ const x0=Math.floor(-left/k),y0=Math.floor(-top/k);
+ const x1=Math.ceil((vw-left)/k),y1=Math.ceil((vh-top)/k);
+ ctx.beginPath();
+ for(let x=x0;x<=x1;x++){ctx.moveTo(x,y0);ctx.lineTo(x,y1)}
+ for(let y=y0;y<=y1;y++){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}
+ ctx.strokeStyle='#71441740';ctx.lineWidth=1/k;ctx.stroke();
+ ctx.restore();
+}
 function paint(){
  cam.draw();
  const {ctx,scale:s,left,top,vw,vh}=cam;
@@ -100,14 +116,19 @@ function paint(){
   mark(selected,valid?'#ffe278c9':'#ffffff33','#142c3e',w+3);
   mark(selected,null,valid?'#fff4bb':'#ecf8ff',w);
  }
+ drawLotGrid(ctx,here,k);
  ctx.restore();
+ const plan=placement?placementPlan():null;
+ const markers=buildingLayout(plan);
+ infrastructure.draw(ctx,plan,markers);
  // Prioritise the capital, current selection and frontier over neutral labels.
  const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id);
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;
  const labels=here.filter(r=>inPlay(r)||s>=2.2&&Math.sqrt(r.size)*k>88).sort((a,b)=>order(b)-order(a));
  const used=[];
- if(s>borderStart())for(const items of sites.values())for(const b of items){
-  used.push({...cam.worldToScreen(b.x,b.y),half:s,h:s-4});
+ for(const {x,y,side,partner} of markers.values()){
+  used.push({x,y,half:side/2,h:side/2});
+  if(partner)used.push({x,y:y-side/2-10,half:46,h:9});
  }
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const r of labels){
@@ -119,7 +140,17 @@ function paint(){
   ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px system-ui, sans-serif';
   const half=ctx.measureText(label).width/2+6;
   if(!showFlag&&r!==selected&&(Math.sqrt(r.size)*k<Math.max(52,half*1.3)||s<1.55))continue;
-  if(showFlag)flag(ctx,x,buildings?y-s-5:y,3);
+  if(showFlag){
+   // Keep the capital flag beside a crowded settlement at province zoom.
+   let pole=x,base=y;
+   for(const b of markers.values()){
+    if(Math.abs(b.x-pole-10)<b.side/2+16&&Math.abs(base-b.y-15)<b.side/2+16){
+     if(s<10)pole=Math.min(pole,b.x-b.side/2-30);
+     else base=Math.min(base,b.y-b.side/2-4);
+    }
+   }
+   flag(ctx,pole,base,3);
+  }
   const crowded=()=>used.some(b=>Math.abs(x-b.x)<b.half+half&&Math.abs(textY-b.y)<b.h+13);
   if(buildings)while(crowded()&&textY<y+s*3+20)textY+=Math.max(13,s/2);
   if(crowded())continue;
@@ -137,8 +168,8 @@ function paint(){
   ctx.strokeText(label,x,textY);ctx.fillText(label,x,textY);
  }
  ctx.restore();
- drawBuildings(ctx);
- positionRivals();
+ drawBuildings(ctx,plan,markers);
+ positionRivals(markers);
  const m=el('overview').getContext('2d');
  m.drawImage(cam.image,0,0,400,200);
  const a=-left/s/5,b=-top/s/5,mw=vw/s/5,mh=vh/s/5;

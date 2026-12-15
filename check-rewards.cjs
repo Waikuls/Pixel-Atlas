@@ -45,6 +45,7 @@ go(async p=>{
  async function dispatchOne(){
   await click('near');
   await game.locator('#frontier button').first().click();
+  await game.click('#troopShare [value="100"]');
   await click('confirm');
   return game.evaluate(()=>Math.ceil([...missions.values()][0].duration));
  }

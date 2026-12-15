@@ -73,7 +73,8 @@ function populateRivals(){
  el('rivalMarks').replaceChildren();
  const names=['Cedar','Mango','Quartz','Orion','Seabird','Violet','Sora','Nova'];
  const colors=['#fa7876','#ec9a47','#76b5ff','#ad94ff','#43d5c7','#f08acd','#a2d851','#efbf62'];
- const byDistance=all.slice().sort((a,b)=>distance(a,capital)-distance(b,capital));
+ // Prefer adjacent foreign provinces so trade can start at the border.
+ const byDistance=all.slice().sort((a,b)=>Number(capital.adj.includes(b.id))-Number(capital.adj.includes(a.id))||distance(a,capital)-distance(b,capital));
  const taken=new Set([capital.cc]);
  const nearby=byDistance.filter(r=>{
   if(taken.has(r.cc)||!r.adj.length)return false;
@@ -83,10 +84,17 @@ function populateRivals(){
   if(nearby.length>=names.length)break;
   if(cc!==capital.cc&&!nearby.some(r=>r.cc===cc))nearby.push(countries.get(cc).items[0]);
  }
+ // Fill the remaining seats with one simulated partner per country.
+ const included=new Set([capital.cc,...nearby.map(r=>r.cc)]);
+ for(const r of byDistance){
+  if(nearby.length>=49)break;
+  if(!included.has(r.cc)){included.add(r.cc);nearby.push(r)}
+ }
  nearby.forEach((region,i)=>{
-  const interval=45000+i*1000;
-  const player={id:region.id,region,provinces:new Set([region.id]),name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
-   interval,nextTurn:interval,power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-i*20,fuel:140+i*22}};
+  const interval=i<names.length?45000+i*1000:Infinity;
+  const player={id:region.id,region,provinces:new Set([region.id]),interval,nextTurn:interval,name:names[i]||region.cc+' Guild',color:colors[i%8],pm:leaders[i%8],marshal:leaders[i%8+8],
+   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-(i%8)*20,fuel:140+i*22}};
+  infrastructure.register(player,i);
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -94,6 +102,7 @@ function populateRivals(){
   pin.innerHTML=icon('flag')+'<span></span>';
   pin.querySelector('span').textContent=player.name;
   pin.onclick=()=>openDiplomacy(player);
+  player.pin=pin;
   el('rivalMarks').append(pin);
  });
 }
@@ -141,13 +150,15 @@ function openDiplomacy(p){
 }
 el('players').onclick=()=>openDiplomacy();
 el('inspect').onclick=()=>openDiplomacy(rivalAt(selected));
-function positionRivals(){
+function positionRivals(markers){
  const used=[];
- for(const p of rivals){
-  const pin=el('rivalMarks').querySelector('[data-rival="'+p.id+'"]');
+ for(const [index,p] of rivals.entries()){
+  const pin=p.pin;
   const {x,y}=cam.worldToScreen(p.region.x/4,p.region.y/4);
   const near=cam.scale>=4;
-  pin.hidden=isPlacing()||x<9||x>cam.vw-9||y<(near?45:26)||y>cam.vh+15||
+  const depot=markers.get(p.hub);
+  const atDepot=depot&&Math.abs(x-depot.x)<depot.side/2+48&&Math.abs(y-depot.y)<depot.side/2+50;
+  pin.hidden=atDepot||isPlacing()||(cam.scale<2&&index>=8)||x<9||x>cam.vw-9||y<(near?45:26)||y>cam.vh+15||
     used.some(q=>Math.abs(q.x-x)<(near?85:26)&&Math.abs(q.y-y)<36);
   if(pin.hidden)continue;
   used.push({x,y});
@@ -162,12 +173,13 @@ function removeRival(r){
  const player=rivalAt(r);
  if(!player)return;
  player.provinces.delete(r.id);
- const pin=el('rivalMarks').querySelector('[data-rival="'+player.id+'"]');
+ const pin=player.pin;
  if(!player.provinces.size){
   rivals.splice(rivals.indexOf(player),1);
   pin.remove();
  }else if(player.region.id===r.id){
   player.region=regions[player.provinces.values().next().value];
+  infrastructure.relocate(player);
   pin.setAttribute('aria-label','View player '+player.name+' · '+player.region.n);
  }
  diplomacy.refresh();

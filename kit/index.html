@@ -16,7 +16,7 @@
   <div class="brand" aria-label="Pixel War"><svg id="globe" viewBox="0 0 20 20"></svg><svg id="wordmark" viewBox="0 0 53 7"></svg></div>
   <div class="resources">
    <button class="wallet" data-act="shop" aria-label="Shop, coins and ticket exchange"><i data-art="coin"></i><b id="money"></b><i data-g="plus"></i></button>
-   <button class="wallet" data-act="store" aria-label="Skin tickets"><i data-art="ticket"></i><b id="tickets"></b><i data-g="plus"></i></button>
+   <button class="wallet" data-act="store" aria-label="Draw tickets"><i data-art="ticket"></i><b id="tickets"></b><i data-g="plus"></i></button>
    <button class="sq" id="chainEntry" data-act="chain" aria-label="KUB wallet and marketplace" aria-haspopup="dialog" title="KUB wallet and marketplace">
     <svg aria-hidden="true" viewBox="0 0 22 20"><path fill="#08192e" d="M1 3h3V1h14v4h3v13H1z"/><path fill="#e5bffb" d="M4 3h12v2H4z"/><path fill="#4cb69d" d="M2 5h18v12H2z"/><path fill="#a0ffe1" d="M2 5h18v2H2zM2 7h2v8H2z"/><path fill="#173351" d="M12 9h9v6h-9z"/><path fill="#ffe28e" d="M14 11h2v2h-2z"/></svg>
     <span>KUB</span>
@@ -29,11 +29,11 @@
   <canvas id="vista" aria-hidden="true"></canvas>
   <button class="actor left" id="chief" data-act="wardrobe:player">
    <canvas id="pm" width="112" height="128"></canvas>
-   <span class="plaque"><small>PM</small><b id="pmName"></b><i data-g="swap"></i></span>
+   <span class="plaque"><small>PM</small><b id="pmName"></b><span class="charLevel" id="pmLevel"></span><i data-g="swap"></i></span>
   </button>
   <button class="actor right" id="commander" data-act="wardrobe:marshal">
    <canvas id="general" width="112" height="128"></canvas>
-   <span class="plaque"><small>Marshal</small><b id="marshalName"></b><i data-g="swap"></i></span>
+   <span class="plaque"><small>Marshal</small><b id="marshalName"></b><span class="charLevel" id="marshalLevel"></span><i data-g="swap"></i></span>
   </button>
   <button id="speech" data-act="talk" aria-label="Next line">
    <b id="speaker"></b><span id="line"></span><i data-g="down"></i>
@@ -42,7 +42,7 @@
  <footer>
   <nav>
    <button data-act="wardrobe"><i data-art="team"></i>Characters</button>
-   <button data-act="draw"><i data-art="chest"></i>Skin Draw</button>
+   <button data-act="draw" aria-haspopup="dialog"><i data-art="chest"></i>Draw</button>
    <button data-act="market" aria-haspopup="dialog"><i data-art="market"></i>Market</button>
    <button data-act="quests"><i data-art="task"></i>Missions<em id="badge" hidden></em></button>
    <button data-act="stats"><i data-art="trophy"></i>Stats</button>

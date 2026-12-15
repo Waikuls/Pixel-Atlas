@@ -2,7 +2,7 @@
 const tech={gun:0,armor:0,tank:0,nuclear:0,shipyard:0,equipped:0,tanks:0,stockpile:0,ships:0};
 const projects={
  gun:['Infantry',()=> 'Power '+(10+(skill.gun||0))+' per level · Faster captures','lab',4],
- armor:['Armor','Return 40 troops after capture','camp',1,'equipped','Produce armor'],
+ armor:['Armor','Save up to 40 troops per capture','camp',1,'equipped','Produce armor'],
  tank:['Tank',()=> 'Power '+(25+(skill.tank||0))+' · Cost 1 per capture','factory',1,'tanks','Produce tank'],
  shipyard:['Shipyard','Transport troops between coastal provinces.','shipyard',1,'ships','Build ship'],
  nuclear:['Nuclear','Unlock production for your stockpile.','nuclear',1,'stockpile','Produce nuclear unit']
@@ -37,7 +37,11 @@ for(const [id,[name,,building]] of Object.entries(projects)){
  row.lastChild.onclick=()=>startProject(id);
  el('projects').append(row);
 }
+function projectCost(id){
+  return balance.research[id][tech[id]]??balance.produce[id];
+}
 function showProjects(){
+ text('labCash','Treasury '+formatCount(treasury));
  text('power','Power '+attackPower());
  text('fleet','Ships ready '+tech.ships);
  for(const b of lab.querySelectorAll('[data-project]')){
@@ -52,7 +56,9 @@ function showProjects(){
   desc.classList.toggle('unlocked',!!tech[id]);
   b.textContent=complete?'Complete':needs?'Build '+structures[building][0]:done?produce:id==='gun'?'Research level '+(tech.gun+1):'Research';
   b.classList.toggle('gold',!done);
-  b.disabled=!!complete||!!project;
+  const cost=projectCost(id);
+  if(!complete&&!needs)desc.textContent+=' · Cost '+formatCount(cost);
+  b.disabled=!!complete||!!project||(!needs&&cost>treasury);
  }
  if(!project)text('labStatus','Run one project at a time. · You can close this window while waiting.');
  el('labProgress').hidden=!project;
@@ -64,6 +70,10 @@ function startProject(id){
  if(make&&!hasBuilding(building)){
   lab.close();openBuildings();selectDesign(building);return;
  }
+ settleIncome();
+ const cost=projectCost(id);
+ if(treasury<cost)return;
+ treasury-=cost;updateEconomy();
  const duration=make?2000:3000+(id==='gun'?tech.gun*1000:0);
  const label=make?produce:'Research '+name+(id==='gun'?' Level '+(tech.gun+1):'');
  const start=performance.now();
