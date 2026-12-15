@@ -50,10 +50,16 @@ function hideLists(){
  el('near').setAttribute('aria-expanded','false');
 }
 const captureCost=balance.captureTroops,maxMissions=2;
+function buildingNames(items){
+ const counts=new Map();
+ for(const {id} of items)counts.set(id,(counts.get(id)||0)+1);
+ return [...counts].map(([id,n])=>structures[id][0]+(n>1?' ×'+n:'')).join(', ');
+}
 function update(){
  updateEconomy();
  const r=selected,info=r||last;
  const allowed=canTake(r),near=available(),player=rivalAt(r);
+ el('botSettings').hidden=!!capital;
  el('research').hidden=!hasBuilding('lab');
  el('inspect').hidden=el('quickStats').hidden=!r;
  if(r){
@@ -90,6 +96,10 @@ function update(){
  if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
  if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
  if(busy)detail='Both missions are active. Wait for one to finish.';
+ if(player&&allowed&&!busy&&deployable&&troops>=cost){
+  const local=player.buildings.filter(b=>b.region===r.id);
+  if(local.length)detail+=' · Gain '+buildingNames(local);
+ }
  if(r&&fallout.has(r.id))detail='Unclaimed · Capture to restore. '+detail;
  if(r&&flight?.to===r)detail='Strike in progress · '+r.n;
  text('detail',detail);
@@ -132,15 +142,16 @@ function capture(){
  selected=null;update();
 }
 function claim(r){
- if(finished)return;
- if(capital&&owned.size)settleIncome();
- fallout.delete(r.id);removeRival(r);
+ if(finished||owned.has(r.id))return;
+ fallout.delete(r.id);
  owned.add(r.id);front.delete(r.id);settleProvince();
+ const acquired=removeRival(r);
+ const gain=acquired.length?' · Gained '+buildingNames(acquired):'';
  for(const id of r.adj)if(!owned.has(id))front.add(id);
- publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
+ publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+gain+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
  if(owned.size>=goal){finishMatch();return}
- notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n+gain);
  if(dialog.open&&el('yes').onclick&&!el('nationalStats').closest('dialog[open]'))roundSummary();
 }
 function matchElapsed(){
@@ -155,10 +166,8 @@ function tickMatch(){
   settleCaptures(started+matchDuration);
   if(finished)return;
  }
- if(advanceRivals(elapsed,goal)){
-  diplomacy.updateScores();
-  if(selected)update();else render();
- }
+ settleIncome();
+ diplomacy.updateScores();
  if(!left||rivals.some(p=>p.provinces.size>=goal))finishMatch();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickMatch()});
@@ -200,7 +209,7 @@ function report(exit){
  other.onclick=null;other.textContent='Cancel';
  clearStrikes();el('countryPanel').close();cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
- diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
+ diplomacy.reset();rivals.length=0;builtLots.clear();el('rivalMarks').replaceChildren();
  if(!exit){
   sites.clear();troops=startingTroops;
   owned.clear();front.clear();capital=selected=last=null;
@@ -288,8 +297,10 @@ el('leave').onclick=()=>ask(true);
 el('help').onclick=()=>{
  text('heading','Province Conquest');
  text('explanation',[
-  '1. Tap a province or search by name, then plant your flag.',
+  '1. Pick Easy, Normal or Hard under Bots. Select a province, then plant your flag. All 49 bots start with the same resources as you.',
+  'Open Diplomacy and select a player to see their next building and progress. Tap View map to watch construction or pick a finished building to find it.',
   '2. Use Army to station or recall troops. Choose a mint-green neighbor and send 200 troops from reserves or an adjacent garrison. Capture starts on arrival. Up to two missions can run together.',
+  'Capture a rival province to keep its completed buildings and their levels. Unfinished construction is cancelled.',
   '3. Fit the entire lot in one gold province. Leave the larger of the two gaps between buildings. The Buildings menu shows how long you need at your current income. Use the menu or place the same type on top to upgrade. Standard upgrades cost 100 × current level² × the multiplier for that type.',
   'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',

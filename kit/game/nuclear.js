@@ -69,7 +69,7 @@ function clearProvince(r){
  removeRival(r);
  if(owned.delete(r.id)){
   const lost=sites.get(r.id)||[];
-  for(const b of lost)infrastructure.disconnect(b);
+  for(const b of lost){builtLots.delete(b);infrastructure.disconnect(b)}
   sites.delete(r.id);garrisons.delete(r.id);
   if(lost.some(b=>cargo.minimum[b.id]))cargo.sync();
   if(![...sites.values()].some(items=>items.some(b=>b.id==='camp'&&maxLevel(b))))skill={};

@@ -279,7 +279,17 @@ async function development(p){
  }),[[100,400,900,1600],500,3,true,899,true,true]);
  await p.click('#players');await p.click('#exportGoods');
  assert(await p.isHidden('#tradeForm'),'A depot without an airport cannot receive air exports');
- const receiver=await p.evaluate(()=>cargo.airPartner().id);
+ // No foreign airport exists at the start. Fund one real partner terminal.
+ const receiver=await p.evaluate(()=>{
+  for(const bot of rivals.slice(1)){
+   const lot=botLot(bot,'airport');
+   if(!lot)continue;
+   bot.treasury+=balance.build.airport;
+   bot.plan={...lot,end:0};finishBotBuilding(bot,0);cargo.sync();
+   if(cargo.airPartner())return cargo.airPartner().id;
+  }
+  throw Error('No eligible airport');
+ });
  await p.click('#delegations [data-player="'+receiver+'"]');
  const previous=await p.locator('#theirStock td').allTextContents();
  await p.click('#exportGoods');
@@ -336,7 +346,9 @@ async function development(p){
  await search(p,'Hokkaido');
  assert.equal(await p.inputValue('#unitSource'),await p.evaluate(()=>String(capital.id)));
  const beforeSailing=await p.evaluate(()=>{
-  const cash=treasury;treasury=0;clearInterval(incomeClock);update();return cash;
+  // Both timers settle income. Pause both to isolate the cost of sailing.
+  clearInterval(incomeClock);clearInterval(matchClock);
+  const cash=treasury;treasury=0;update();return cash;
  });
  assert.equal(await p.textContent('#confirm'),'Send ship · 200');
  assert(await p.isEnabled('#confirm'));
@@ -347,7 +359,9 @@ async function development(p){
    tech.ships===0&&tech.tanks===0&&troops===800&&forceSize(capital.id)===100&&!canTake(all.find(r=>r.n==='California'));
  }));
  assert.equal(await p.evaluate(()=>treasury),0);
- await p.evaluate(cash=>{treasury=cash;incomeClock=setInterval(settleIncome,250)},beforeSailing);
+ await p.evaluate(cash=>{
+  treasury=cash;incomeClock=setInterval(settleIncome,250);matchClock=setInterval(tickMatch,1000);
+ },beforeSailing);
  // Advance to the middle of each phase, regardless of how long the camera took.
  const advancePhase=async phase=>{
   const delta=await p.evaluate(phase=>{
@@ -370,7 +384,8 @@ async function development(p){
   return m.capturing&&m.card.textContent.includes('Capturing')&&!owned.has(m.to.id);
  }));
  await p.clock.fastForward(18000);
- assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,855,5500]);
+ const housing=await p.evaluate(()=>(sites.get(last.id)||[]).reduce((sum,b)=>sum+(b.id==='house'?250*b.level:0),0));
+ assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,855,5500+housing]);
  await p.click('#research');await p.click('[data-project="tank"]');await p.click('#closeLab');
  await p.click('#strength');await p.click('#placeRecruit');
  await p.click('#restart');await p.click('#yes');await p.clock.fastForward(10000);
@@ -419,7 +434,10 @@ async function deployment(p){
  console.log('Army deployment, transfer and recall passed');
 }
 async function shields(p){
- await p.clock.install();
+ // Keep real-time ticks from undoing a time jump while bots catch up.
+ const epoch=Date.now();
+ await p.clock.install({time:epoch});
+ await p.clock.pauseAt(epoch+10000);
  await p.evaluate(()=>{
   choose(all.find(r=>r.n==='Queensland'));capture();
   claim(all.find(r=>r.n==='New South Wales'));
@@ -468,7 +486,9 @@ async function shields(p){
  assert.equal(await p.textContent('#quickStats'),'Unclaimed · Pop. 0 · Troops 0 · Cost 200');
  assert(await p.evaluate(()=>!sites.has(selected.id)&&!garrisons.size&&forceSize(0)===troops&&
   !infrastructure.links()&&!cargo.services.size&&civilians===balance.population&&canTake(selected)));
- await p.click('#confirm');await finishMissions(p);
+ await p.click('#confirm');
+ const duration=await p.evaluate(()=>[...missions.values()][0].duration);
+ await p.clock.fastForward(Math.ceil(duration)+100);
  assert(await p.evaluate(()=>owned.has(last.id)&&!fallout.size&&!sites.has(last.id)));
  await p.clock.fastForward(60000);
  const province=await p.evaluate(()=>{
