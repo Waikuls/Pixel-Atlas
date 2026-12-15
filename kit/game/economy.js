@@ -29,7 +29,10 @@ function industry(){
  }
  return levels;
 }
-const income=(levels=industry())=>protesting()?0:Math.floor(civilians/100)+25*levels.factory;
+function addHousing(){civilians+=250;changeApproval(10)}
+const taxIncome=()=>Math.floor(civilians/100);
+const factoryIncome=levels=>15*levels.factory;
+const income=(levels=industry())=>protesting()?0:taxIncome()+factoryIncome(levels);
 const economyPanel=el('economyPanel');
 el('openEconomy').onclick=()=>{
  hideLists();economyPanel.showModal();updateEconomy();
@@ -54,16 +57,24 @@ function updateEconomy(){
  if(economyPanel.open){
   text('publicMood',(protesting()?'Protesting':'Approval')+' · '+approval+'%');
   text('revenue',protesting()?'Income paused':'+'+formatCount(rate)+' / sec');
-  text('tax',protesting()?'0':'+'+formatCount(Math.floor(civilians/100)));
-  text('output',protesting()?'0':'+'+formatCount(25*levels.factory));
+  text('tax',protesting()?'0':'+'+formatCount(taxIncome()));
+  text('output',protesting()?'0':'+'+formatCount(factoryIncome(levels)));
   for(const key of oreKeys)text(key,formatCount(inventory[key])+' (+'+levels[key]+')');
  }
  el('trainees').hidden=!training;
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
+let reliefSeconds=0;
 function collectIncome(ticks){
  const levels=industry();
- treasury+=ticks*income(levels);
+ // Emergency recovery only runs while a protest blocks even the cheapest housing.
+ let paid=ticks;
+ if(protesting()&&treasury<prices.house){
+  const wait=Math.min(ticks,3*(40-approval)-reliefSeconds);
+  reliefSeconds+=wait;paid-=wait;
+  changeApproval(Math.floor(reliefSeconds/3));reliefSeconds%=3;
+ }
+ treasury+=paid*income(levels);
  for(const key of oreKeys){
   const work=mineWork[key]+ticks*levels[key];
   inventory[key]+=Math.floor(work/5);
@@ -91,38 +102,40 @@ function settleIncome(){
 function settleProvince(){
  if(owned.size===1){
   lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
-  civilians=capitalPopulation;treasury=1000;
+  civilians=capitalPopulation;treasury=1500;
  }else{
   settleIncome();civilians+=provincePopulation;
  }
 }
 function clearEconomy(){
  clearInterval(incomeClock);training=null;civilians=treasury=0;
- approval=80;Object.assign(inventory,supplies);Object.assign(mineWork,emptyOre);
+ reliefSeconds=0;approval=80;Object.assign(inventory,supplies);Object.assign(mineWork,emptyOre);
  economyPanel.close();rollDeposits();
 }
 const batch=el('batch');
+const trainingCost=n=>2*n;
+const batchLimit=()=>Math.max(0,Math.min(skill.batch||reinforcements,civilians-100,troopLimit()-troops));
 function showTraining(visible){
  el('trainControls').hidden=!visible;
  if(!visible)return;
- const max=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
- batch.max=max;batch.value=Math.max(0,max);
+ const max=batchLimit();
+ batch.max=max;batch.value=max;
  batch.disabled=!!training||max<1;
  updateBatch();
 }
 function updateBatch(){
  const n=batch.valueAsNumber;
- const valid=Number.isSafeInteger(n)&&n>0&&n<=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
+ const valid=Number.isSafeInteger(n)&&n>0&&n<=batchLimit(),price=trainingCost(n);
  text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Approval '+approval+'%'+(valid?' → '+Math.max(0,approval-Math.ceil(n/50))+'%':''));
- text('placeRecruit',training?'Training '+training.count+' people':!civilians?'No civilians':troops>=troopLimit()?'Barracks full':valid?'Train '+n+' people · '+(skill.seconds||4)+' s':'Enter 1 to '+batch.max+' people');
- el('placeRecruit').disabled=!!training||!valid;
+ text('placeRecruit',training?'Training '+training.count+' people':civilians<=100?'Keep 100 civilians':troops>=troopLimit()?'Barracks full':!valid?'Enter 1 to '+batch.max+' people':treasury<price?'Need '+formatCount(price-treasury)+' more':'Train '+n+' · '+(skill.seconds||4)+' s · Cost '+formatCount(price));
+ el('placeRecruit').disabled=!!training||!valid||treasury<price;
 }
 batch.oninput=updateBatch;
 el('placeRecruit').onclick=()=>{
  if(!workshop.open||kind!=='camp'||!owned.has(site?.id)||!sites.get(site.id)?.some(b=>b.id==='camp'))return;
- updateBatch();if(el('placeRecruit').disabled)return;
- settleIncome();
+ settleIncome();updateBatch();if(el('placeRecruit').disabled)return;
  const count=batch.valueAsNumber;
+ treasury-=trainingCost(count);
  civilians-=count;
  changeApproval(-Math.ceil(count/50));
  training={count,end:performance.now()+1000*(skill.seconds||4)};

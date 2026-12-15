@@ -670,7 +670,7 @@ dialog::backdrop{overflow:hidden}
   </section>
   <section>
    <h3 id="publicMood"></h3>
-   <p>Below 40% approval, protests stop all income until approval reaches 40% again.</p>
+   <p>Below 40% approval, protests stop all income until approval reaches 40% again. If you cannot afford a house, approval recovers by 1 every 3s during protests.</p>
    <p>Declaring war −20 points · Training 50 civilians −1</p>
    <button id="housing">Build or upgrade a house +10</button>
   </section>
@@ -1222,7 +1222,7 @@ const structures={
  house:['House','Community','Adds 250 civilians and 10 approval points per level.','data:image/png;base64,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'],
  fort:['Fort','Military','A fortified lookout for the province.','data:image/png;base64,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'],
  camp:['Barracks','Military','Train up to 500 civilians at a time. Adds 500 troop slots per level','data:image/png;base64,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'],
- factory:['Factory','Industry','Earns 25 per second per level unless there is a protest.','data:image/png;base64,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'],
+ factory:['Factory','Industry','Earns 15/s per level. Each new factory costs 750 more.','data:image/png;base64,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'],
  mine:['Mine','Resources','Produces 1 local mineral every 5s per level.','data:image/png;base64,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'],
  lab:['Research Lab','Science','One lab earns 1 research point per minute. Four labs earn 2 per minute.','data:image/png;base64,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'],
  nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','data:image/png;base64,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'],
@@ -1232,13 +1232,20 @@ const structures={
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
 let site,kind,designBuilding;
-const upgradeCost=b=>100*b.level*b.level;
+const prices={house:200,fort:300,camp:500,factory:750,mine:400,lab:600,nuclear:1200,shipyard:650,airport:500};
+function buildCost(id){
+ if(id!=='factory')return prices[id];
+ let n=1;
+ for(const items of sites.values())for(const b of items)if(b.id===id)n++;
+ return prices[id]*n;
+}
+const upgradeCost=b=>prices[b.id]*b.level;
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
  b.level++;
- if(b.id==='house'){civilians+=250;changeApproval(10)}
+ if(b.id==='house')addHousing();
  if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
   skill=marshalSkills[commander];
   publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
@@ -1256,6 +1263,7 @@ function showPrice(){
  const b=designBuilding;
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
+ if(kind==='camp'&&b)updateBatch();
  if(!b)return;
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
@@ -1342,7 +1350,7 @@ function selectDesign(id){
  text('buildingName',name+(existing?' · LV '+existing.level:''));
  text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 per 5s per level':desc);
  text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
- text('construct',site?'Place '+name:'Choose province');
+ text('construct',site?'Place '+name+' · '+formatCount(buildCost(id)):'Choose province');
  el('placeMove').hidden=!existing;
  text('placeMove',inspected===existing?'Move this building':'Move last building');
  el('placeMove').onclick=()=>beginPlacement(existing);
@@ -1352,7 +1360,7 @@ function selectDesign(id){
  el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
  el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
  showCommander(id==='camp'&&existing);
- if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' civilians per batch. Each level adds 500 troop slots.');
+ if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' per batch at 2 each. Keep 100 civilians. Each level adds 500 slots.');
  showTraining(id==='camp'&&!!existing);
 }
 el('airportAccess').onclick=()=>{
@@ -1373,7 +1381,7 @@ function beginPlacement(moving){
  el('game').classList.add('placeActive');
  el('placeToolbar').hidden=false;
  el('placeModel').src=structures[kind][3];
- text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:''));
+ text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:' · '+formatCount(buildCost(kind))));
  el('placeCenter').title='Place near the center in an empty spot in '+site.n;
  placeHint();
  el('placeCenter').focus({preventScroll:true});
@@ -1419,6 +1427,7 @@ function planBuilding(x,y){
   return {region:target.region,point:target.building,upgrade:target.building};
  }
  if(lotAt(point,lotSize,moving))return {error:'Another building is in the way. Choose an empty spot.'};
+ if(!moving&&treasury<buildCost(id))return {error:'Need '+formatCount(buildCost(id)-treasury)+' more to build.'};
  return {region,point};
 }
 function buildingClick(x,y){
@@ -1441,7 +1450,11 @@ function commitBuilding({region,point,upgrade}){
  const building=upgrade||moving||{id,level:1};
  if(upgrade){if(!upgradeBuilding(upgrade))return}
  else{
-  if(moving){
+  if(!moving){
+   const price=buildCost(id);
+   if(treasury<price){placeHint({error:'Need '+formatCount(price-treasury)+' more to build.'});return}
+   treasury-=price;
+  }else{
    const rest=sites.get(origin.id).filter(b=>b!==moving);
    if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
   }
@@ -1449,7 +1462,7 @@ function commitBuilding({region,point,upgrade}){
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
  }
- if(id==='house'&&!moving&&!upgrade){civilians+=250;changeApproval(10)}
+ if(id==='house'&&!moving&&!upgrade)addHousing();
  if(id==='lab'&&!moving&&!upgrade)accrueResearch(performance.now(),true);
  cancelPlacement();
  if(!selected||owned.has(selected.id))choose(region,false);
@@ -1472,6 +1485,7 @@ function placeAtCenter(){
     const point={x:x/4,y:y/4};
     if(lotAt(point,lotSize,moving)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
     settleIncome();commitBuilding({region:r,point});
+    if(isPlacing())return;
     fly(point.x,point.y,Math.max(20,cam.scale));
     return;
    }
@@ -1572,7 +1586,10 @@ function industry(){
  }
  return levels;
 }
-const income=(levels=industry())=>protesting()?0:Math.floor(civilians/100)+25*levels.factory;
+function addHousing(){civilians+=250;changeApproval(10)}
+const taxIncome=()=>Math.floor(civilians/100);
+const factoryIncome=levels=>15*levels.factory;
+const income=(levels=industry())=>protesting()?0:taxIncome()+factoryIncome(levels);
 const economyPanel=el('economyPanel');
 el('openEconomy').onclick=()=>{
  hideLists();economyPanel.showModal();updateEconomy();
@@ -1597,16 +1614,24 @@ function updateEconomy(){
  if(economyPanel.open){
   text('publicMood',(protesting()?'Protesting':'Approval')+' · '+approval+'%');
   text('revenue',protesting()?'Income paused':'+'+formatCount(rate)+' / sec');
-  text('tax',protesting()?'0':'+'+formatCount(Math.floor(civilians/100)));
-  text('output',protesting()?'0':'+'+formatCount(25*levels.factory));
+  text('tax',protesting()?'0':'+'+formatCount(taxIncome()));
+  text('output',protesting()?'0':'+'+formatCount(factoryIncome(levels)));
   for(const key of oreKeys)text(key,formatCount(inventory[key])+' (+'+levels[key]+')');
  }
  el('trainees').hidden=!training;
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
+let reliefSeconds=0;
 function collectIncome(ticks){
  const levels=industry();
- treasury+=ticks*income(levels);
+ // Emergency recovery only runs while a protest blocks even the cheapest housing.
+ let paid=ticks;
+ if(protesting()&&treasury<prices.house){
+  const wait=Math.min(ticks,3*(40-approval)-reliefSeconds);
+  reliefSeconds+=wait;paid-=wait;
+  changeApproval(Math.floor(reliefSeconds/3));reliefSeconds%=3;
+ }
+ treasury+=paid*income(levels);
  for(const key of oreKeys){
   const work=mineWork[key]+ticks*levels[key];
   inventory[key]+=Math.floor(work/5);
@@ -1634,38 +1659,40 @@ function settleIncome(){
 function settleProvince(){
  if(owned.size===1){
   lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
-  civilians=capitalPopulation;treasury=1000;
+  civilians=capitalPopulation;treasury=1500;
  }else{
   settleIncome();civilians+=provincePopulation;
  }
 }
 function clearEconomy(){
  clearInterval(incomeClock);training=null;civilians=treasury=0;
- approval=80;Object.assign(inventory,supplies);Object.assign(mineWork,emptyOre);
+ reliefSeconds=0;approval=80;Object.assign(inventory,supplies);Object.assign(mineWork,emptyOre);
  economyPanel.close();rollDeposits();
 }
 const batch=el('batch');
+const trainingCost=n=>2*n;
+const batchLimit=()=>Math.max(0,Math.min(skill.batch||reinforcements,civilians-100,troopLimit()-troops));
 function showTraining(visible){
  el('trainControls').hidden=!visible;
  if(!visible)return;
- const max=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
- batch.max=max;batch.value=Math.max(0,max);
+ const max=batchLimit();
+ batch.max=max;batch.value=max;
  batch.disabled=!!training||max<1;
  updateBatch();
 }
 function updateBatch(){
  const n=batch.valueAsNumber;
- const valid=Number.isSafeInteger(n)&&n>0&&n<=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
+ const valid=Number.isSafeInteger(n)&&n>0&&n<=batchLimit(),price=trainingCost(n);
  text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Approval '+approval+'%'+(valid?' → '+Math.max(0,approval-Math.ceil(n/50))+'%':''));
- text('placeRecruit',training?'Training '+training.count+' people':!civilians?'No civilians':troops>=troopLimit()?'Barracks full':valid?'Train '+n+' people · '+(skill.seconds||4)+' s':'Enter 1 to '+batch.max+' people');
- el('placeRecruit').disabled=!!training||!valid;
+ text('placeRecruit',training?'Training '+training.count+' people':civilians<=100?'Keep 100 civilians':troops>=troopLimit()?'Barracks full':!valid?'Enter 1 to '+batch.max+' people':treasury<price?'Need '+formatCount(price-treasury)+' more':'Train '+n+' · '+(skill.seconds||4)+' s · Cost '+formatCount(price));
+ el('placeRecruit').disabled=!!training||!valid||treasury<price;
 }
 batch.oninput=updateBatch;
 el('placeRecruit').onclick=()=>{
  if(!workshop.open||kind!=='camp'||!owned.has(site?.id)||!sites.get(site.id)?.some(b=>b.id==='camp'))return;
- updateBatch();if(el('placeRecruit').disabled)return;
- settleIncome();
+ settleIncome();updateBatch();if(el('placeRecruit').disabled)return;
  const count=batch.valueAsNumber;
+ treasury-=trainingCost(count);
  civilians-=count;
  changeApproval(-Math.ceil(count/50));
  training={count,end:performance.now()+1000*(skill.seconds||4)};
@@ -2838,9 +2865,9 @@ el('help').onclick=()=>{
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
   '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
-  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Cost 100 × current level² from your treasury.',
+  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Upgrade price is the base price × current level. Moving is free.',
   '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
-  '5. Tap Troops to train civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
+  '5. Training costs 2 per civilian. Keep 100 civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
   '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
   '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '8. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',

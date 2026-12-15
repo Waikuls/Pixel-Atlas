@@ -214,9 +214,9 @@ el('help').onclick=()=>{
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
   '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
-  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Cost 100 × current level² from your treasury.',
+  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Upgrade price is the base price × current level. Moving is free.',
   '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
-  '5. Tap Troops to train civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
+  '5. Training costs 2 per civilian. Keep 100 civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
   '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
   '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '8. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',

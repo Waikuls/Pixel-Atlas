@@ -7,7 +7,7 @@ const structures={
  house:['House','Community','Adds 250 civilians and 10 approval points per level.','assets/buildings/house.png'],
  fort:['Fort','Military','A fortified lookout for the province.','assets/buildings/fort.png'],
  camp:['Barracks','Military','Train up to 500 civilians at a time. Adds 500 troop slots per level','assets/buildings/camp.png'],
- factory:['Factory','Industry','Earns 25 per second per level unless there is a protest.','assets/buildings/factory.png'],
+ factory:['Factory','Industry','Earns 15/s per level. Each new factory costs 750 more.','assets/buildings/factory.png'],
  mine:['Mine','Resources','Produces 1 local mineral every 5s per level.','assets/buildings/mine.png'],
  lab:['Research Lab','Science','One lab earns 1 research point per minute. Four labs earn 2 per minute.','assets/buildings/lab.png'],
  nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','assets/buildings/nuclear.png'],
@@ -17,13 +17,20 @@ const structures={
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
 let site,kind,designBuilding;
-const upgradeCost=b=>100*b.level*b.level;
+const prices={house:200,fort:300,camp:500,factory:750,mine:400,lab:600,nuclear:1200,shipyard:650,airport:500};
+function buildCost(id){
+ if(id!=='factory')return prices[id];
+ let n=1;
+ for(const items of sites.values())for(const b of items)if(b.id===id)n++;
+ return prices[id]*n;
+}
+const upgradeCost=b=>prices[b.id]*b.level;
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
  b.level++;
- if(b.id==='house'){civilians+=250;changeApproval(10)}
+ if(b.id==='house')addHousing();
  if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
   skill=marshalSkills[commander];
   publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
@@ -41,6 +48,7 @@ function showPrice(){
  const b=designBuilding;
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
+ if(kind==='camp'&&b)updateBatch();
  if(!b)return;
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
@@ -127,7 +135,7 @@ function selectDesign(id){
  text('buildingName',name+(existing?' · LV '+existing.level:''));
  text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 per 5s per level':desc);
  text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
- text('construct',site?'Place '+name:'Choose province');
+ text('construct',site?'Place '+name+' · '+formatCount(buildCost(id)):'Choose province');
  el('placeMove').hidden=!existing;
  text('placeMove',inspected===existing?'Move this building':'Move last building');
  el('placeMove').onclick=()=>beginPlacement(existing);
@@ -137,7 +145,7 @@ function selectDesign(id){
  el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
  el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
  showCommander(id==='camp'&&existing);
- if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' civilians per batch. Each level adds 500 troop slots.');
+ if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' per batch at 2 each. Keep 100 civilians. Each level adds 500 slots.');
  showTraining(id==='camp'&&!!existing);
 }
 el('airportAccess').onclick=()=>{
@@ -158,7 +166,7 @@ function beginPlacement(moving){
  el('game').classList.add('placeActive');
  el('placeToolbar').hidden=false;
  el('placeModel').src=structures[kind][3];
- text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:''));
+ text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:' · '+formatCount(buildCost(kind))));
  el('placeCenter').title='Place near the center in an empty spot in '+site.n;
  placeHint();
  el('placeCenter').focus({preventScroll:true});
@@ -204,6 +212,7 @@ function planBuilding(x,y){
   return {region:target.region,point:target.building,upgrade:target.building};
  }
  if(lotAt(point,lotSize,moving))return {error:'Another building is in the way. Choose an empty spot.'};
+ if(!moving&&treasury<buildCost(id))return {error:'Need '+formatCount(buildCost(id)-treasury)+' more to build.'};
  return {region,point};
 }
 function buildingClick(x,y){
@@ -226,7 +235,11 @@ function commitBuilding({region,point,upgrade}){
  const building=upgrade||moving||{id,level:1};
  if(upgrade){if(!upgradeBuilding(upgrade))return}
  else{
-  if(moving){
+  if(!moving){
+   const price=buildCost(id);
+   if(treasury<price){placeHint({error:'Need '+formatCount(price-treasury)+' more to build.'});return}
+   treasury-=price;
+  }else{
    const rest=sites.get(origin.id).filter(b=>b!==moving);
    if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
   }
@@ -234,7 +247,7 @@ function commitBuilding({region,point,upgrade}){
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
  }
- if(id==='house'&&!moving&&!upgrade){civilians+=250;changeApproval(10)}
+ if(id==='house'&&!moving&&!upgrade)addHousing();
  if(id==='lab'&&!moving&&!upgrade)accrueResearch(performance.now(),true);
  cancelPlacement();
  if(!selected||owned.has(selected.id))choose(region,false);
@@ -257,6 +270,7 @@ function placeAtCenter(){
     const point={x:x/4,y:y/4};
     if(lotAt(point,lotSize,moving)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
     settleIncome();commitBuilding({region:r,point});
+    if(isPlacing())return;
     fly(point.x,point.y,Math.max(20,cam.scale));
     return;
    }

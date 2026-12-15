@@ -153,7 +153,7 @@ async function test(p,snap){
  await p.fill('#batch','500');await p.click('#placeRecruit');
  assert.deepEqual(await p.evaluate(()=>[civilians,troops,income()]),[before[0]-500,0,before[2]-5]);
  await p.waitForFunction(()=>!training,null,{timeout:6000});
- assert(await p.evaluate(n=>treasury>n,before[1]));
+ assert(await p.evaluate(n=>treasury>n-1000&&treasury<n,before[1]));
  assert.equal(await p.textContent('#troops'),'500');
  await p.click('#confirm');
  assert.equal(await p.textContent('#troops'),'300');
@@ -205,12 +205,12 @@ async function development(p){
  assert.deepEqual(await p.evaluate(()=>{
   const b=sites.get(capital.id).find(b=>b.id==='airport');
   const prices=[];
-  for(let i=1;i<=4;i++)prices.push(upgradeCost({level:i}));
+  for(let i=1;i<=4;i++)prices.push(upgradeCost({id:'airport',level:i}));
   const before=treasury;
   openBuildings(false,capital,b);
   el('upgradeSite').click();el('upgradeSite').click();
   const paid=before-treasury;
-  treasury=899;showPrice();
+  treasury=1499;showPrice();
   el('upgradeSite').click();
   const blocked=el('upgradeSite').disabled&&!upgradeBuilding(b);
   const left=treasury;
@@ -219,11 +219,11 @@ async function development(p){
   const at=cam.worldToScreen(b.x,b.y);
   const rejected=!!planBuilding(at.x,at.y).error;
   const beforeLevel=b.level;
-  settleIncome();treasury=900;
+  settleIncome();treasury=1500;
   clickAt(at.x,at.y);
   const exact=b.level===4&&treasury===0&&!isPlacing();
   return [prices,paid,beforeLevel,blocked,left,rejected,exact];
- }),[[100,400,900,1600],500,3,true,899,true,true]);
+ }),[[500,1000,1500,2000],1500,3,true,1499,true,true]);
  await p.click('#players');await p.click('#exportGoods');
  assert(await p.isHidden('#receive'));await p.fill('#amount','11');await p.click('#exchange');
  assert.deepEqual(await p.locator('#ourStock td').allTextContents(),['109','60','0','0','0']);
@@ -318,12 +318,13 @@ async function development(p){
  await build('lab');await p.click('#build');await p.click('#upgradeSite');
  await p.click('#placeMove');await p.click('#placeCenter');await p.waitForFunction(()=>!trip);
  assert(await p.evaluate(()=>labCount===1&&!researchPoints));
+ await p.evaluate(()=>collectIncome(40));
  for(let i=0;i<3;i++)await build('lab');
  await p.clock.runFor(31000);
  assert(await p.evaluate(()=>labCount===4&&researchPoints===1));
- await build('factory');assert.equal(await p.evaluate(()=>income()),75);
+ await build('factory');assert.deepEqual(await p.evaluate(()=>[income(),buildCost('factory')]),[65,1500]);
  await p.click('#build');await p.click('#upgradeSite');await p.click('#closeBuild');
- assert.equal(await p.evaluate(()=>income()),100);
+ assert.equal(await p.evaluate(()=>income()),80);
  await build('mine');
  assert.deepEqual(await p.evaluate(()=>{
   const key=oreOf(capital),before=inventory[key];
@@ -344,15 +345,27 @@ async function development(p){
  await p.click('#openEconomy');await p.click('#housing');await p.click('#construct');await p.click('#placeCenter');
  assert.equal(await p.evaluate(()=>income()),0);
  await p.click('#build');await p.click('#upgradeSite');await p.click('#closeBuild');
- assert.deepEqual(await p.evaluate(()=>[approval,income()]),[40,105]);
+ assert.deepEqual(await p.evaluate(()=>[approval,income()]),[40,85]);
  await p.evaluate(()=>{collectIncome(5)});
- assert(await p.evaluate(n=>treasury>=n-100+525,frozen));
+ assert(await p.evaluate(n=>treasury>=n-400+425,frozen));
  await p.evaluate(()=>{
   const foreign=all.find(r=>oreOf(r)!==oreOf(capital)&&r.km>100000);
   claim(foreign);choose(foreign);
  });
  await build('mine');await p.evaluate(()=>{collectIncome(5)});
  assert(await p.evaluate(()=>inventory[oreOf(last)]===1&&inventory[oreOf(capital)]>=8));
+ assert.deepEqual(await p.evaluate(()=>{
+  treasury=0;approval=20;collectIncome(59);
+  const before=[treasury,approval];
+  collectIncome(1);
+  return [...before,treasury,approval,income()>0];
+ }),[0,39,0,40,true]);
+ await p.click('#strength');await p.click('#construct');await p.click('#placeCenter');
+ assert(await p.evaluate(()=>isPlacing()&&!hasBuilding('camp')));
+ await p.evaluate(()=>{treasury=500;el('placeCenter').click()});
+ assert(await p.evaluate(()=>treasury===0&&hasBuilding('camp')&&!isPlacing()));
+ await p.fill('#batch','500');assert(await p.isDisabled('#placeRecruit'));
+ assert(await p.evaluate(()=>{treasury=1000;updateBatch();el('placeRecruit').click();return treasury===0&&training?.count===500}));
  console.log('economy, research, diplomacy, command and sea tests OK');
 }
 async function deployment(p){
@@ -416,7 +429,7 @@ async function embedded(p,snap){
  await f.locator('#results button').first().click();await p.waitForTimeout(500);
  await f.locator('#confirm').click();
  await f.click('#strength');await f.click('#construct');await f.click('#placeCenter');
- await f.evaluate(()=>{lastIncome-=60000;settleIncome()});
+ await f.evaluate(()=>{lastIncome-=120000;settleIncome()});
  for(let i=0;i<3;i++)await f.click('#upgradeCamp');
  assert.equal(await f.evaluate(()=>voyageTime()),5000);
  await f.click('#construct');await f.waitForFunction(()=>!trip);
