@@ -67,6 +67,22 @@ function regionAt(px,py){
  return cell||all.find(r=>x>=r.box[0]&&x<r.box[2]&&y>=r.box[1]&&y<r.box[3]&&hit.isPointInPath(r.path,x,y,'evenodd'));
 }
 const borderStart=()=>Math.max(1,cam.fit*1.4);
+// Draw construction cells only on the owned portions of the visible map.
+function drawLotGrid(ctx,here,k){
+ if(!isPlacing()||k<6)return;
+ const area=new Path2D();
+ for(const r of here)if(owned.has(r.id))area.addPath(r.path);
+ ctx.save();
+ ctx.clip(area,'evenodd');
+ const {left,top,vw,vh}=cam;
+ const x0=Math.floor(-left/k),y0=Math.floor(-top/k);
+ const x1=Math.ceil((vw-left)/k),y1=Math.ceil((vh-top)/k);
+ ctx.beginPath();
+ for(let x=x0;x<=x1;x++){ctx.moveTo(x,y0);ctx.lineTo(x,y1)}
+ for(let y=y0;y<=y1;y++){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}
+ ctx.strokeStyle='#71441740';ctx.lineWidth=1/k;ctx.stroke();
+ ctx.restore();
+}
 function paint(){
  cam.draw();
  const {ctx,scale:s,left,top,vw,vh}=cam;
@@ -96,6 +112,7 @@ function paint(){
   mark(selected,valid?'#ffe278c9':'#ffffff33','#142c3e',w+3);
   mark(selected,null,valid?'#fff4bb':'#ecf8ff',w);
  }
+ drawLotGrid(ctx,here,k);
  ctx.restore();
  // Prioritise the capital, current selection and frontier over neutral labels.
  const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id);
@@ -103,7 +120,8 @@ function paint(){
  const labels=here.filter(r=>inPlay(r)||s>=2.2&&Math.sqrt(r.size)*k>88).sort((a,b)=>order(b)-order(a));
  const used=[];
  if(s>borderStart())for(const items of sites.values())for(const b of items){
-  used.push({...cam.worldToScreen(b.x,b.y),half:s,h:s-4});
+  const lot=lots[b.id];
+  used.push({...cam.worldToScreen(b.x,b.y),half:lot.w*k/2,h:lot.h*k/2});
  }
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const r of labels){

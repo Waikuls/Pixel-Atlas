@@ -46,19 +46,20 @@ const batch=el('batch');
 function showTraining(visible){
  el('trainControls').hidden=!visible;
  if(!visible)return;
- const max=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
- batch.max=max;batch.value=Math.max(0,max);
- batch.disabled=!!training||max<1;
- updateBatch();
+ updateBatch(true);
 }
-function updateBatch(){
+function updateBatch(reset=false){
+ const max=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
+ batch.max=max;
+ if(reset)batch.value=Math.max(0,max);
+ batch.disabled=!!training||max<1;
  const n=batch.valueAsNumber;
- const valid=Number.isSafeInteger(n)&&n>0&&n<=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
+ const valid=Number.isSafeInteger(n)&&n>0&&n<=max;
  text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Civilians '+formatCount(civilians));
  text('placeRecruit',training?'Training '+training.count+' people':!civilians?'No civilians':troops>=troopLimit()?'Barracks full':valid?'Train '+n+' people · '+(skill.seconds||4)+' s':'Enter 1 to '+batch.max+' people');
  el('placeRecruit').disabled=!!training||!valid;
 }
-batch.oninput=updateBatch;
+batch.oninput=()=>updateBatch();
 el('placeRecruit').onclick=()=>{
  if(!workshop.open||kind!=='camp'||!owned.has(site?.id)||!sites.get(site.id)?.some(b=>b.id==='camp'))return;
  updateBatch();if(el('placeRecruit').disabled)return;

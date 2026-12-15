@@ -10,6 +10,7 @@
 #placeCancel,#placeMove,#placeRecruit{border:1px solid #476782;background:#1d3c55;box-shadow:0 3px #061729}
 #placeRecruit{color:var(--mint);border-color:#378377;background:#123c43}
 :is(#placeCancel,#placeMove,#placeRecruit):hover:not(:disabled){background:#2d5372}
+#lotInfo{font-size:13px;font-variant-numeric:tabular-nums;color:var(--gold);margin-bottom:5px}
 #construction #plate{min-height:0;flex:1}
 #construction #buildingName{font-size:clamp(16px,2.45vw,22px)}
 #construction #buildAction{gap:10px}
