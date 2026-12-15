@@ -1,10 +1,13 @@
 .DS_Store
 node_modules/
+/chain/artifacts/
+/chain/dist/
 .venv/
 __pycache__/
 *.pyc
 .env
 .env.*
+.wrangler/
 *.zip
 /data/
 /native.npy

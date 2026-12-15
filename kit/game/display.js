@@ -88,7 +88,11 @@ function paint(){
  }
  ctx.lineJoin='miter';ctx.lineCap='square';
  const w=limit(s*.45,1.15,2.6);
- for(const r of here)if(front.has(r.id)&&canTake(r))mark(r,'#35e3be66','#117062',w);
+ for(const r of here){
+  const owner=rivalAt(r);
+  if(owner)mark(r,owner.color+'b3',owner.color,w);
+  if(front.has(r.id)&&canTake(r))mark(r,owner?null:'#35e3be66','#117062',w);
+ }
  for(const m of missions.values())if(visible(m.to))mark(m.to,'#ff976b99','#ad5633',w);
  for(const r of here)if(owned.has(r.id))mark(r,'#ffb72bc9','#98512a',w);
  if(selected&&!missions.has(selected.id)&&visible(selected)){

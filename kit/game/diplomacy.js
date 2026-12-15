@@ -93,7 +93,8 @@ const diplomacy=(()=>{
   give.add(new Option(name,key));receive.add(new Option(name,key));
  }
  const active=p=>!!capital&&!!p&&rivals.includes(p);
- const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id);
+ const underAttack=p=>[...p.provinces].some(id=>missions.has(id));
+ const canAlly=p=>canDeclare(p)&&!underAttack(p);
  function status(s){
   const message=get('diplomacyStatus');
   message.textContent=s;
@@ -109,8 +110,10 @@ const diplomacy=(()=>{
   });
  }
  function showRelations(){
+  get('playerRegion').textContent=current.region.n+' · '+current.region.country+' · '+provinceCount(current.provinces.size);
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
+   row.querySelector('b').textContent=p.name+' · '+p.provinces.size;
    row.setAttribute('aria-pressed',String(p===current));
    row.querySelector('small').textContent=p.ally?'Allies':p.war?'Enemy':p.region.country;
    row.classList.toggle('atWar',!!p.war);
@@ -122,7 +125,7 @@ const diplomacy=(()=>{
   ally.disabled=!canAlly(current);
   ally.classList.toggle('gold',!ally.disabled);
   ally.classList.toggle('allied',current.ally);
-  ally.textContent=current.ally?'Allied':pending.has(current)?'Pending':missions.has(current.region.id)?'Capture in progress':'Request alliance';
+  ally.textContent=current.ally?'Allied':pending.has(current)?'Pending':underAttack(current)?'Capture in progress':'Request alliance';
  }
  function toggleTrade(visible,outbound=false){
   showWar(false);
@@ -148,7 +151,6 @@ const diplomacy=(()=>{
   current=p;
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
-  get('playerRegion').textContent=p.region.n+' · '+p.region.country;
   get('playerPower').textContent=fmt(p.power);
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
@@ -172,7 +174,6 @@ const diplomacy=(()=>{
    row.dataset.player=p.id;
    row.style.setProperty('--flag',p.color);
    row.innerHTML=icon('flag')+'<span><b></b><small></small></span>';
-   row.querySelector('b').textContent=p.name;
    row.onclick=()=>select(p);
    list.append(row);
   }
@@ -257,5 +258,5 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset};
+ return {open,refresh,reset,updateScores(){if(panel.open&&current)showRelations()}};
 })();

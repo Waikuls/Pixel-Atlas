@@ -43,24 +43,32 @@ function clearMissions(){
  missions.clear();el('operations').replaceChildren();
  units.clearRect(0,0,army.width,army.height);
 }
+// Include orders completed by the deadline even when animation frames were suspended.
+function settleCaptures(cutoff){
+ for(const [id,m] of missions){
+  if(m.start+m.duration>cutoff)continue;
+  if(m.route)tech.ships++;
+  if(m.back){
+   const returned=Math.min(m.back,troopLimit()-troops-(training?.count||0));
+   troops+=returned;civilians+=m.back-returned;
+  }
+  if(lab.open)showProjects();
+  missions.delete(id);m.card.remove();claim(m.to);
+  if(finished)return;
+ }
+}
 function tickMarch(now){
  marchFrame=null;
+ if(matchElapsed()>=matchDuration){tickMatch();return}
+ settleCaptures(now);
+ if(finished)return;
  if(army.width!==board.width||army.height!==board.height){army.width=board.width;army.height=board.height}
  units.setTransform(cam.ratio,0,0,cam.ratio,0,0);
  units.clearRect(0,0,cam.vw,cam.vh);
  units.imageSmoothingEnabled=false;
- for(const [id,m] of missions){
+ for(const m of missions.values()){
   const {to,from,card,start,duration,sailingTime}=m;
   const elapsed=Math.max(0,now-start),progress=elapsed/duration;
-  if(progress>=1){
-   if(m.route)tech.ships++;
-   if(m.back){
-    const returned=Math.min(m.back,troopLimit()-troops-(training?.count||0));
-    troops+=returned;civilians+=m.back-returned;
-   }
-   if(lab.open)showProjects();
-   missions.delete(id);card.remove();claim(to);continue;
-  }
   const sailing=m.route&&elapsed<sailingTime;
   const landProgress=m.route?(elapsed-sailingTime)/(duration-sailingTime):progress;
   const walking=landProgress<.55;

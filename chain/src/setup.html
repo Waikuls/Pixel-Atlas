@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101f34">
+<title>KUB Testnet setup · Pixel War</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0a1326;color:#fff3d1;font:600 16px/1.55 system-ui,sans-serif}
+main{width:min(650px,100%);margin:auto;padding:clamp(18px,5vw,50px) 16px}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font:700 16px/1.5 Consolas,monospace;letter-spacing:1px}
+header b{display:flex;align-items:center;gap:10px;color:#ffd273;letter-spacing:2px}
+header span{color:#79ebcb;font-size:14px}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.3;margin:24px 0 6px}
+p{margin:0;color:#bdd0df;overflow-wrap:anywhere}
+section{background:#15283e;border:2px solid #455b76;box-shadow:inset 0 3px #30445e,0 5px #050c19;padding:clamp(14px,4vw,24px);margin:20px 0}
+a{color:#79ebcb;text-underline-offset:4px}
+a:hover{color:#fff3d1}
+button{cursor:pointer;font:inherit;font-weight:700;background:#ffd273;color:#172638;border:2px solid #ffe8a0;box-shadow:inset 0 -4px #d59241,0 3px #071328;min-height:46px;padding:9px 16px 12px}
+button:hover:enabled{filter:brightness(1.1)}
+button:disabled{opacity:.6;cursor:default}
+button:active:enabled{translate:0 2px}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+#refresh{background:#25445d;color:#fff3d1;border-color:#557896;box-shadow:inset 0 -4px #193049,0 3px #071328}
+code{display:block;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace;color:#c1d9eb}
+#balance{color:#79ebcb;font-weight:700}
+ol{list-style:none;counter-reset:steps;margin:18px 0;padding:0;border-top:2px solid #30445e}
+li{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid #30445e;color:#adc5d7}
+li:before{counter-increment:steps;content:counter(steps);display:grid;place-items:center;background:#223951;height:32px;font:700 17px Consolas,monospace}
+li[aria-current]{color:#ffd273}
+li[aria-current]:before{background:#ffd273;color:#0a1326}
+li.done{color:#79ebcb}
+li.done:before{content:"✓";background:#163e47}
+li small{display:block;color:#b8cedd;font-size:14px}
+#status{color:#fff3d1}
+#status.error{color:#ffab96}
+#fee{margin-top:8px;color:#ffd273}
+#next{margin-top:14px;width:100%}
+#tx{display:inline-block;margin-top:12px;font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+footer{font-size:15px}
+@media(max-width:460px){.bar button{width:100%}li{gap:8px;grid-template-columns:26px 1fr}li:before{height:26px}header{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <b><svg aria-hidden="true" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+      <path fill="#639dc7" d="M5 1h6v1h2v2h2v8h-2v2h-2v1H5v-1H3v-2H1V4h2V2h2z"/>
+      <path fill="#79ebcb" d="M5 1h5v2H7v2H5v2H1V5h2V3h2zm6 3h2v2h2v4h-3V8h-2V6h1zM4 8h4v1h2v2H8v3H6v-3H4z"/>
+    </svg>Pixel War</b>
+    <span>KUB Testnet · 25925</span>
+  </header>
+  <h1>Set up the Sol Crown market</h1>
+  <p>Confirm four transactions in MetaMask, one at a time. Use tKUB for network fees and MockUSDT for test trades.</p>
+  <section aria-label="Contract setup">
+    <div class="bar">
+      <button id="connect">Connect MetaMask</button>
+      <div id="wallet" hidden><code id="account"></code><span id="balance"></span></div>
+      <button id="refresh" hidden>Check again</button>
+    </div>
+    <ol>
+      <li id="token"><div>Deploy MockUSDT<small>Create the test token for market purchases.</small><code></code></div></li>
+      <li id="collection"><div>Deploy GameItems<small>Your connected wallet will own the NFT contract.</small><code></code></div></li>
+      <li id="market"><div>Deploy ItemMarket<small>Connect the token and NFT contracts above.</small><code></code></div></li>
+      <li id="signer"><div>Set claim signer<small>Call setClaimSigner on GameItems to authorize the server to verify Solana NFT ownership.</small><code></code></div></li>
+    </ol>
+    <p role="status" id="status">Connect your wallet to check your balance and start or resume setup.</p>
+    <p id="fee"></p>
+    <button id="next" hidden></button>
+    <a id="tx" hidden target="_blank" rel="noopener noreferrer"></a>
+  </section>
+  <footer>
+    <a href="https://faucet.kubchain.com/" target="_blank" rel="noopener noreferrer">Get tKUB from the faucet ↗</a>
+    <a id="lobby" href="/">Back to lobby →</a>
+  </footer>
+</main>
+<script type="module">import { setup } from '/atlas.js'; setup()</script>
+</body>
+</html>

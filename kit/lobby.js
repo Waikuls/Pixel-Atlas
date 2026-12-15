@@ -4,27 +4,41 @@ const {preload,load,render}=PixelPortrait;
 const palette=['#c5d8e5','#6ce8ae','#65befe','#d59aff','#ffd066','#ff7c8c'];
 const levels=['Easy','Medium','Hard'];
 const defaultState={
- version:1,profile:'',coins:1200,tickets:15,xp:0,player:54,marshal:18,owned:[],worn:{},scenes:{},difficulty:1,mode:'bot',
+ version:1,profile:'',coins:0,tickets:1,xp:0,player:54,marshal:18,owned:[],worn:{},scenes:{},difficulty:1,mode:'bot',
  draws:[],records:[],rounds:0,wins:0,best:0,missions:{},count:{},day:'',sound:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 const localKey='pixel-atlas.provinces.1';
-let st=structuredClone(defaultState),saved=true;
-try{
- const v=JSON.parse(localStorage.getItem(localKey));
- if(v?.version===1&&list[v.player]?.category==='player'&&list[v.marshal]?.category==='marshal'&&
+let st=structuredClone(defaultState),saved=true,snapshot;
+function refreshProgress(){
+ try{
+ const raw=localStorage.getItem(localKey);
+ if(raw===snapshot)return false;
+ const v=JSON.parse(raw);
+ if(raw===null)st=structuredClone(defaultState);
+ else if(v?.version===1&&list[v.player]?.category==='player'&&list[v.marshal]?.category==='marshal'&&
     typeof v.profile==='string'&&Array.isArray(v.owned)&&v.owned.every(i=>list[i]?.rank)&&
     [v.coins,v.tickets,v.xp,v.rounds,v.wins].every(n=>Number.isSafeInteger(n)&&n>=0)&&Number.isFinite(v.best)&&
     Array.isArray(v.records)&&Array.isArray(v.draws)&&v.draws.every(r=>list[r.i]?.rank)&&
-    v.scenes&&v.worn&&v.missions&&v.count)Object.assign(st,v)
-}catch{saved=false}
-delete st.region;
-if(!Number.isInteger(st.difficulty)||!levels[st.difficulty])st.difficulty=1;
-if(st.mode!=='pvp')st.mode='bot';
+    v.scenes&&v.worn&&v.missions&&v.count)st=Object.assign(structuredClone(defaultState),v);
+ else{saved=false;return false}
+ snapshot=raw;
+ delete st.region;
+ if(!Number.isInteger(st.difficulty)||!levels[st.difficulty])st.difficulty=1;
+ if(st.mode!=='pvp')st.mode='bot';
+ return true
+ }catch{saved=false;return false}
+}
+refreshProgress();
 const nowDay=()=>new Date().toLocaleDateString('sv-SE');
 function daily(){
  if(st.day!==nowDay()){st.day=nowDay();st.missions={};st.count={}}
 }
-function save(){try{localStorage.setItem(localKey,JSON.stringify(st))}catch{saved=false}}
+function save(){
+ try{
+  if(!saved||localStorage.getItem(localKey)!==snapshot)return;
+  const next=JSON.stringify(st);localStorage.setItem(localKey,next);snapshot=next
+ }catch{saved=false}
+}
 const coins=n=>n.toLocaleString('en-US'),playerName=()=>st.profile||list[st.player].name,level=()=>1+Math.floor(st.xp/100);
 const unlocked=s=>s.rank===0||st.owned.includes(s.index);
 const modal=el('modal'),inside=el('inside'),root=el('lobby');
@@ -103,7 +117,10 @@ async function boot(){
   const f=d=>load(mediaPath(d+'/'+s.id+'.png'));[bgImages[s.index],borders[s.index]]=await Promise.all([f('scenes'),f('borders')])
  }));
  for(let [i,j] of Object.entries(st.scenes))if(bgImages[i]&&bgImages[j])swapScene(+i,j);
- room=controlRoom(el('vista'),world,mask);talk();update();
+ room=controlRoom(el('vista'),world,mask);
+ refreshProgress();
+ if(!st.draws.length&&st.tickets===1&&!st.rounds)talk('Your first draw is free. Open Skin Draw to use your ticket.');else talk();
+ update();
  new ResizeObserver(()=>{if(!root.hidden){room.resize();update()}}).observe(el('room'));
  el('load').hidden=true;el('fullscreen').hidden=!document.fullscreenEnabled;
  requestAnimationFrame(loop);save();
@@ -111,11 +128,10 @@ async function boot(){
  if(!saved)toast('Progress will be lost when you close this page.')
 }
 const missionList=[
- ['visit','Visit the command room',0,3,'ticket','gift'],
- ['talk','Talk to the marshal',3,150,'coin','team'],
- ['draw','Open skin chests',3,2,'ticket','chest'],
- ['play','Play for 30 seconds',1,300,'coin','flag'],
- ['win','Reach the province goal',1,5,'ticket','trophy']
+ ['play','Control 5 provinces in one round',1,100,'coin','flag'],
+ ['win','Win a match',1,150,'coin','trophy'],
+ ['talk','Talk to the marshal',3,50,'coin','team'],
+ ['draw','Open skin chests',3,1,'ticket','chest']
 ];
 function action(tag,title,style='btn',off=false){return '<button class="'+style+'" data-act="'+tag+'" '+(off?'disabled':'')+'>'+title+'</button>'}
 const tabs=(rows,current)=>'<div class="tabs">'+rows.map(([key,name])=>'<button data-act="'+key+'" aria-pressed="'+(current===key)+'">'+name+'</button>').join('')+'</div>';
@@ -179,7 +195,7 @@ function character(index){
  }).join('');
  const ability=category==='marshal'?'<p class="skillPreview">Barracks Lv. 5 · '+marshalSkills[s.character].text+'</p>':'';
  const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'Default outfit')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="Locked"></em>')+'</div>'+a.rarity+'</button>').join('');
- const op=has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('draw','Skin Draw','gold');
+ const op=has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('shop:pick-'+index,'Buy for '+coins(Economy.prices[s.rank])+' coins','gold');
  show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small>Skins '+st.owned.length+' / 90</small>')
 }
 function chooseScene(){
@@ -208,7 +224,7 @@ function drawHistory(){
 }
 function pull(n){
  if(n!==10&&n!==1)return;
- if(st.tickets<n){storePage();toast('You need '+n+(n===1?' ticket':' tickets')+' for this draw.');return}
+ if(st.tickets<n){shopPanel();toast('You need '+n+(n===1?' ticket':' tickets')+' for this draw.');return}
  daily();st.tickets-=n;st.count.draw=(st.count.draw||0)+n;drawResults=[];
  for(let j=0;j<n;j++){
   let r=Math.random()*100,k=0;
@@ -233,9 +249,6 @@ function reveal(){
  const prize=drawResults[0].i;
  show('results','Draw results','<div class="resultsGrid '+(ten?'multi':'')+'">'+choices+'</div><p class="note">Select a card to preview or equip a skin.</p><div class="row center">'+action('draw','Back to draw')+(ten?action('pull:10','Draw 10 more','gold'):action('wear:'+prize,'Equip','gold'))+'</div>',currency())
 }
-function storePage(){
- show('store','Get skin tickets','<div class="exchange">'+icon('coin')+' 300 '+sym('next')+icon('ticket')+' 1</div><p>Earn coins by playing, completing missions and drawing duplicates.</p><div class="row center">'+action('redeem:1','Get 1 ticket','gold',st.coins<300)+action('redeem:5','Get 5 tickets','btn',st.coins<1500)+'</div><div class="row minor">'+action('quests','View missions')+action('draw','Skin Draw')+'</div><p class="note">Demo tickets and coins are free.</p>',currency())
-}
 function quests(){
  daily();
  const body=missionList.map(([k,name,goal,n,pic,img])=>{
@@ -245,13 +258,17 @@ function quests(){
  show('quests','Daily missions',body+'<p class="note">Missions reset at midnight on this device.</p>',currency())
 }
 function claim(key){
- daily();const [,name,goal,n,pic]=missionList.find(([k])=>k===key);
- if(st.missions[key]||(st.count[key]||0)<goal)return;
- st.missions[key]=true;st[pic==='coin'?'coins':'tickets']+=n;save();update();quests();chime();toast('Received '+n+(pic==='coin'?' coins':' tickets'))
+ daily();
+ const mission=missionList.find(([k])=>k===key);
+ if(!mission||st.missions[key]||(st.count[key]||0)<mission[2])return;
+ const [,,,n,pic]=mission;
+ st.missions[key]=true;st[pic==='coin'?'coins':'tickets']+=n;
+ save();update();quests();chime();toast('Received '+n+(pic==='coin'?' coins':' ticket'))
 }
 function statsPage(){
- const lines=st.records.map(r=>'<div class="entry">'+icon(r.won?'trophy':'flag')+'<div><strong>'+(r.won?'Goal reached':'Round over')+'</strong><p>'+Math.floor(r.time/60)+' min '+r.time%60+' sec · Provinces claimed '+r.taken+'</p></div><b>'+r.peak.toFixed(2)+'%</b></div>').join('');
- show('stats','My stats','<div class="figures"><div>Rounds<b>'+st.rounds+'</b></div><div>Goal reached<b>'+st.wins+'</b></div><div>Best share<b>'+st.best.toFixed(2)+'%</b></div></div><h2>Last 10 rounds</h2>'+(lines||'<p>Play your first round to see your stats.</p>')+'<p class="note">Play for 30 seconds to earn 100 coins and 20 XP.<br>Reach the goal for an extra 200 coins and 50 XP.</p>')
+ const labels={win:"Victory",loss:"Defeat",draw:"Draw",quit:"Left early"};
+ const lines=st.records.map(r=>'<div class="entry">'+icon(r.won?'trophy':'flag')+'<div><strong>'+(labels[r.outcome]||(r.won?'Goal reached':'Round over'))+'</strong><p>'+Math.floor(r.time/60)+' min '+r.time%60+' sec · Provinces claimed '+r.taken+'</p></div><b>'+(r.coins===undefined?r.peak.toFixed(2)+'%':'+'+coins(r.coins)+' coins')+'</b></div>').join('');
+ show('stats','My stats','<div class="figures"><div>Rounds<b>'+st.rounds+'</b></div><div>Wins<b>'+st.wins+'</b></div><div>Best share<b>'+st.best.toFixed(2)+'%</b></div></div><h2>Last 10 rounds</h2>'+(lines||'<p>Play your first round to see your stats.</p>')+'<p class="note">'+Economy.rewardText+'<br>Earn 5 XP per 5 provinces up to 30 XP, plus 40 XP for a win.</p>')
 }
 function selectMode(){
  const bot=st.mode==='bot';
@@ -269,7 +286,7 @@ function selectMode(){
 
 function settings(){
  const switches=[['sound','Button and chest sounds'],['motion','Lobby animations']].map(([key,title])=>'<div class="entry"><div>'+title+'</div><button class="btn" aria-pressed="'+st[key]+'" data-act="toggle:'+key+'">'+(st[key]?'On':'Off')+'</button></div>').join('');
- show('settings','Settings',switches+'<p>'+(saved?'This browser saves your outfits, tickets and stats automatically. Closing the game mid-round loses that round’s progress.':'This browser blocks saving. Closing the page will erase your progress.')+'</p><div class="entry"><div>Demo mode<p>Add free tickets anytime.</p></div>'+action('demo','+ 10 tickets','gold')+'</div>',currency())
+ show('settings','Settings',switches+'<p>'+(saved?'This browser saves your outfits, tickets and stats automatically. Closing the game mid-round loses that round’s progress.':'This browser blocks saving. Closing the page will erase your progress.')+'</p>',currency())
 }
 function help(){
  show('help','How to play',[
@@ -278,10 +295,10 @@ function help(){
  ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians generate income or train as troops. Level 5 barracks activate your marshal’s skill.'],
  ['task','Research and sail','Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
  ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
- ['trophy','Control 1% of all provinces','Keep expanding after reaching the goal or return to the lobby to save your stats.'],
+ ['trophy','Win a match','The two-hour clock starts when you plant your flag. Take 80% for an instant win or lead in provinces when time runs out. '+Economy.rewardText],
  ['team','Change characters','Tap the PM or marshal to choose a character and skin. Legendary and Mythic cards let you change the background.'],
  ['market','Skin Market','Try a fixed-price sale or a one-for-one swap. Switch demo players in the market to try both sides. Demo skins and balances stay separate from the game.'],
- ['chest','Collect skins','Earn tickets from missions or trade coins for them. Skins are cosmetic. Get free demo tickets in Settings.']
+ ['chest','Collect skins','Earn tickets from missions or trade coins for them. Skins are cosmetic. Choose a skin in the Shop to buy it with coins.']
  ].map(([pic,name,line])=>'<div class="entry">'+icon(pic)+'<div><strong>'+name+'</strong><p>'+line+'</p></div></div>').join(''))
 }
 function play(){
@@ -293,26 +310,37 @@ function play(){
  if(gameSource)frame.srcdoc=gameSource;else frame.src='game/index.html';
  document.body.append(frame);frame.focus()
 }
-function record(round){
- const {time,peak,won,taken}=round;
- if(!Number.isSafeInteger(time)||time<0||!Number.isFinite(peak)||peak<0||peak>100||typeof won!=='boolean'||!Number.isSafeInteger(taken)||taken<0)return;
+function record(round,match){
+ const {id,time,taken,best}=round;
+ const total=Number(match.dataset.total);
+ if(!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(id)||id!==Number(match.dataset.round||0)+1||
+    !Number.isSafeInteger(time)||time<0||time>Economy.seconds||!Number.isSafeInteger(taken)||taken<1||taken>total||
+    !Number.isSafeInteger(best)||best<0||best>total-taken)return;
+ const outcome=Economy.outcome(round,total),won=outcome==='win',peak=100*taken/total;
+ const prize=Economy.reward(taken,outcome);
+ refreshProgress();
+ if(!Number.isSafeInteger(st.coins+prize.coins)||!Number.isSafeInteger(st.xp+prize.xp))return;
+ match.dataset.round=String(id);
  daily();st.rounds++;st.best=Math.max(st.best,peak);
  if(won){st.wins++;st.count.win=1}
- if(time>=30)st.count.play=1;
- const earn=(time>=30?100:0)+(won?200:0),xp=(time>=30?20:0)+(won?50:0);
- st.coins+=earn;st.xp+=xp;st.records.unshift({time,peak,won,taken});st.records.length=Math.min(10,st.records.length);save();
- return earn?'Received '+earn+' coins · +'+xp+' XP':'Round stats saved.'
+ if(taken>=5)st.count.play=1;
+ st.coins+=prize.coins;st.xp+=prize.xp;
+ st.records.unshift({time,peak,won,taken,outcome,best,...prize});st.records.length=Math.min(10,st.records.length);save();
+ return prize.coins?'+'+prize.coins+' coins · +'+prize.xp+' XP':'Round stats saved.'
 }
 window.addEventListener('message',e=>{
  const match=el('match');
  if(!match||e.source!==match.contentWindow)return;
  if(e.data?.type==='lobby-ready'){
+  if(!Number.isSafeInteger(e.data.total)||e.data.total<1)return;
+  match.dataset.total??=String(e.data.total);
   match.contentWindow.postMessage({type:'lobby-init',mode:st.mode,difficulty:st.difficulty,name:playerName(),face:media.sheets[st.player].src,
    marshal:list[st.marshal].character,marshalName:list[st.marshal].name,marshalFace:media.sheets[st.marshal].src},'*');
  }else if(e.data?.type==='lobby-result'){
-  const message=e.data.round&&record(e.data.round);
+  const message=e.data.round&&record(e.data.round,match);
   if(!e.data.exit)return;
   match.remove();root.hidden=false;room.resize();update();el('start').focus({preventScroll:true});
+  chainPanel('sync');
   if(message){talk('Welcome back! Check Stats to see how we did.');toast(message)}
  }
 });
@@ -322,6 +350,10 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-act]');
  if(!b||b.disabled||!media)return;
  const [a,k]=b.dataset.act.split(':'),n=Number(k);
+ if(refreshProgress()){
+  update();
+  if(modal.open&&overlay!=='market'&&overlay!=='chain'){dismiss();toast('Your progress changed in another tab. Review your updated balance.');return}
+ }
  if(a!=='toggle')tone(468);
  switch(a){
   case 'profile':profile();break;
@@ -330,7 +362,7 @@ document.addEventListener('click',async e=>{
   case 'settings':settings();break;
   case 'toggle':
    st[k]=!st[k];tone(544);save();update();settings();break;
-  case 'demo':st.tickets+=10;save();update();settings();chime();toast('Added 10 demo tickets.');break;
+  case 'chain':chainPanel(k);break;
   case 'close':dismiss();break;
   case 'talk':daily();st.count.talk=(st.count.talk||0)+1;talk();save();update();break;
   case 'wardrobe':character(st[k||category]);break;
@@ -343,9 +375,10 @@ document.addEventListener('click',async e=>{
   case 'reveal':reveal();break;
   case 'rates':rates();break;
   case 'history':drawHistory();break;
-  case 'store':storePage();break;
+  case 'store':shopPanel();break;
+  case 'shop':shopPanel(k);break;
   case 'redeem':
-   if((n===1||n===5)&&st.coins>=n*300){st.coins-=n*300;st.tickets+=n;save();update();storePage();chime();toast('Received '+n+(n===1?' ticket':' tickets'))}break;
+   if(Economy.redeem(st,n)){save();update();shopPanel();chime();toast('Received '+n+(n===1?' ticket':' tickets'))}break;
   case 'market':skinMarket.open();break;
   case 'quests':quests();break;
   case 'claim':claim(k);break;

@@ -66,9 +66,11 @@ const leaders=[
  }
 ];
 const rivals=[];
-const rivalAt=r=>r&&rivals.find(p=>p.region.id===r.id);
+const rivalAt=r=>r&&rivals.find(p=>p.provinces.has(r.id));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function populateRivals(){
+ rivals.length=0;
+ el('rivalMarks').replaceChildren();
  const names=['Cedar','Mango','Quartz','Orion','Seabird','Violet','Sora','Nova'];
  const colors=['#fa7876','#ec9a47','#76b5ff','#ad94ff','#43d5c7','#f08acd','#a2d851','#efbf62'];
  const byDistance=all.slice().sort((a,b)=>distance(a,capital)-distance(b,capital));
@@ -82,8 +84,9 @@ function populateRivals(){
   if(cc!==capital.cc&&!nearby.some(r=>r.cc===cc))nearby.push(countries.get(cc).items[0]);
  }
  nearby.forEach((region,i)=>{
-  const player={id:region.id,region,name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
-   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-i*20,fuel:140+i*22}};
+  const interval=45000+i*1000;
+  const player={id:region.id,region,provinces:new Set([region.id]),name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
+   interval,nextTurn:interval,power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-i*20,fuel:140+i*22}};
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -93,6 +96,44 @@ function populateRivals(){
   pin.onclick=()=>openDiplomacy(player);
   el('rivalMarks').append(pin);
  });
+}
+function rivalTarget(p){
+ const free=id=>id!==capital.id&&!owned.has(id)&&!missions.has(id)&&!rivalAt(regions[id]);
+ let coast;
+ for(const id of p.provinces){
+  const r=regions[id],next=r.adj.find(free);
+  if(next!==undefined)return next;
+  if(!coast&&r.port)coast=r;
+ }
+ // Island starts can reach another port once the land frontier runs out.
+ if(!coast)return;
+ let nearest,best=Infinity;
+ for(const r of all){
+  if(!r.port||!free(r.id))continue;
+  const d=distance(coast,r);
+  if(d<best){nearest=r.id;best=d}
+ }
+ return nearest;
+}
+function advanceRivals(elapsedMs,goal){
+ if(!capital||!Number.isFinite(elapsedMs)||owned.size>=goal||rivals.some(p=>p.provinces.size>=goal))return false;
+ let changed=false;
+ // Replay missed turns chronologically, breaking simultaneous ties in roster order.
+ while(true){
+  let next;
+  for(const p of rivals)if(p.nextTurn<=elapsedMs&&(!next||p.nextTurn<next.nextTurn))next=p;
+  if(!next)return changed;
+  const id=rivalTarget(next);
+  if(id===undefined){
+   // The other bots can only take more land during this catch-up.
+   next.nextTurn=(Math.floor(elapsedMs/next.interval)+1)*next.interval;
+   continue;
+  }
+  next.nextTurn+=next.interval;
+  next.provinces.add(id);
+  changed=true;
+  if(next.provinces.size>=goal)return true;
+ }
 }
 function openDiplomacy(p){
  if(isPlacing()||!capital)return;
@@ -120,7 +161,14 @@ function positionRivals(){
 function removeRival(r){
  const player=rivalAt(r);
  if(!player)return;
- rivals.splice(rivals.indexOf(player),1);
- el('rivalMarks').querySelector('[data-rival="'+player.id+'"]').remove();
+ player.provinces.delete(r.id);
+ const pin=el('rivalMarks').querySelector('[data-rival="'+player.id+'"]');
+ if(!player.provinces.size){
+  rivals.splice(rivals.indexOf(player),1);
+  pin.remove();
+ }else if(player.region.id===r.id){
+  player.region=regions[player.provinces.values().next().value];
+  pin.setAttribute('aria-label','View player '+player.name+' · '+player.region.n);
+ }
  diplomacy.refresh();
 }

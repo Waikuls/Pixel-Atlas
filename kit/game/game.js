@@ -1,7 +1,9 @@
 'use strict';
 const board=el('map'),search=el('search'),dialog=el('question'),terrain=new Image();
-const owned=new Set(),front=new Set(),goal=Math.ceil(all.length/100);
-let cam,capital,selected,last,started,toastTimer,frame,trip;
+const owned=new Set(),front=new Set(),goal=Economy.goal(all.length);
+let cam,capital,selected,last,started,toastTimer,frame,trip,roundId=0;
+const matchDuration=Economy.seconds*1000;
+let matchClock,wallStart,finished=false;
 const words=new Intl.DisplayNames(['en'],{type:'region'});
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const countries=new Map();
@@ -60,7 +62,7 @@ function update(){
  const mine=r&&owned.has(r.id);
  const isolated=r&&!capital&&!r.adj.length;
  el('key').hidden=el('home').hidden=!capital;
- text('owned',owned.size);text('goal',owned.size>=goal?all.length.toLocaleString('en-US'):goal);
+ text('owned',formatCount(owned.size));text('goal',formatCount(goal));
  el('fill').style.width=Math.min(100,100*owned.size/goal)+'%';
  text('title',info?info.n:'Choose a starting province');
  el('country').hidden=!info;
@@ -97,11 +99,14 @@ function choose(r,locate=true){
  update();
 }
 function capture(){
- if(isPlacing()||!canTake(selected))return;
+ if(capital&&matchElapsed()>=matchDuration)tickMatch();
+ if(finished||isPlacing()||!canTake(selected))return;
  const r=selected;
  if(!capital){
-  capital=r;started=performance.now();
-  populateRivals();claim(r);return;
+  capital=r;started=performance.now();wallStart=Date.now();roundId++;
+  populateRivals();claim(r);
+  el('remaining').hidden=false;
+  tickMatch();matchClock=setInterval(tickMatch,1000);return;
  }
  if(troops<captureCost){notice('Not enough troops');return}
  if(!dispatch(r))return;
@@ -109,16 +114,70 @@ function capture(){
  selected=null;update();
 }
 function claim(r){
+ if(finished)return;
  removeRival(r);
  owned.add(r.id);front.delete(r.id);settleProvince();
  for(const id of r.adj)if(!owned.has(id))front.add(id);
  publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
- notice(owned.size===goal?'Goal reached! You control '+goal+' provinces. Keep expanding!':(owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ if(owned.size>=goal){finishMatch();return}
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ if(dialog.open&&el('yes').onclick)roundSummary();
+}
+function matchElapsed(){
+ return Math.max(0,performance.now()-started,Date.now()-wallStart);
+}
+function tickMatch(){
+ if(!capital||finished)return;
+ const elapsed=Math.min(matchElapsed(),matchDuration),left=Economy.seconds-Math.floor(elapsed/1000);
+ text('remaining',[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':'));
+ if(!left){
+  settleCaptures(started+matchDuration);
+  if(finished)return;
+ }
+ if(advanceRivals(elapsed,goal)){
+  diplomacy.updateScores();
+  if(selected)update();else render();
+ }
+ if(!left||rivals.some(p=>p.provinces.size>=goal))finishMatch();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickMatch()});
+function roundData(){
+ const best=Math.max(0,...rivals.map(p=>p.provinces.size));
+ const time=Math.min(Economy.seconds,Math.floor(matchElapsed()/1000));
+ const round={id:roundId,time,taken:owned.size,best,peak:100*owned.size/all.length};
+ round.won=Economy.outcome(round,all.length)==='win';
+ return round;
+}
+function finishMatch(){
+ if(finished)return;
+ finished=true;
+ clearInterval(matchClock);clearInterval(incomeClock);clearInterval(project?.timer);
+ clearMissions();cancelPlacement();hideLists();diplomacy.reset();
+ for(const box of document.querySelectorAll('dialog[open]'))box.close();
+ const round=roundData(),outcome=Economy.outcome(round,all.length);
+ const reward=Economy.reward(round.taken,outcome);
+ if(parent!==window)parent.postMessage({type:'lobby-result',exit:false,round},'*');
+ text('heading',outcome==='win'?'Victory':outcome==='loss'?'Defeat':'Draw');
+ const reason=Math.max(round.taken,round.best)>=goal?'80% of the world captured.':'Time is up.';
+ text('explanation',reason+'\nYour provinces   '+formatCount(round.taken)+'\nTop opponent   '+formatCount(round.best)+
+  (parent!==window?'\n\nRound total   '+reward.coins+' coins · '+reward.xp+' XP':''));
+ const other=el('yes').previousElementSibling;
+ other.hidden=parent===window;other.textContent='Restart';
+ other.onclick=()=>report(false);
+ text('yes',parent===window?'Restart':'Return to lobby');
+ el('yes').onclick=()=>report(parent!==window);
+ dialog.oncancel=e=>e.preventDefault();
+ dialog.showModal();
 }
 function report(exit){
- const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
- if(parent!==window)parent.postMessage({type:'lobby-result',exit,round},'*');
+ if(capital&&!finished&&matchElapsed()>=matchDuration){tickMatch();return}
+ const round=capital&&!finished?roundData():null;
+ if(parent!==window&&(round||exit))parent.postMessage({type:'lobby-result',exit,round},'*');
+ clearInterval(matchClock);el('remaining').hidden=true;
+ dialog.close();dialog.oncancel=null;finished=false;
+ const other=el('yes').previousElementSibling;
+ other.onclick=null;other.textContent='Cancel';
  cancelPlacement();clearMissions();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
@@ -128,10 +187,14 @@ function report(exit){
   el('toast').hidden=true;search.value='';update();initialView();
  }
 }
+function roundSummary(){
+ text('explanation',(missions.size?'Pending captures will be cancelled. ':'')+'You control '+provinceCount(owned.size)+'.'+(parent!==window?' Ending the match early pays no match coins.':' Your progress this round will be lost.'));
+}
 function ask(exit){
+ if(finished)return;
  if(!capital)return report(exit);
  text('heading',exit?'Return to the lobby?':'Start a new round?');
- text('explanation',(missions.size?'Pending captures will be cancelled. ':'')+'You control '+provinceCount(owned.size)+'.'+(parent!==window?' Your results will be saved in the lobby.':' Your progress this round will be lost.'));
+ roundSummary();
  el('yes').previousElementSibling.hidden=false;
  text('yes',exit?'Return to lobby':'Restart');
  el('yes').onclick=()=>{dialog.close();report(exit)};
@@ -202,7 +265,8 @@ el('help').onclick=()=>{
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
   '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
-  '7. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
+  '7. Capture 80% of the world ('+formatCount(goal)+' provinces) to win immediately. Otherwise, the most provinces after two hours wins. The clock starts when you plant your flag.',
+  ...(parent===window?[]:['',Economy.rewardText]),
   '', 'Drag to pan. Scroll or pinch to zoom.',
   '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Provinces smaller than 1,200 km² merge into neighboring provinces in the same country where possible.'
  ].join('\n'));
@@ -344,7 +408,7 @@ function connect(){
   el('face').replaceChildren(portrait);el('profile').hidden=false;
   text('name',name.slice(0,14));text('mode',mode==='pvp'?'Multiplayer · Demo':'Bot · '+(['Easy','Medium','Hard'][difficulty]||'Medium'));
  });
- parent.postMessage({type:'lobby-ready'},'*');
+ parent.postMessage({type:'lobby-ready',total:all.length},'*');
 }
 terrain.onload=()=>{
  cam=new PixelMap(board,terrain,landRuns);

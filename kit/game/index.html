@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102435">
-<title>Pixel Atlas · Province Conquest</title>
+<title>Pixel War · Province Conquest</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="march.css">
@@ -18,7 +18,7 @@
   <div class="brand">
    <button id="leave" hidden><i data-i="back"></i>Lobby</button>
    <svg id="globe" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg>
-   <svg id="wordmark" viewBox="0 0 66 7" shape-rendering="crispEdges" aria-label="Pixel Atlas"></svg>
+   <svg id="wordmark" viewBox="0 0 53 7" shape-rendering="crispEdges" aria-label="Pixel War"></svg>
    <div id="profile" hidden><div id="face"></div><div><b id="name"></b><small id="mode"></small></div></div>
   </div>
   <div id="finder">
@@ -26,7 +26,7 @@
    <section class="list" id="results" hidden></section>
   </div>
   <div class="tools">
-   <div class="score"><img id="cup" alt=""><div><span>Owned <b id="owned">0</b> / <b id="goal">30</b></span><div class="progress"><div id="fill"></div></div></div></div>
+   <div class="score"><img id="cup" alt=""><div><span>Owned <b id="owned">0</b> / <b id="goal"></b></span><div class="progress"><div id="fill"></div></div><time id="remaining" role="timer" aria-label="Match time left" hidden></time></div></div>
    <button id="restart" title="Restart" aria-label="Restart"><i data-i="restart"></i></button>
    <button id="help" title="How to play" aria-label="How to play"><i data-i="help"></i></button>
    <button id="full" title="Full screen" aria-label="Full screen"><i data-i="full"></i></button>
@@ -129,6 +129,7 @@
 <script src="atlas.js"></script>
 <script src="regions.js"></script>
 <script src="logo.js"></script>
+<script src="../economy.js"></script>
 <script src="borders.js"></script>
 <script src="display.js"></script>
 <script src="perks.js"></script>

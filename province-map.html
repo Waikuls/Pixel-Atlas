@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102435">
-<title>Pixel Atlas · Province Conquest</title>
+<title>Pixel War · Province Conquest</title>
 <link rel="icon" href="data:,">
 <style>:root{--ink:#112637;--paper:#fff7e2;--muted:#bad0d9;--mint:#7be8bb;--gold:#ffcf69;--line:#375264;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;color-scheme:dark}
 *{box-sizing:border-box}
@@ -46,6 +46,7 @@ kbd{font:12px var(--mono);padding:3px 5px;border:1px solid #3b5367;border-radius
 .score{margin-right:15px;gap:9px;font-size:13px;white-space:nowrap;color:var(--muted)}
 .score b{font:700 15px var(--mono);color:var(--paper)}
 .score #owned{color:var(--gold)}
+#remaining{display:block;text-align:center;font:700 12px var(--mono);color:var(--paper);margin-top:3px}
 img{image-rendering:pixelated}#cup{width:31px}
 .progress{height:8px;background:#061729;border:1px solid #365064;border-radius:2px;margin-top:4px;overflow:hidden}
 #fill{height:100%;background:#fabe51;border-top:2px solid #ffe492;transition:width .25s}
@@ -461,7 +462,7 @@ dialog::backdrop{overflow:hidden}
   <div class="brand">
    <button id="leave" hidden><i data-i="back"></i>Lobby</button>
    <svg id="globe" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg>
-   <svg id="wordmark" viewBox="0 0 66 7" shape-rendering="crispEdges" aria-label="Pixel Atlas"></svg>
+   <svg id="wordmark" viewBox="0 0 53 7" shape-rendering="crispEdges" aria-label="Pixel War"></svg>
    <div id="profile" hidden><div id="face"></div><div><b id="name"></b><small id="mode"></small></div></div>
   </div>
   <div id="finder">
@@ -469,7 +470,7 @@ dialog::backdrop{overflow:hidden}
    <section class="list" id="results" hidden></section>
   </div>
   <div class="tools">
-   <div class="score"><img id="cup" alt=""><div><span>Owned <b id="owned">0</b> / <b id="goal">30</b></span><div class="progress"><div id="fill"></div></div></div></div>
+   <div class="score"><img id="cup" alt=""><div><span>Owned <b id="owned">0</b> / <b id="goal"></b></span><div class="progress"><div id="fill"></div></div><time id="remaining" role="timer" aria-label="Match time left" hidden></time></div></div>
    <button id="restart" title="Restart" aria-label="Restart"><i data-i="restart"></i></button>
    <button id="help" title="How to play" aria-label="How to play"><i data-i="help"></i></button>
    <button id="full" title="Full screen" aria-label="Full screen"><i data-i="full"></i></button>
@@ -680,9 +681,9 @@ function pixels(svg, color, rows, x0 = 0) {
 const chars = {
   P:[30,17,17,30,16,16,16], I:[31,4,4,4,4,4,31], X:[17,17,10,4,10,17,17],
   E:[31,16,16,30,16,16,31], L:[16,16,16,16,16,16,31],
-  A:[14,17,17,31,17,17,17], T:[31,4,4,4,4,4,4], S:[15,16,16,14,1,1,30]
+  W:[17,17,17,21,21,21,10], A:[14,17,17,31,17,17,17], R:[30,17,17,30,20,18,17]
 };
-[...'PIXEL ATLAS'].forEach((letter,i)=>{
+[...'PIXEL WAR'].forEach((letter,i)=>{
   if(chars[letter]) pixels(el('wordmark'), i<5 ? '#f7f3d9':'#f8cf75',chars[letter].map(n=>n.toString(2).padStart(5,'0')),i*6);
 });
 const globe = [
@@ -694,6 +695,43 @@ const globe = [
 for (let [key,color] of Object.entries({d:'#e7efd9',a:'#81d8e0',b:'#4097bf',c:'#2e7198',g:'#9ad197'}))
   pixels(el('globe'),color,globe.map(r=>[...r].map(v=>v===key?'1':'0').join('')));
 
+</script>
+<script>
+'use strict';
+// Free cosmetics only. These balances never authorize wallet transactions.
+const Economy={
+ ticket:300,
+ prices:[0,600,1200,2400,4800,9000],
+ seconds:2*60*60,
+ rewardText:'Win 500 coins. On defeat, earn 2 coins per province captured after your starting province, up to 100 coins. Ties and early exits pay no match coins.',
+ goal(total){return Math.ceil(total*80/100)},
+ outcome({taken,best,time},total){
+  const target=this.goal(total);
+  if(taken>=target)return 'win';
+  if(best>=target)return 'loss';
+  if(time<this.seconds)return 'quit';
+  return taken===best?'draw':taken>best?'win':'loss'
+ },
+ reward(taken,outcome){
+  const xp=Math.min(30, Math.floor(taken/5)*5);
+  const captured=Math.max(0,taken-1);
+  const coins=outcome==='win'?500:outcome==='loss'?Math.min(100,captured*2):0;
+  return {coins,xp:xp+(outcome==='win'?40:0)}
+ },
+ redeem(state,n){
+  if((n!==1&&n!==5)||state.coins<n*this.ticket||!Number.isSafeInteger(state.tickets+n))return false;
+  state.coins-=n*this.ticket;state.tickets+=n;
+  return true
+ },
+ buy(state,skins,i){
+  if(!Number.isSafeInteger(i)||skins[i]?.index!==i||state.owned.includes(i))return false;
+  const price=this.prices[skins[i].rank];
+  if(!price||state.coins<price)return false;
+  state.coins-=price;state.owned.push(i);
+  return true
+ }
+};
+if(typeof module!=='undefined'&&module.exports)module.exports=Economy;
 
 </script>
 <script>
@@ -968,7 +1006,11 @@ function paint(){
  }
  ctx.lineJoin='miter';ctx.lineCap='square';
  const w=limit(s*.45,1.15,2.6);
- for(const r of here)if(front.has(r.id)&&canTake(r))mark(r,'#35e3be66','#117062',w);
+ for(const r of here){
+  const owner=rivalAt(r);
+  if(owner)mark(r,owner.color+'b3',owner.color,w);
+  if(front.has(r.id)&&canTake(r))mark(r,owner?null:'#35e3be66','#117062',w);
+ }
  for(const m of missions.values())if(visible(m.to))mark(m.to,'#ff976b99','#ad5633',w);
  for(const r of here)if(owned.has(r.id))mark(r,'#ffb72bc9','#98512a',w);
  if(selected&&!missions.has(selected.id)&&visible(selected)){
@@ -1511,9 +1553,11 @@ const leaders=[
  }
 ];
 const rivals=[];
-const rivalAt=r=>r&&rivals.find(p=>p.region.id===r.id);
+const rivalAt=r=>r&&rivals.find(p=>p.provinces.has(r.id));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function populateRivals(){
+ rivals.length=0;
+ el('rivalMarks').replaceChildren();
  const names=['Cedar','Mango','Quartz','Orion','Seabird','Violet','Sora','Nova'];
  const colors=['#fa7876','#ec9a47','#76b5ff','#ad94ff','#43d5c7','#f08acd','#a2d851','#efbf62'];
  const byDistance=all.slice().sort((a,b)=>distance(a,capital)-distance(b,capital));
@@ -1527,8 +1571,9 @@ function populateRivals(){
   if(cc!==capital.cc&&!nearby.some(r=>r.cc===cc))nearby.push(countries.get(cc).items[0]);
  }
  nearby.forEach((region,i)=>{
-  const player={id:region.id,region,name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
-   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-i*20,fuel:140+i*22}};
+  const interval=45000+i*1000;
+  const player={id:region.id,region,provinces:new Set([region.id]),name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
+   interval,nextTurn:interval,power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-i*20,fuel:140+i*22}};
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -1538,6 +1583,44 @@ function populateRivals(){
   pin.onclick=()=>openDiplomacy(player);
   el('rivalMarks').append(pin);
  });
+}
+function rivalTarget(p){
+ const free=id=>id!==capital.id&&!owned.has(id)&&!missions.has(id)&&!rivalAt(regions[id]);
+ let coast;
+ for(const id of p.provinces){
+  const r=regions[id],next=r.adj.find(free);
+  if(next!==undefined)return next;
+  if(!coast&&r.port)coast=r;
+ }
+ // Island starts can reach another port once the land frontier runs out.
+ if(!coast)return;
+ let nearest,best=Infinity;
+ for(const r of all){
+  if(!r.port||!free(r.id))continue;
+  const d=distance(coast,r);
+  if(d<best){nearest=r.id;best=d}
+ }
+ return nearest;
+}
+function advanceRivals(elapsedMs,goal){
+ if(!capital||!Number.isFinite(elapsedMs)||owned.size>=goal||rivals.some(p=>p.provinces.size>=goal))return false;
+ let changed=false;
+ // Replay missed turns chronologically, breaking simultaneous ties in roster order.
+ while(true){
+  let next;
+  for(const p of rivals)if(p.nextTurn<=elapsedMs&&(!next||p.nextTurn<next.nextTurn))next=p;
+  if(!next)return changed;
+  const id=rivalTarget(next);
+  if(id===undefined){
+   // The other bots can only take more land during this catch-up.
+   next.nextTurn=(Math.floor(elapsedMs/next.interval)+1)*next.interval;
+   continue;
+  }
+  next.nextTurn+=next.interval;
+  next.provinces.add(id);
+  changed=true;
+  if(next.provinces.size>=goal)return true;
+ }
 }
 function openDiplomacy(p){
  if(isPlacing()||!capital)return;
@@ -1565,8 +1648,15 @@ function positionRivals(){
 function removeRival(r){
  const player=rivalAt(r);
  if(!player)return;
- rivals.splice(rivals.indexOf(player),1);
- el('rivalMarks').querySelector('[data-rival="'+player.id+'"]').remove();
+ player.provinces.delete(r.id);
+ const pin=el('rivalMarks').querySelector('[data-rival="'+player.id+'"]');
+ if(!player.provinces.size){
+  rivals.splice(rivals.indexOf(player),1);
+  pin.remove();
+ }else if(player.region.id===r.id){
+  player.region=regions[player.provinces.values().next().value];
+  pin.setAttribute('aria-label','View player '+player.name+' · '+player.region.n);
+ }
  diplomacy.refresh();
 }
 
@@ -1667,7 +1757,8 @@ const diplomacy=(()=>{
   give.add(new Option(name,key));receive.add(new Option(name,key));
  }
  const active=p=>!!capital&&!!p&&rivals.includes(p);
- const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id);
+ const underAttack=p=>[...p.provinces].some(id=>missions.has(id));
+ const canAlly=p=>canDeclare(p)&&!underAttack(p);
  function status(s){
   const message=get('diplomacyStatus');
   message.textContent=s;
@@ -1683,8 +1774,10 @@ const diplomacy=(()=>{
   });
  }
  function showRelations(){
+  get('playerRegion').textContent=current.region.n+' · '+current.region.country+' · '+provinceCount(current.provinces.size);
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
+   row.querySelector('b').textContent=p.name+' · '+p.provinces.size;
    row.setAttribute('aria-pressed',String(p===current));
    row.querySelector('small').textContent=p.ally?'Allies':p.war?'Enemy':p.region.country;
    row.classList.toggle('atWar',!!p.war);
@@ -1696,7 +1789,7 @@ const diplomacy=(()=>{
   ally.disabled=!canAlly(current);
   ally.classList.toggle('gold',!ally.disabled);
   ally.classList.toggle('allied',current.ally);
-  ally.textContent=current.ally?'Allied':pending.has(current)?'Pending':missions.has(current.region.id)?'Capture in progress':'Request alliance';
+  ally.textContent=current.ally?'Allied':pending.has(current)?'Pending':underAttack(current)?'Capture in progress':'Request alliance';
  }
  function toggleTrade(visible,outbound=false){
   showWar(false);
@@ -1722,7 +1815,6 @@ const diplomacy=(()=>{
   current=p;
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
-  get('playerRegion').textContent=p.region.n+' · '+p.region.country;
   get('playerPower').textContent=fmt(p.power);
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
@@ -1746,7 +1838,6 @@ const diplomacy=(()=>{
    row.dataset.player=p.id;
    row.style.setProperty('--flag',p.color);
    row.innerHTML=icon('flag')+'<span><b></b><small></small></span>';
-   row.querySelector('b').textContent=p.name;
    row.onclick=()=>select(p);
    list.append(row);
   }
@@ -1831,7 +1922,7 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset};
+ return {open,refresh,reset,updateScores(){if(panel.open&&current)showRelations()}};
 })();
 
 </script>
@@ -2034,24 +2125,32 @@ function clearMissions(){
  missions.clear();el('operations').replaceChildren();
  units.clearRect(0,0,army.width,army.height);
 }
+// Include orders completed by the deadline even when animation frames were suspended.
+function settleCaptures(cutoff){
+ for(const [id,m] of missions){
+  if(m.start+m.duration>cutoff)continue;
+  if(m.route)tech.ships++;
+  if(m.back){
+   const returned=Math.min(m.back,troopLimit()-troops-(training?.count||0));
+   troops+=returned;civilians+=m.back-returned;
+  }
+  if(lab.open)showProjects();
+  missions.delete(id);m.card.remove();claim(m.to);
+  if(finished)return;
+ }
+}
 function tickMarch(now){
  marchFrame=null;
+ if(matchElapsed()>=matchDuration){tickMatch();return}
+ settleCaptures(now);
+ if(finished)return;
  if(army.width!==board.width||army.height!==board.height){army.width=board.width;army.height=board.height}
  units.setTransform(cam.ratio,0,0,cam.ratio,0,0);
  units.clearRect(0,0,cam.vw,cam.vh);
  units.imageSmoothingEnabled=false;
- for(const [id,m] of missions){
+ for(const m of missions.values()){
   const {to,from,card,start,duration,sailingTime}=m;
   const elapsed=Math.max(0,now-start),progress=elapsed/duration;
-  if(progress>=1){
-   if(m.route)tech.ships++;
-   if(m.back){
-    const returned=Math.min(m.back,troopLimit()-troops-(training?.count||0));
-    troops+=returned;civilians+=m.back-returned;
-   }
-   if(lab.open)showProjects();
-   missions.delete(id);card.remove();claim(to);continue;
-  }
   const sailing=m.route&&elapsed<sailingTime;
   const landProgress=m.route?(elapsed-sailingTime)/(duration-sailingTime):progress;
   const walking=landProgress<.55;
@@ -2119,8 +2218,10 @@ el('closeNews').onclick=()=>el('newsPanel').close();
 <script>
 'use strict';
 const board=el('map'),search=el('search'),dialog=el('question'),terrain=new Image();
-const owned=new Set(),front=new Set(),goal=Math.ceil(all.length/100);
-let cam,capital,selected,last,started,toastTimer,frame,trip;
+const owned=new Set(),front=new Set(),goal=Economy.goal(all.length);
+let cam,capital,selected,last,started,toastTimer,frame,trip,roundId=0;
+const matchDuration=Economy.seconds*1000;
+let matchClock,wallStart,finished=false;
 const words=new Intl.DisplayNames(['en'],{type:'region'});
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const countries=new Map();
@@ -2179,7 +2280,7 @@ function update(){
  const mine=r&&owned.has(r.id);
  const isolated=r&&!capital&&!r.adj.length;
  el('key').hidden=el('home').hidden=!capital;
- text('owned',owned.size);text('goal',owned.size>=goal?all.length.toLocaleString('en-US'):goal);
+ text('owned',formatCount(owned.size));text('goal',formatCount(goal));
  el('fill').style.width=Math.min(100,100*owned.size/goal)+'%';
  text('title',info?info.n:'Choose a starting province');
  el('country').hidden=!info;
@@ -2216,11 +2317,14 @@ function choose(r,locate=true){
  update();
 }
 function capture(){
- if(isPlacing()||!canTake(selected))return;
+ if(capital&&matchElapsed()>=matchDuration)tickMatch();
+ if(finished||isPlacing()||!canTake(selected))return;
  const r=selected;
  if(!capital){
-  capital=r;started=performance.now();
-  populateRivals();claim(r);return;
+  capital=r;started=performance.now();wallStart=Date.now();roundId++;
+  populateRivals();claim(r);
+  el('remaining').hidden=false;
+  tickMatch();matchClock=setInterval(tickMatch,1000);return;
  }
  if(troops<captureCost){notice('Not enough troops');return}
  if(!dispatch(r))return;
@@ -2228,16 +2332,70 @@ function capture(){
  selected=null;update();
 }
 function claim(r){
+ if(finished)return;
  removeRival(r);
  owned.add(r.id);front.delete(r.id);settleProvince();
  for(const id of r.adj)if(!owned.has(id))front.add(id);
  publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
- notice(owned.size===goal?'Goal reached! You control '+goal+' provinces. Keep expanding!':(owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ if(owned.size>=goal){finishMatch();return}
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
+ if(dialog.open&&el('yes').onclick)roundSummary();
+}
+function matchElapsed(){
+ return Math.max(0,performance.now()-started,Date.now()-wallStart);
+}
+function tickMatch(){
+ if(!capital||finished)return;
+ const elapsed=Math.min(matchElapsed(),matchDuration),left=Economy.seconds-Math.floor(elapsed/1000);
+ text('remaining',[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':'));
+ if(!left){
+  settleCaptures(started+matchDuration);
+  if(finished)return;
+ }
+ if(advanceRivals(elapsed,goal)){
+  diplomacy.updateScores();
+  if(selected)update();else render();
+ }
+ if(!left||rivals.some(p=>p.provinces.size>=goal))finishMatch();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickMatch()});
+function roundData(){
+ const best=Math.max(0,...rivals.map(p=>p.provinces.size));
+ const time=Math.min(Economy.seconds,Math.floor(matchElapsed()/1000));
+ const round={id:roundId,time,taken:owned.size,best,peak:100*owned.size/all.length};
+ round.won=Economy.outcome(round,all.length)==='win';
+ return round;
+}
+function finishMatch(){
+ if(finished)return;
+ finished=true;
+ clearInterval(matchClock);clearInterval(incomeClock);clearInterval(project?.timer);
+ clearMissions();cancelPlacement();hideLists();diplomacy.reset();
+ for(const box of document.querySelectorAll('dialog[open]'))box.close();
+ const round=roundData(),outcome=Economy.outcome(round,all.length);
+ const reward=Economy.reward(round.taken,outcome);
+ if(parent!==window)parent.postMessage({type:'lobby-result',exit:false,round},'*');
+ text('heading',outcome==='win'?'Victory':outcome==='loss'?'Defeat':'Draw');
+ const reason=Math.max(round.taken,round.best)>=goal?'80% of the world captured.':'Time is up.';
+ text('explanation',reason+'\nYour provinces   '+formatCount(round.taken)+'\nTop opponent   '+formatCount(round.best)+
+  (parent!==window?'\n\nRound total   '+reward.coins+' coins · '+reward.xp+' XP':''));
+ const other=el('yes').previousElementSibling;
+ other.hidden=parent===window;other.textContent='Restart';
+ other.onclick=()=>report(false);
+ text('yes',parent===window?'Restart':'Return to lobby');
+ el('yes').onclick=()=>report(parent!==window);
+ dialog.oncancel=e=>e.preventDefault();
+ dialog.showModal();
 }
 function report(exit){
- const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
- if(parent!==window)parent.postMessage({type:'lobby-result',exit,round},'*');
+ if(capital&&!finished&&matchElapsed()>=matchDuration){tickMatch();return}
+ const round=capital&&!finished?roundData():null;
+ if(parent!==window&&(round||exit))parent.postMessage({type:'lobby-result',exit,round},'*');
+ clearInterval(matchClock);el('remaining').hidden=true;
+ dialog.close();dialog.oncancel=null;finished=false;
+ const other=el('yes').previousElementSibling;
+ other.onclick=null;other.textContent='Cancel';
  cancelPlacement();clearMissions();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
@@ -2247,10 +2405,14 @@ function report(exit){
   el('toast').hidden=true;search.value='';update();initialView();
  }
 }
+function roundSummary(){
+ text('explanation',(missions.size?'Pending captures will be cancelled. ':'')+'You control '+provinceCount(owned.size)+'.'+(parent!==window?' Ending the match early pays no match coins.':' Your progress this round will be lost.'));
+}
 function ask(exit){
+ if(finished)return;
  if(!capital)return report(exit);
  text('heading',exit?'Return to the lobby?':'Start a new round?');
- text('explanation',(missions.size?'Pending captures will be cancelled. ':'')+'You control '+provinceCount(owned.size)+'.'+(parent!==window?' Your results will be saved in the lobby.':' Your progress this round will be lost.'));
+ roundSummary();
  el('yes').previousElementSibling.hidden=false;
  text('yes',exit?'Return to lobby':'Restart');
  el('yes').onclick=()=>{dialog.close();report(exit)};
@@ -2321,7 +2483,8 @@ el('help').onclick=()=>{
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
   '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
-  '7. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
+  '7. Capture 80% of the world ('+formatCount(goal)+' provinces) to win immediately. Otherwise, the most provinces after two hours wins. The clock starts when you plant your flag.',
+  ...(parent===window?[]:['',Economy.rewardText]),
   '', 'Drag to pan. Scroll or pinch to zoom.',
   '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Provinces smaller than 1,200 km² merge into neighboring provinces in the same country where possible.'
  ].join('\n'));
@@ -2463,7 +2626,7 @@ function connect(){
   el('face').replaceChildren(portrait);el('profile').hidden=false;
   text('name',name.slice(0,14));text('mode',mode==='pvp'?'Multiplayer · Demo':'Bot · '+(['Easy','Medium','Hard'][difficulty]||'Medium'));
  });
- parent.postMessage({type:'lobby-ready'},'*');
+ parent.postMessage({type:'lobby-ready',total:all.length},'*');
 }
 terrain.onload=()=>{
  cam=new PixelMap(board,terrain,landRuns);

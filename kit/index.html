@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#122036"><title>Pixel Atlas · Province Conquest</title>
+<meta name="theme-color" content="#122036"><title>Pixel War · Province Conquest</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="lobby.css">
 <link rel="stylesheet" href="market.css">
 </head>
@@ -13,10 +13,14 @@
    <canvas id="avatar" width="112" height="104"></canvas>
    <div><strong id="nick"></strong><i data-g="edit"></i><div class="xp"><b id="level"></b><span><i id="xp"></i></span></div></div>
   </button>
-  <div class="brand" aria-label="Pixel Atlas"><svg id="globe" viewBox="0 0 20 20"></svg><svg id="wordmark" viewBox="0 0 66 7"></svg></div>
+  <div class="brand" aria-label="Pixel War"><svg id="globe" viewBox="0 0 20 20"></svg><svg id="wordmark" viewBox="0 0 53 7"></svg></div>
   <div class="resources">
-   <button class="wallet" data-act="store" aria-label="Coins and ticket exchange"><i data-art="coin"></i><b id="money"></b><i data-g="plus"></i></button>
+   <button class="wallet" data-act="shop" aria-label="Shop, coins and ticket exchange"><i data-art="coin"></i><b id="money"></b><i data-g="plus"></i></button>
    <button class="wallet" data-act="store" aria-label="Skin tickets"><i data-art="ticket"></i><b id="tickets"></b><i data-g="plus"></i></button>
+   <button class="sq" id="chainEntry" data-act="chain" aria-label="KUB wallet and marketplace" aria-haspopup="dialog" title="KUB wallet and marketplace">
+    <svg aria-hidden="true" viewBox="0 0 22 20"><path fill="#08192e" d="M1 3h3V1h14v4h3v13H1z"/><path fill="#e5bffb" d="M4 3h12v2H4z"/><path fill="#4cb69d" d="M2 5h18v12H2z"/><path fill="#a0ffe1" d="M2 5h18v2H2zM2 7h2v8H2z"/><path fill="#173351" d="M12 9h9v6h-9z"/><path fill="#ffe28e" d="M14 11h2v2h-2z"/></svg>
+    <span>KUB</span>
+   </button>
    <button class="sq" id="fullscreen" aria-label="Full screen" data-act="full"><i data-g="full"></i></button>
    <button class="sq" aria-label="Settings" data-act="settings"><i data-g="settings"></i></button>
   </div>
@@ -63,6 +67,9 @@
 <script src="game/perks.js"></script>
 <script src="trades.js"></script>
 <script src="market.js"></script>
+<script src="chain.js"></script>
+<script src="economy.js"></script>
+<script src="shop.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>
