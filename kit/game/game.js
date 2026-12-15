@@ -86,6 +86,7 @@ function update(){
  if(!deployable)detail='Move '+captureCost+' troops to a nearby garrison or the reserves in Army.';
  if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
  if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+ if(r&&fallout.has(r.id))detail='Unclaimed · Capture to restore. '+detail;
  text('detail',detail);
  el('cancel').hidden=!r;
  el('near').hidden=!near.length;
@@ -122,7 +123,7 @@ function capture(){
  selected=null;update();
 }
 function claim(r){
- removeRival(r);
+ fallout.delete(r.id);removeRival(r);
  owned.add(r.id);front.delete(r.id);settleProvince();
  for(const id of r.adj)if(!owned.has(id))front.add(id);
  publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
@@ -132,7 +133,7 @@ function claim(r){
 function report(exit){
  const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
  if(parent!==window)parent.postMessage({type:'lobby-result',exit,round},'*');
- cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();el('countryPanel').close();resetResearch();clearEconomy();skill={};
+ fallout.clear();cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();el('countryPanel').close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
  if(!exit){
@@ -232,7 +233,7 @@ el('full').onclick=async()=>{
  catch{notice('Your browser blocked full screen.')}
 };
 function initialView(){
- cam.resize();cam.home();
+ trip=null;cam.resize();cam.home();
  if(cam.vh>cam.vw*1.12)cam.set(1496,404,Math.min(cam.vw/150,cam.vh/177));
  render();
 }

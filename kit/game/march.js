@@ -55,7 +55,7 @@ function tickMarch(now){
   if(progress>=1){
    if(m.route)tech.ships++;
    if(m.back){
-    const returned=Math.min(m.back,troopLimit()-troops-(training?.count||0));
+    const returned=Math.max(0,Math.min(m.back,troopLimit()-troops-(training?.count||0)));
     troops+=returned;civilians+=m.back-returned;
    }
    if(lab.open)showProjects();

@@ -95,6 +95,7 @@ function settleIncome(){
   lastIncome+=ticks*1000;
   collectIncome(ticks);
   diplomacy.updateStock();
+  if(el('nationalStats').closest('dialog[open]'))showStrike(regions[el('nationalStats').dataset.region]);
   accrueResearch(now);
   if(workshop.open)showPrice();
   if(isPlacing())render();

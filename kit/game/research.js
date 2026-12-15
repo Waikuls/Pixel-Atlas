@@ -5,7 +5,7 @@ const projects={
  armor:['Ballistic vest','Auto-equipped when produced. Returns 40 troops after capture.','camp',[3],'equipped','Produce vest'],
  tank:['Tank',()=> 'Power '+(25+(skill.tank||0))+' · Cost 1 per capture','factory',[6],'tanks','Produce tank'],
  shipyard:['Shipyard','Transport troops between coastal provinces.','shipyard',[2],'ships','Build ship'],
- nuclear:['Nuclear','Unlock production for your stockpile.','nuclear',[15],'stockpile','Produce nuclear unit']
+ nuclear:['Nuclear','Produce at a plant, then open Details or Diplomacy. One use costs 6,000.','nuclear',[15],'stockpile','Produce nuclear unit']
 };
 const lab=el('researchPanel');
 const researchCost=id=>projects[id][3][tech[id]]??0;

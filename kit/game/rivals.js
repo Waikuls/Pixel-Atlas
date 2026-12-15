@@ -120,6 +120,7 @@ function showIntel(r){
  const {population,power,cost,targets,pending,allied,label}=countryIntel(r);
  text('countrySubtitle',r.n+' · '+label);
  el('nationalStats').dataset.region=r.id;
+ showStrike(r);
  text('playerPopulation',population);text('playerPower',power);text('captureEstimate',typeof cost==='number'?cost+' troops':cost);
  text('countryEstimate',r.country+' · '+provinceCount(targets)+' × '+captureCost+' = '+formatCount(targets*captureCost)+' troops');
  text('estimateNote',(capital?'Remaining provinces only. ':'First province free. ')+(pending?pending+' in progress. ':'')+

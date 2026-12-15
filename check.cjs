@@ -302,17 +302,36 @@ async function development(p){
  await p.waitForFunction(()=>[...missions.values()][0].arrived);
  await p.clock.fastForward(18000);
  assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,855,5500]);
+ await p.evaluate(()=>choose(last));
+ await p.click('#inspect');
+ assert(await p.isEnabled('#strike'));
+ await p.click('#strike');await p.keyboard.press('Escape');
+ assert(await p.evaluate(()=>tech.stockpile===1&&!fallout.size));
+ await p.click('#closeCountry');
  await p.click('#research');
  assert(await p.isDisabled('[data-project="tank"]'));
  assert(await p.evaluate(()=>{startProject('tank');return !project&&oreKeys.every(k=>inventory[k]===0)}));
  await p.click('[data-project="shipyard"]');await p.click('#closeLab');
+ await p.click('#inspect');await p.click('#strike');
+ assert(await p.evaluate(()=>{
+  const balance=treasury;
+  treasury=5999;el('yes').click();
+  const protectedState=treasury===5999&&tech.stockpile===1&&!fallout.size;
+  treasury=balance;
+  return protectedState;
+ }));
+ await p.click('#strike');
+ assert(await p.evaluate(()=>{settleIncome();const n=treasury;el('yes').click();return n-treasury===strikePrice}));
+ assert(await p.evaluate(()=>!tech.stockpile&&fallout.has(selected.id)&&!owned.has(selected.id)&&owned.size===1&&canTake(selected)));
+ await p.click('#confirm');await finishMissions(p);
+ assert(await p.evaluate(()=>!fallout.size&&owned.has(last.id)&&owned.size===2));
  await p.click('#strength');await p.click('#placeRecruit');
  assert(await p.evaluate(()=>approval===50));
  const deposits=await p.evaluate(()=>[...countries.values()].map(c=>c.ore));
- await p.click('#restart');await p.click('#yes');await p.clock.fastForward(10000);
+ await p.click('#restart');await p.click('#yes');await p.clock.runFor(10000);
  assert.notDeepEqual(await p.evaluate(()=>[...countries.values()].map(c=>c.ore)),deposits);
  assert(await p.evaluate(()=>!researchPoints&&!labCount&&!progress&&approval===80&&inventory.food===120));
- assert(await p.evaluate(()=>!project&&!training&&!rivals.length&&!el('headlines').childElementCount&&!civilians&&!treasury&&
+ assert(await p.evaluate(()=>!fallout.size&&!project&&!training&&!rivals.length&&!el('headlines').childElementCount&&!civilians&&!treasury&&
   Object.values(tech).every(v=>!v)&&troops===startingTroops&&attackPower()===100));
  await search(p,'California');await p.click('#confirm');
  await build('lab');await p.click('#build');await p.click('#upgradeSite');

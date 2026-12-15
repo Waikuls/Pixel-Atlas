@@ -94,6 +94,8 @@
 #quickStats{font-size:12px;color:var(--mint);line-height:1.4;margin-top:3px;font-variant-numeric:tabular-nums}
 #countryPanel{padding:0;width:min(490px,94vw)}
 #countryBody{padding:14px}
+#strike{margin-top:10px;padding:7px 12px;width:100%;color:#d7ffa2;background:#214936;border-color:#85bf6b;white-space:normal}
+#strike:disabled{opacity:1;color:#bdd0c9;background:#233946;border-color:#406154;font-size:12px}
 #countrySubtitle{color:var(--muted);font-size:13px}
 #nationalStats{background:#0b2034;border:1px solid #385772;border-radius:6px;padding:12px}
 .totals{display:grid;grid-template-columns:1.15fr 1fr 1fr;font-size:12px;color:#bfd6e5}

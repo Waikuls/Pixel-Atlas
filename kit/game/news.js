@@ -17,6 +17,7 @@ art('treaty',(r,p,s)=>{
  r('ac3437',17,23,4,7);r('ac3437',23,23,4,7);p('c3742b',15,13,14,13,4);p(gold,16,14,12,10,3);s(21,18);
 });
 const newsTypes={
+ Nuclear:[structures.nuclear[3],'#baf686'],
  Settlement:[structures.house[3],'#ffd37d'],Territory:[iconBank.flag,'#97d7ff'],Military:[iconBank.trooper,'#c2b6ff'],
  War:[iconBank.alarm,'#ff9e91'],Protest:[iconBank.alarm,'#ffb17a'],Allies:[iconBank.treaty,'#77ebc1'],
  Trade:[iconBank.coins,'#ffdc87'],Economy:[structures.factory[3],'#92e9cc']

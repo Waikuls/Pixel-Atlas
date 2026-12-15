@@ -10,7 +10,7 @@ const structures={
  factory:['Factory','Industry','Earns 15/s per level. Each new factory costs 750 more.','assets/buildings/factory.png'],
  mine:['Mine','Resources','Produces 1 local mineral every 5s per level.','assets/buildings/mine.png'],
  lab:['Research Lab','Science','One lab earns 1 research point per minute. Four labs earn 2 per minute.','assets/buildings/lab.png'],
- nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','assets/buildings/nuclear.png'],
+ nuclear:['Nuclear Plant','Energy','Research at a lab, then produce a unit. Open province Details or Diplomacy to spend 6,000 and reset a province.','assets/buildings/nuclear.png'],
  shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','assets/buildings/shipyard.png'],
  airport:['Airport','Transport','Export resources to other countries through Diplomacy.','assets/buildings/airport.png']
 };
