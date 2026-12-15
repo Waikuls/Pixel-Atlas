@@ -88,9 +88,10 @@ function paint(){
  }
  ctx.lineJoin='miter';ctx.lineCap='square';
  const w=limit(s*.45,1.15,2.6);
- for(const r of here)if(front.has(r.id))mark(r,'#35e3be66','#117062',w);
+ for(const r of here)if(front.has(r.id)&&canTake(r))mark(r,'#35e3be66','#117062',w);
+ for(const m of missions.values())if(visible(m.to))mark(m.to,'#ff976b99','#ad5633',w);
  for(const r of here)if(owned.has(r.id))mark(r,'#ffb72bc9','#98512a',w);
- if(selected&&visible(selected)){
+ if(selected&&!missions.has(selected.id)&&visible(selected)){
   const valid=canTake(selected);
   mark(selected,valid?'#ffe278c9':'#ffffff33','#142c3e',w+3);
   mark(selected,null,valid?'#fff4bb':'#ecf8ff',w);
@@ -101,24 +102,27 @@ function paint(){
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;
  const labels=here.filter(r=>inPlay(r)||s>=2.2&&Math.sqrt(r.size)*k>88).sort((a,b)=>order(b)-order(a));
  const used=[];
+ if(s>borderStart())for(const items of sites.values())for(const b of items){
+  used.push({...cam.worldToScreen(b.x,b.y),half:s,h:s-4});
+ }
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const r of labels){
   const x=Math.round(left+r.x*k),y=Math.round(top+r.y*k),key=inPlay(r);
   if(x<0||x>=vw||y<0||y>=vh)continue;
   const label=r.n,showFlag=r===capital||(!capital&&r===selected);
-  const block=sites.get(r.id);
-  const showBuilding=block&&s>=2&&Math.sqrt(r.size)*k>=74;
-  const textY=y+(showBuilding?22:showFlag?13:0);
+  const buildings=sites.has(r.id)&&s>borderStart();
+  let textY=y+(showFlag||missions.has(r.id)?15:0);
   ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px system-ui, sans-serif';
   const half=ctx.measureText(label).width/2+6;
   if(!showFlag&&r!==selected&&(Math.sqrt(r.size)*k<Math.max(52,half*1.3)||s<1.55))continue;
-  if(used.some(b=>Math.abs(x-b.x)<b.half+half&&Math.abs(textY-b.y)<b.h+13))continue;
-  if(showBuilding)drawSite(ctx,block,x,y,showFlag);
-  else if(showFlag)flag(ctx,x,y,3);
+  if(showFlag)flag(ctx,x,buildings?y-s-5:y,3);
+  const crowded=()=>used.some(b=>Math.abs(x-b.x)<b.half+half&&Math.abs(textY-b.y)<b.h+13);
+  if(buildings)while(crowded()&&textY<y+s*3+20)textY+=Math.max(13,s/2);
+  if(crowded())continue;
   if(s<1.5&&showFlag)continue;
   if(x<half||x>vw-half||textY<9||textY>vh-10)continue;
-  const plus=r!==selected&&front.has(r.id);
-  used.push({x,y:textY,half:showBuilding?Math.max(half,48):half,h:showBuilding?64:showFlag?44:plus?30:13});
+  const plus=r!==selected&&front.has(r.id)&&!missions.has(r.id)&&!rivalAt(r);
+  used.push({x,y:textY,half,h:showFlag?44:plus?30:13});
   if(plus){
    ctx.fillStyle='#105b50';ctx.fillRect(x-7,y-26,14,14);
    ctx.fillStyle='#bdffde';ctx.fillRect(x-4,y-20,8,2);ctx.fillRect(x-1,y-23,2,8);
@@ -129,6 +133,8 @@ function paint(){
   ctx.strokeText(label,x,textY);ctx.fillText(label,x,textY);
  }
  ctx.restore();
+ drawBuildings(ctx);
+ positionRivals();
  const m=el('overview').getContext('2d');
  m.drawImage(cam.image,0,0,400,200);
  const a=-left/s/5,b=-top/s/5,mw=vw/s/5,mh=vh/s/5;

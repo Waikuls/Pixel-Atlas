@@ -1,0 +1,91 @@
+#diplomacy{width:min(732px,96vw);max-width:96vw;max-height:94dvh;padding:0;background:#13293f;overflow:auto;box-shadow:0 5px #091829,0 16px 58px #020f1f88}
+#diplomacy .workTop{position:sticky;top:0;z-index:1;padding:11px 18px}
+#diplomacy{scroll-padding-top:77px}
+#diplomacy .workTop span{color:var(--muted);font-size:13px}
+#closeDiplomacy{width:44px;min-height:44px;background:#142d44;border-color:#4f7088}
+#closeDiplomacy:hover{background:#30536c}
+.diplomacyBody{display:grid;grid-template-columns:194px minmax(0,1fr)}
+#delegations{display:flex;flex-direction:column;gap:5px;overflow:auto;padding:11px;background:#0d2033;border-right:1px solid var(--line);overscroll-behavior:contain}
+#delegations button{flex:none;min-height:51px;justify-content:flex-start;text-align:left;padding:5px 9px;background:none;border:1px solid transparent;box-shadow:none;gap:10px}
+#delegations button:hover{background:#1d3950}
+#delegations button[aria-pressed=true]{background:#26475e;box-shadow:inset 3px 0 var(--gold);border-color:#4a6b81;color:var(--gold)}
+#delegations span{display:grid;min-width:0}
+#delegations small{font-size:12px;color:#abc6d9;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#delegations .allied small{color:var(--mint)}
+#delegations svg,.rivalHead h3 svg{color:var(--flag);flex:none;filter:drop-shadow(0 2px #071a2b)}
+.delegation{min-width:0;padding:16px 20px 19px;display:flex;flex-direction:column;gap:13px;justify-content:space-between}
+.rivalHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rivalHead h3{font-size:21px;display:flex;align-items:center;gap:7px;margin:0}
+.rivalHead h3 svg{width:21px;height:21px}
+#playerRegion,.rivalPower,.leaders figcaption{color:var(--muted);font-size:13px}
+#playerRegion{overflow-wrap:anywhere}
+.rivalPower{text-align:right;flex:none}
+.rivalPower strong{display:flex;align-items:center;gap:6px;font:700 20px/1.4 var(--mono);color:var(--mint)}
+.leaders,.treatyActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.leaders figure{margin:0;display:flex;flex-direction:column;align-items:center;border:1px solid #476a83;box-shadow:0 3px #09182a;border-radius:7px;overflow:hidden;background:linear-gradient(#9dc6ec0c 1px,transparent 1px),linear-gradient(90deg,#9dc6ec0c 1px,transparent 1px),radial-gradient(#46708c,#1d3952);background-size:16px 16px,16px 16px,100% 100%}
+.leaders figure+figure{background-color:#224d55;background-blend-mode:normal,normal,luminosity}
+.leaders img{width:112px;max-width:100%;height:auto;margin-top:5px}
+.leaders figcaption{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 9px;border-top:1px solid #385675;background:#0d2237;width:100%;padding:6px}
+.leaders b{color:var(--paper);font-size:16px}
+#diplomacy table{border-collapse:collapse;table-layout:fixed;text-align:center}
+#diplomacy th,#diplomacy td{padding:5px 0;border-bottom:1px solid #2d4b62}
+#diplomacy th{font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+#diplomacy th:first-child{text-align:left;width:22%}
+#diplomacy th svg{display:inline;width:20px;height:20px;margin-right:5px;vertical-align:middle;shape-rendering:crispEdges}
+#diplomacy td{font:700 15px var(--mono)}
+#ourStock th:first-child{color:var(--mint)}
+#theirStock th:first-child{color:var(--flag)}
+#diplomacy .treatyActions button,#exchange{min-height:44px;padding:6px;white-space:normal}
+#ally:disabled{opacity:1;background:#21384c;color:var(--muted)}
+#ally.allied{background:#18473e;color:var(--mint);border-color:#367e6c}
+#trade[aria-expanded=true]{color:var(--mint);border-color:#599f94}
+#tradeForm{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+#tradeForm label,#tradeHint{color:var(--muted);font-size:13px}
+#tradeForm select,#amount{display:block;min-width:0;width:100%;font:inherit;font-size:15px;background:#0b1d30;border:1px solid #476b83;color:var(--paper);height:44px;padding:0 7px;border-radius:5px;margin:4px 0 0}
+#tradeForm select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#tradeHint{grid-column:span 2;overflow-wrap:anywhere}
+#tradeHint.invalid{color:#ffaca1}
+#diplomacyStatus{margin:0;color:var(--mint);text-align:center;font-size:13px}
+#diplomacyStatus:empty{display:none}
+@media(max-width:680px){
+ .diplomacyBody{display:flex;flex-direction:column}
+ #delegations{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:7px}
+ #delegations button{min-height:46px;gap:5px;max-width:130px;padding:4px 8px;line-height:1.35}
+ #diplomacy .workTop{padding:7px 12px}
+ .delegation{padding:10px 12px 14px;gap:10px}
+ .leaders,.treatyActions,#tradeForm{gap:7px}
+ .leaders img{width:min(112px,13dvh)}
+ .leaders figcaption{flex-direction:column;padding:3px 0;font-size:12px}
+ .leaders b{font-size:15px}
+ #diplomacy th,#tradeForm label,#tradeHint{font-size:12px}
+ #diplomacy th svg{width:15px;height:15px;margin-right:2px}
+ #diplomacy th:first-child{width:20%}
+ #tradeForm select,#amount{font-size:16px;padding:0 3px}
+ #exchange{grid-column:1/-1}
+ #tradeHint{grid-column:1/-1;text-align:center}
+}
+@media(max-width:360px){
+ #diplomacy th svg{display:block;margin:auto}
+ #tradeForm select,#tradeForm label{font-size:12px}
+}
+@media(max-height:560px){
+ #diplomacy .workTop{padding-block:5px}
+ #diplomacy .workTop>div{display:flex;align-items:center;gap:10px}
+ #diplomacy .workTop h2{font-size:18px}
+ #diplomacy .workTop span{font-size:12px}
+ #diplomacy{scroll-padding-top:58px}
+}
+#exportGoods[aria-expanded=true]{color:var(--mint);border-color:#599f94}
+#tradeForm.exporting{grid-template-columns:1fr 1fr}
+#tradeForm.exporting #tradeHint{grid-column:1/-1}
+#tradeForm.exporting #exchange{grid-column:1/-1}
+#airportAccess{color:var(--mint)}
+#war,#warConfirm{color:#ffe0d6;background:#733342;border-color:#bc5861}
+#war:hover:not(:disabled),#warConfirm:hover{background:#993c49}
+#warChoice{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;background:#3b2636;padding:12px;border-radius:6px;border:1px solid #925162}
+#warChoice strong,#warChoice span{grid-column:1/-1;overflow-wrap:anywhere}
+#warChoice strong,#delegations .atWar small{color:#ffb6a4}
+#warChoice span{font-size:13px;color:#ffebe0}
+#warChoice button{white-space:normal}
+#rivalMarks .atWar{--nation:#ff9b94!important;background:#682439}
+.nation.atWar span:before{content:"× "}

@@ -177,9 +177,10 @@ function character(index){
    const i=list[worn]?.character===a.character?Number(worn):a.index;
    return '<button class="person '+(base===a.index?'selected':'')+'" data-act="view:'+i+'" aria-label="'+a.name+'" aria-pressed="'+(base===a.index)+'">'+head(i)+'<b>'+a.name+'</b>'+(st[category]-st[category]%6===a.index?'<i>'+sym('check')+'</i>':'')+'</button>'
  }).join('');
+ const ability=category==='marshal'?'<p class="skillPreview">Barracks Lv. 5 · '+marshalSkills[s.character].text+'</p>':'';
  const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'Default outfit')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="Locked"></em>')+'</div>'+a.rarity+'</button>').join('');
  const op=has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('draw','Skin Draw','gold');
- show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2><div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small>Skins '+st.owned.length+' / 90</small>')
+ show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small>Skins '+st.owned.length+' / 90</small>')
 }
 function chooseScene(){
  const s=focusSkin,cur=media.scenes[s.index];
@@ -273,9 +274,11 @@ function settings(){
 function help(){
  show('help','How to play',[
  ['flag','Pick a starting province','Search for a country or province, or tap the map to see its borders. Plant your flag when you’re ready.'],
- ['task','Expand your gold territory','Claim a neighboring mint-green province for 200 troops. You can cross national borders where provinces touch.'],
- ['flag','Build and recruit','Select a gold province and open Buildings, or tap your troop count to open the Barracks. Recruit 500 troops at a time.'],
- ['trophy','Control 1% of all provinces','Keep expanding after you reach the goal, or return to the lobby to save your stats. You can’t expand from an island without land borders.'],
+ ['task','Expand your gold territory','Send 200 troops to a neighboring mint-green province. Larger provinces take longer.'],
+ ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians generate income or train as troops. Level 5 barracks activate your marshal’s skill.'],
+ ['task','Research and sail','Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
+ ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
+ ['trophy','Control 1% of all provinces','Keep expanding after reaching the goal or return to the lobby to save your stats.'],
  ['team','Change characters','Tap the PM or marshal to choose a character and skin. Legendary and Mythic cards let you change the background.'],
  ['market','Skin Market','Try a fixed-price sale or a one-for-one swap. Switch demo players in the market to try both sides. Demo skins and balances stay separate from the game.'],
  ['chest','Collect skins','Earn tickets from missions or trade coins for them. Skins are cosmetic. Get free demo tickets in Settings.']
@@ -304,7 +307,8 @@ window.addEventListener('message',e=>{
  const match=el('match');
  if(!match||e.source!==match.contentWindow)return;
  if(e.data?.type==='lobby-ready'){
-  match.contentWindow.postMessage({type:'lobby-init',mode:st.mode,difficulty:st.difficulty,name:playerName(),face:media.sheets[st.player].src},'*');
+  match.contentWindow.postMessage({type:'lobby-init',mode:st.mode,difficulty:st.difficulty,name:playerName(),face:media.sheets[st.player].src,
+   marshal:list[st.marshal].character,marshalName:list[st.marshal].name,marshalFace:media.sheets[st.marshal].src},'*');
  }else if(e.data?.type==='lobby-result'){
   const message=e.data.round&&record(e.data.round);
   if(!e.data.exit)return;

@@ -7,6 +7,10 @@
 <title>Pixel Atlas · Province Conquest</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="march.css">
+<link rel="stylesheet" href="placing.css">
+<link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="diplomacy.css">
 </head>
 <body>
 <main id="game">
@@ -30,16 +34,27 @@
  </header>
  <section id="view">
   <canvas id="map" aria-label="Province map. Drag to pan. Scroll or pinch to zoom, or search for a province."></canvas>
+  <div id="rivalMarks"></div>
+  <canvas id="army" aria-hidden="true"></canvas>
+  <button class="hud" id="newsBar" aria-haspopup="dialog" hidden><b>World News</b><span id="headline" aria-live="polite"></span><i data-i="list"></i></button>
+  <section id="operations" aria-label="Capture in progress"></section>
   <div class="hud" id="key" hidden><span></span>Owned<span></span><b id="keyAction">Available</b></div>
+  <div class="hud" id="economy" hidden>
+   <div>Civilians<b id="population"></b></div>
+   <div><span>Treasury <small id="income"></small></span><b id="treasury"></b></div>
+   <span id="trainees" hidden></span>
+  </div>
   <div class="hud" id="tip" hidden></div>
   <div class="hud" id="toast" role="status" hidden></div>
   <div id="management">
    <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="assets/buildings/house.png"><span>Buildings</span></button>
-   <button id="strength" aria-haspopup="dialog" title="Open the barracks to recruit troops" hidden>
+   <button id="strength" aria-haspopup="dialog" title="Open the barracks to train civilians" hidden>
     <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b></span><i data-i="plus"></i>
    </button>
+   <button id="research" title="Research and Production" aria-label="Research and Production" aria-haspopup="dialog" hidden><img src="assets/buildings/lab.png" alt=""><span>Research</span></button>
   </div>
   <div class="hud" id="navigation">
+   <button id="players" aria-label="Other players and diplomacy" title="Other players and diplomacy" aria-haspopup="dialog" hidden><i data-i="units"></i></button>
    <button id="home" title="Return to your territory" aria-label="Return to your territory" hidden><i data-i="aim"></i></button>
    <button id="world" title="World view" aria-label="World view"><i data-i="world"></i></button>
    <button id="plus" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button>
@@ -50,7 +65,7 @@
   <button id="mini" title="Go to location on minimap" aria-label="Go to location on minimap"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span></div><p id="detail"></p></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>View player</button></div><p id="detail"></p></div>
   </div>
   <div class="actions">
    <button id="cancel" hidden>Cancel</button>
@@ -61,20 +76,48 @@
  </footer>
  <dialog id="construction" aria-labelledby="buildTitle">
   <div class="workTop">
-   <div><h2 id="buildTitle">Buildings</h2><p id="siteName"></p></div>
+   <div><h2 id="buildTitle">Buildings</h2><p id="siteName"></p></div><b id="budget"></b>
    <button id="closeBuild" aria-label="Close buildings" title="Close"><i data-i="close"></i></button>
   </div>
   <div class="workBody">
-   <div id="catalog"></div>
+   <div class="designs">
+    <div id="marshalCard" hidden>
+     <div class="marshalFace"><img id="commander" src="assets/people/shion-default.png" alt=""></div>
+     <div><strong id="commanderName"></strong><p id="commanderSkill"></p></div>
+     <button id="upgradeCamp" class="gold"></button>
+    </div>
+    <div id="catalog"></div>
+   </div>
    <div id="blueprint">
     <div id="plate"><img id="model" alt="" width="192" height="168"></div>
     <div class="description"><small id="sector"></small><h3 id="buildingName"></h3><p id="purpose"></p></div>
     <div id="buildAction">
      <p role="status" id="siteStatus"></p>
+     <div id="trainControls" hidden>
+      <label>Civilians<input id="batch" type="number" min="1" step="1" inputmode="numeric"></label>
+      <button id="placeRecruit"></button>
+     </div>
+     <button id="upgradeSite" hidden></button>
+     <button id="labAccess" hidden>Research and produce</button>
      <button id="construct" class="gold"></button>
     </div>
    </div>
   </div>
+ </dialog>
+ <dialog id="researchPanel" aria-labelledby="labTitle">
+  <div class="workTop">
+   <img src="assets/buildings/lab.png" alt="">
+   <div><h2 id="labTitle">Research and Production</h2><span id="power"></span><span id="fleet"></span></div>
+   <button id="closeLab" aria-label="Close lab"><i data-i="close"></i></button>
+  </div>
+  <div id="projects"></div>
+  <div class="labState"><span id="labStatus" role="status"></span><progress id="labProgress" aria-label="Progress" max="1" hidden></progress></div>
+ </dialog>
+ <dialog id="newsPanel" aria-labelledby="newsTitle">
+  <div class="workTop"><div><h2 id="newsTitle">World News</h2>Events this round · Newest first</div>
+   <button id="closeNews" aria-label="Close news"><i data-i="close"></i></button>
+  </div>
+  <ol id="headlines"></ol>
  </dialog>
  <dialog id="question" aria-labelledby="heading">
   <h2 id="heading"></h2><div id="explanation"></div>
@@ -88,7 +131,15 @@
 <script src="logo.js"></script>
 <script src="borders.js"></script>
 <script src="display.js"></script>
+<script src="perks.js"></script>
 <script src="buildings.js"></script>
+<script src="economy.js"></script>
+<script src="rivals.js"></script>
+<script src="diplomacy.js"></script>
+<script src="research.js"></script>
+<script src="sea.js"></script>
+<script src="march.js"></script>
+<script src="news.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -11,7 +11,8 @@ for(const r of all){
  countries.get(r.cc).items.push(r);
  r.keys=[r.n,r.en||'',r.iso||'',...r.merged].map(normalize);
 }
-const canTake=r=>!!r&&(!capital||front.has(r.id));
+const canTake=r=>!!r&&(!capital||!owned.has(r.id)&&!missions.has(r.id)&&!rivalAt(r)?.ally&&(front.has(r.id)||!seaBlock(r)));
+const available=()=>[...front].map(id=>regions[id]).filter(canTake);
 function text(id,s){el(id).textContent=s}
 function notice(s){
  clearTimeout(toastTimer);text('toast',s);el('toast').hidden=false;
@@ -47,8 +48,14 @@ function hideLists(){
  el('near').setAttribute('aria-expanded','false');
 }
 function update(){
+ updateEconomy();
  const r=selected,info=r||last;
- const allowed=canTake(r);
+ const allowed=canTake(r),near=available(),player=rivalAt(r);
+ el('research').hidden=!hasBuilding('lab');
+ el('inspect').hidden=!player;
+ if(player)text('inspect',player.war?'Enemy · '+player.name:'View player · '+player.name);
+ el('players').hidden=!capital||!rivals.length;
+ const sea=capital&&allowed&&!front.has(r.id);
  const cost=capital&&allowed?captureCost:0;
  const mine=r&&owned.has(r.id);
  const isolated=r&&!capital&&!r.adj.length;
@@ -60,25 +67,28 @@ function update(){
  text('country',info?.country||'');
  let detail='Tap the map or search for a country or province.';
  if(r){
-  if(!capital)detail=isolated?'No land borders. You cannot expand from here.':'Plant your flag here or choose another province.';
+  if(!capital)detail=isolated?'No land borders. Coastal provinces can expand by sea.':'Plant your flag here or choose another province.';
   else if(mine)detail=r===capital?'Your starting province':'You already control this province.';
-  else detail=allowed?'Borders '+r.adj.filter(id=>owned.has(id)).map(id=>regions[id].n).join(' · '):'This province does not border your territory.';
- }else if(last)detail=front.size?'Captured! Choose a mint-green province to expand.':'You control every province reachable by land.';
- if(cost)detail=troops<cost?'Not enough troops. Tap Troops to open the barracks.':'Costs '+cost+' troops · After capture '+(troops-cost).toLocaleString('en-US')+' troops';
- if(info?.merged.length)detail=(info.merged.length>3?'Includes '+info.merged.length+' regions':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+  else if(missions.has(r.id))detail='Troops deployed. Check the map for the remaining time.';
+  else if(player?.ally)detail=player.name+' is an ally.';
+  else if(allowed)detail=(sea?'By sea · ':'')+r.km.toLocaleString('en-US')+' km² · Duration '+timeLabel(r)+' · Power '+attackPower(sea);
+  else detail=seaBlock(r);
+ }else if(last)detail=missions.size?'Capturing '+provinceCount(missions.size)+' · Tap a timer to view the route.':tech.ships&&portOfDeparture()?'Choose a coastal destination. Ships available '+tech.ships:near.length?'Captured! Select a mint-green province to expand.':'No provinces available by land. Research shipyards to cross the sea.';
+ if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
+ if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
  text('detail',detail);
  el('cancel').hidden=!r;
- el('near').hidden=!front.size;
- text('neighborCount',(troops<captureCost?'Adjacent ':'Available ')+front.size);
+ el('near').hidden=!near.length;
+ text('neighborCount',(troops<captureCost?'Adjacent ':'Available ')+near.length);
  const confirm=el('confirm');
  confirm.disabled=troops<cost;
  el('strength').hidden=!capital;
  el('strength').classList.toggle('low',troops<captureCost);
  text('troops',troops.toLocaleString('en-US'));
  text('keyAction',troops<captureCost?'Adjacent':'Available');
- confirm.hidden=!!capital&&!allowed&&!!front.size;
+ confirm.hidden=!!capital&&!allowed&&!!(near.length||missions.size||r||tech.ships);
  el('near').classList.toggle('prominent',confirm.hidden);
- confirm.innerHTML=!info?icon('search')+'Find province':allowed?icon('flag')+(capital?'Capture · '+cost:'Plant flag'):icon('restart')+'Restart';
+ confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+cost:icon('flag')+'Plant flag'):icon('restart')+'Restart';
  hideLists();render();
 }
 function choose(r,locate=true){
@@ -87,19 +97,31 @@ function choose(r,locate=true){
  update();
 }
 function capture(){
- if(!canTake(selected))return;
+ if(isPlacing()||!canTake(selected))return;
  const r=selected;
- if(!capital){capital=r;started=performance.now()}
- else if(troops<captureCost){notice('Not enough troops');return}
- else troops-=captureCost;
- owned.add(r.id);front.delete(r.id);
+ if(!capital){
+  capital=r;started=performance.now();
+  populateRivals();claim(r);return;
+ }
+ if(troops<captureCost){notice('Not enough troops');return}
+ if(!dispatch(r))return;
+ troops-=captureCost;
+ selected=null;update();
+}
+function claim(r){
+ removeRival(r);
+ owned.add(r.id);front.delete(r.id);settleProvince();
  for(const id of r.adj)if(!owned.has(id))front.add(id);
- last=r;selected=null;update();
+ publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
+ last=r;if(selected===r)selected=null;update();
  notice(owned.size===goal?'Goal reached! You control '+goal+' provinces. Keep expanding!':(owned.size===1?'Flag planted in ':'Captured ')+r.n);
 }
 function report(exit){
  const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
  if(parent!==window)parent.postMessage({type:'lobby-result',exit,round},'*');
+ cancelPlacement();clearMissions();resetResearch();clearEconomy();skill={};
+ el('headlines').replaceChildren();el('newsBar').hidden=true;
+ diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
  if(!exit){
   sites.clear();troops=startingTroops;
   owned.clear();front.clear();capital=selected=last=null;
@@ -109,7 +131,7 @@ function report(exit){
 function ask(exit){
  if(!capital)return report(exit);
  text('heading',exit?'Return to the lobby?':'Start a new round?');
- text('explanation','You control '+provinceCount(owned.size)+'. '+(parent!==window?'Your results will be saved in the lobby.':'Your progress this round will be lost.'));
+ text('explanation',(missions.size?'Pending captures will be cancelled. ':'')+'You control '+provinceCount(owned.size)+'.'+(parent!==window?' Your results will be saved in the lobby.':' Your progress this round will be lost.'));
  el('yes').previousElementSibling.hidden=false;
  text('yes',exit?'Return to lobby':'Restart');
  el('yes').onclick=()=>{dialog.close();report(exit)};
@@ -157,22 +179,33 @@ el('near').onclick=()=>{
  const list=el('frontier'),wasOpen=!list.hidden;
  hideLists();if(wasOpen)return;
  el('near').setAttribute('aria-expanded','true');
- listTitle(list,'Adjacent provinces · '+front.size+' · '+captureCost+' troops each');
- const near=[...front].map(id=>regions[id]).sort((a,b)=>a.n.localeCompare(b.n,'en'));
- for(const r of near)row(list,r,r.country,()=>choose(r));
+ const near=available().sort((a,b)=>a.n.localeCompare(b.n,'en'));
+ listTitle(list,'Adjacent provinces · '+near.length+' · Cost '+captureCost+' troops each');
+ for(const r of near)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder,#frontier,#near'))hideLists()});
 el('confirm').onclick=()=>{
+ if(isPlacing())return;
  if(canTake(selected))capture();
  else if(!capital)search.focus();
- else ask(false);
+ else if(!selected&&!missions.size&&!available().length)ask(false);
 };
 el('cancel').onclick=()=>choose(null);
 el('restart').onclick=()=>ask(false);
 el('leave').onclick=()=>ask(true);
 el('help').onclick=()=>{
  text('heading','Province Conquest');
- text('explanation','1. Tap a province or search by name. Select Plant flag to begin.\n2. Your territory is gold. Select an adjacent mint-green province and tap Capture.\n3. Each capture costs '+captureCost+' troops. Tap Troops to build barracks and recruit up to '+reinforcements+' troops at a time.\n4. Tap a gold province and open Buildings to choose what to build.\n5. Control '+goal+' provinces (1% of the map) to reach your goal. You can keep playing after that.\n\nDrag to pan. Scroll or pinch to zoom.\n\nBased on Natural Earth Admin 1 v5.1.1. Borders follow the pixel grid. Where possible, regions under 1,200 km² are grouped with neighboring regions in the same country. Some islands have no land borders.');
+ text('explanation',[
+  '1. Tap a province or search by name, then plant your flag.',
+  '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
+  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Cost 100 × current level² from your treasury.',
+  '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
+  '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
+  '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
+  '7. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
+  '', 'Drag to pan. Scroll or pinch to zoom.',
+  '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Provinces smaller than 1,200 km² merge into neighboring provinces in the same country where possible.'
+ ].join('\n'));
  el('yes').previousElementSibling.hidden=true;
  el('yes').onclick=null;text('yes','Got it');dialog.showModal();
 };
@@ -196,6 +229,7 @@ el('mini').onclick=e=>{
  fly((e.clientX-b.left)*2000/b.width,(e.clientY-b.top)*996/b.height,Math.max(2,cam.scale));
 };
 function clickAt(x,y){
+ if(buildingClick(x,y))return;
  const r=regionAt(x,y);
  if(!r){notice('Zoom in and tap a province on land.');return}
  const size=Math.sqrt(r.size)*cam.scale/4;
@@ -203,13 +237,13 @@ function clickAt(x,y){
 }
 function tooltip(p){
  const tip=el('tip');
- if(trip||!el('results').hidden||!el('frontier').hidden){tip.hidden=true;return}
+ if(isPlacing()||trip||!el('results').hidden||!el('frontier').hidden){tip.hidden=true;return}
  const r=regionAt(p.x,p.y);
  tip.hidden=!r;
  if(!r)return;
  tip.innerHTML='<strong></strong><small></small>';
  tip.firstChild.textContent=r.n;
- tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':front.has(r.id)?(troops<captureCost?'Not enough troops':'Costs '+captureCost+' troops'):'No shared border'):'');
+ tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?'Capturing':rivalAt(r)?.ally?'Allies':front.has(r.id)?(troops<captureCost?'Not enough troops':captureCost+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
  tip.style.left=limit(p.x+16,4,cam.vw-tip.offsetWidth-5)+'px';
  tip.style.top=(p.y>tip.offsetHeight+18?p.y-tip.offsetHeight-12:p.y+12)+'px';
 }
@@ -264,8 +298,9 @@ function controls(c){
   },{passive:false});
   board.oncontextmenu=e=>e.preventDefault();
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||dialog.open||workshop.open)return;
+    if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;
     const key=e.key.toLowerCase();
+    if(key==='escape'&&isPlacing()){cancelPlacement();e.preventDefault();return}
     if(key==='escape'){
      if(!el('frontier').hidden||!el('results').hidden){hideLists();search.blur()}
      else choose(null);
@@ -299,6 +334,12 @@ function connect(){
   const {name,mode,difficulty,face}=e.data;
   if(typeof name!=='string'||typeof face!=='string')return;
   if(!face.startsWith('data:image/png;base64,')&&!face.startsWith(new URL('../sheets/',document.baseURI).href))return;
+  const data=e.data;
+  if(!capital&&Object.hasOwn(marshalSkills,data.marshal)&&typeof data.marshalName==='string'&&typeof data.marshalFace==='string'&&
+     (data.marshalFace.startsWith('data:image/png;base64,')||data.marshalFace.startsWith(new URL('../sheets/',document.baseURI).href))){
+   commander=data.marshal;commanderName=data.marshalName.slice(0,24);
+   el('commander').src=data.marshalFace;el('commander').style.width='600%';
+  }
   const portrait=new Image();portrait.src=face;portrait.alt='';
   el('face').replaceChildren(portrait);el('profile').hidden=false;
   text('name',name.slice(0,14));text('mode',mode==='pvp'?'Multiplayer · Demo':'Bot · '+(['Easy','Medium','Hard'][difficulty]||'Medium'));

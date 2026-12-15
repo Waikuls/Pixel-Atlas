@@ -4,17 +4,59 @@ let troops=startingTroops;
 const sites=new Map();
 const workshop=el('construction');
 const structures={
- house:['House','Community','A home for local residents.','assets/buildings/house.png'],
+ house:['House','Community','Adds 250 civilians per level','assets/buildings/house.png'],
  fort:['Fort','Military','A fortified lookout for the province.','assets/buildings/fort.png'],
- camp:['Barracks','Military','Recruit up to 500 troops at a time, to a maximum of 1,000.','assets/buildings/camp.png'],
+ camp:['Barracks','Military','Train up to 500 civilians at a time. Adds 500 troop slots per level','assets/buildings/camp.png'],
  factory:['Factory','Industry','Produces goods for the province.','assets/buildings/factory.png'],
  mine:['Mine','Resources','Supplies ore and raw materials to factories.','assets/buildings/mine.png'],
- lab:['Research Lab','Science','Develops new technology for the city.','assets/buildings/lab.png'],
- nuclear:['Nuclear Plant','Energy','Generates power for homes and factories.','assets/buildings/nuclear.png'],
- shipyard:['Shipyard','Transport','Builds and repairs ships.','assets/buildings/shipyard.png'],
- airport:['Airport','Transport','Handles passenger flights and air freight.','assets/buildings/airport.png']
+ lab:['Research Lab','Science','Research infantry, armor, tanks, shipyards and nuclear technology.','assets/buildings/lab.png'],
+ nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','assets/buildings/nuclear.png'],
+ shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','assets/buildings/shipyard.png'],
+ airport:['Airport','Transport','Export resources to other countries through Diplomacy.','assets/buildings/airport.png']
 };
-let site,kind;
+const maxCamp=5;
+let commander='shion',commanderName='Shion',skill={};
+let site,kind,designBuilding;
+const upgradeCost=b=>100*b.level*b.level;
+const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
+function upgradeBuilding(b){
+ if(maxLevel(b)||treasury<upgradeCost(b))return false;
+ treasury-=upgradeCost(b);
+ b.level++;
+ if(b.id==='house')civilians+=250;
+ if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
+  skill=marshalSkills[commander];
+  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
+ }
+ return true;
+}
+function showCommander(camp){
+ el('marshalCard').hidden=!camp;
+ if(!camp)return;
+ const enabled=skill===marshalSkills[commander];
+ text('commanderName','Marshal '+commanderName+' · Barracks LV '+camp.level+' / '+maxCamp);
+ text('commanderSkill',(enabled?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text);
+}
+function showPrice(){
+ const b=designBuilding;
+ text('budget',site?'Treasury '+formatCount(treasury):'');
+ el('upgradeSite').hidden=!b||b.id==='camp';
+ if(!b)return;
+ const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
+ const cost=upgradeCost(b);
+ button.disabled=maxLevel(b)||treasury<cost;
+ button.textContent=maxLevel(b)?'Max level':treasury<cost?'Price '+formatCount(cost)+' · Short by '+formatCount(cost-treasury):
+    'Upgrade LV '+(b.level+1)+' · '+formatCount(cost);
+ button.title='Upgrade cost '+formatCount(cost);
+ if(maxLevel(b))button.removeAttribute('title');
+}
+el('upgradeSite').onclick=el('upgradeCamp').onclick=()=>{
+ const b=designBuilding;
+ if(!workshop.open||!b||!owned.has(site.id)||!sites.get(site.id)?.includes(b)||kind!==b.id)return;
+ if(!upgradeBuilding(b))return;
+ inspected=b;
+ selectDesign(kind);update();
+};
 const sprites={};
 for(const [id,[name,,,src]] of Object.entries(structures)){
  const card=document.createElement('button');
@@ -35,68 +77,246 @@ art('trooper',(r,p)=>{
 });
 el('soldier').src=iconBank.trooper;
 
-function openBuildings(training=false){
+// World texels. A single footprint drives placement, picking, preview and drawing.
+const lotSize=2;
+let inspected,placement,placePointer,trainingView;
+el('buildAction').insertAdjacentHTML('beforeend',`
+ <button id="airportAccess" hidden>Export resources</button>
+ <button id="placeMove" hidden>Move</button>
+`);
+document.querySelector('#game footer').insertAdjacentHTML('beforeend',`
+ <div id="placeToolbar" hidden>
+  <img id="placeModel" alt="" width="56" height="49">
+  <div class="placeInfo"><strong id="placeName"></strong><span id="placeHint" role="status"></span></div>
+  <button id="placeCancel">Cancel</button>
+  <button id="placeCenter" class="gold">Place at center</button>
+ </div>`);
+
+function openBuildings(training=false,region,building){
+ if(isPlacing())return;
  hideLists();el('tip').hidden=true;
- site=selected&&owned.has(selected.id)?selected:last;
- if(training&&!sites.get(site?.id)?.includes('camp')){
-  const existing=[...sites].find(([,ids])=>ids.includes('camp'));
+ trainingView=training;
+ site=region||(selected&&owned.has(selected.id)?selected:last);
+ if(training&&!sites.get(site?.id)?.some(b=>b.id==='camp')){
+  const existing=[...sites].find(([id,items])=>owned.has(id)&&items.some(b=>b.id==='camp'));
   if(existing)site=regions[existing[0]];
  }
- const stocked=sites.get(site?.id)||[];
- selectDesign(training?'camp':stocked.at(-1)||'house');
+ inspected=building;
+ selectDesign(training?'camp':building?.id||sites.get(site?.id)?.at(-1)?.id||'house');
  workshop.showModal();
- el('catalog').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ const focus=training&&!el('trainControls').hidden&&!el('placeRecruit').disabled
+  ?el('placeRecruit'):el('catalog').querySelector('[aria-pressed=true]');
+ focus.focus({preventScroll:true});
 }
 function selectDesign(id){
  kind=id;
- const items=sites.get(site?.id)||[],done=items.includes(kind);
+ const items=sites.get(site?.id)||[];
  const [name,category,desc,src]=structures[id];
- text('siteName',site?site.n+' · '+site.country+'   '+items.length+'/9':'Preview buildings before planting your flag');
+ const existing=inspected?.id===id?inspected:items.findLast(b=>b.id===id);
+ designBuilding=existing;showPrice();
+ text('siteName',site?site.n+' · '+site.country+' · '+items.length+' Buildings':'Preview buildings before planting your flag');
  for(const b of el('catalog').children){
-  const has=items.includes(b.dataset.type);
+  const has=items.some(item=>item.id===b.dataset.type);
   b.setAttribute('aria-pressed',b.dataset.type===id);
   b.classList.toggle('built',has);
   b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' Built':''));
  }
  el('model').src=src;
- text('sector',category);text('buildingName',name);text('purpose',desc);
- const training=kind==='camp'&&done;
- const add=Math.min(reinforcements,startingTroops-troops);
- text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / 1,000':done?'Already built here':'Limit of 1 per province');
- const action=el('construct');
- action.disabled=done&&(!training||!add);
- action.textContent=!site?'Choose province':!done?'Build '+name:training?(add?'Recruit +'+add:'At capacity'):'Built';
+ text('sector',category);
+ text('buildingName',name+(existing?' · LV '+existing.level:''));
+ text('purpose',desc);
+ text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
+ text('construct',site?'Place '+name:'Choose province');
+ el('placeMove').hidden=!existing;
+ text('placeMove',inspected===existing?'Move this building':'Move last building');
+ el('placeMove').onclick=()=>beginPlacement(existing);
+ const locked=site&&id==='shipyard'&&!tech.shipyard;
+ el('construct').disabled=!!locked;
+ if(locked)text('siteStatus','Research shipyards at the lab first.');
+ el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
+ el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
+ showCommander(id==='camp'&&existing);
+ if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' civilians per batch. Each level adds 500 troop slots.');
+ showTraining(id==='camp'&&!!existing);
 }
+el('airportAccess').onclick=()=>{
+ workshop.close();openDiplomacy();el('exportGoods').click();
+};
 el('build').onclick=()=>openBuildings();
 el('strength').onclick=()=>openBuildings(true);
 el('closeBuild').onclick=()=>workshop.close();
-el('construct').onclick=()=>{
- if(!site||!owned.has(site.id)){workshop.close();return}
- const items=sites.get(site.id)||[];
- if(items.includes(kind)){
-  if(kind!=='camp'||troops>=startingTroops)return;
-  troops=Math.min(startingTroops,troops+reinforcements);
-  workshop.close();update();
-  notice(troops.toLocaleString('en-US')+' troops ready for duty.');
-  return;
- }
- items.push(kind);sites.set(site.id,items);
- if(kind==='camp'&&troops<startingTroops){
-  selectDesign(kind);render();return;
- }
+el('construct').onclick=()=>beginPlacement();
+el('placeCancel').onclick=cancelPlacement;
+el('placeCenter').onclick=placeAtCenter;
+
+function isPlacing(){return !!placement}
+function beginPlacement(moving){
  workshop.close();
- if(!selected||owned.has(selected.id))choose(site,cam.scale<3);
- else update();
- notice('Built '+structures[kind][0]+' in '+site.n+'.');
-};
-function drawSite(ctx,ids,x,y,capitalFlag){
- const sprite=sprites[ids.at(-1)];
- if(!sprite.naturalWidth)return;
- ctx.imageSmoothingEnabled=false;
- ctx.drawImage(sprite,x-32,y-43,64,56);
- if(capitalFlag)flag(ctx,x-23,y-21,2);
- if(ids.length>1){
-  ctx.fillStyle='#163247';ctx.fillRect(x+16,y-8,19,17);
-  ctx.fillStyle='#fff4c2';ctx.fillText('+'+(ids.length-1),x+25,y+1,17);
+ if(!site||!owned.has(site.id)||kind==='shipyard'&&!tech.shipyard)return;
+ placement={id:kind,origin:site,moving,training:trainingView};
+ el('game').classList.add('placeActive');
+ el('placeToolbar').hidden=false;
+ el('placeModel').src=structures[kind][3];
+ text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:''));
+ el('placeCenter').title='Place near the center in an empty spot in '+site.n;
+ placeHint();
+ el('placeCenter').focus({preventScroll:true});
+ const {x,y}=moving||{x:site.x/4,y:site.y/4};
+ const p=cam.worldToScreen(x,y);
+ if(cam.scale<10||p.x<0||p.y<0||p.x>cam.vw||p.y>cam.vh)fly(x,y,Math.max(cam.scale,20));
+ else render();
+}
+function cancelPlacement(){
+ if(!placement)return;
+ placement=placePointer=null;
+ el('game').classList.remove('placeActive');
+ el('placeToolbar').hidden=true;
+ el('build').focus({preventScroll:true});
+ render();
+}
+function placeHint(result){
+ const message=result?.error|| (result?.upgrade
+  ?'LV '+(result.upgrade.level+1)+' · Price '+formatCount(upgradeCost(result.upgrade))+' · Owned '+formatCount(treasury)
+  :placement.moving?'Tap an empty spot in your territory to move the building.':'Tap a gold province to build. Place over the same type to upgrade.');
+ const hint=el('placeHint');
+ if(hint.textContent!==message)hint.textContent=message;
+ hint.classList.toggle('placeError',!!result?.error);
+}
+function lotAt(point,distance,ignore){
+ for(const [id,items] of sites){
+  const building=items.find(item=>item!==ignore&&Math.abs(point.x-item.x)<distance&&Math.abs(point.y-item.y)<distance);
+  if(building)return {region:regions[id],building};
  }
+}
+function planBuilding(x,y){
+ const point=cam.screenToWorld(x,y);
+ if(cam.scale<=borderStart())return {error:'Zoom in to choose a location.'};
+ const region=regionAt(x,y);
+ if(!region||!owned.has(region.id))return {error:'Choose land in a gold province.'};
+ const {id,moving}=placement;
+ const target=lotAt(point,lotSize/2);
+ if(!moving&&target?.building.id===id&&owned.has(target.region.id)){
+  if(maxLevel(target.building))return {error:'Barracks at maximum level.'};
+  const cost=upgradeCost(target.building);
+  if(treasury<cost)return {error:'Price '+formatCount(cost)+' · Need '+formatCount(cost-treasury)};
+  return {region:target.region,point:target.building,upgrade:target.building};
+ }
+ if(lotAt(point,lotSize,moving))return {error:'Another building is in the way. Choose an empty spot.'};
+ return {region,point};
+}
+function buildingClick(x,y){
+ if(placement){
+  settleIncome();
+  const plan=planBuilding(x,y);
+  if(plan.error){placeHint(plan);notice(plan.error)}
+  else commitBuilding(plan);
+  return true;
+ }
+ if(cam.scale<=borderStart())return false;
+ const target=lotAt(cam.screenToWorld(x,y),lotSize/2);
+ if(!target||!owned.has(target.region.id))return false;
+ openBuildings(false,target.region,target.building);
+ return true;
+}
+function commitBuilding({region,point,upgrade}){
+ const {id,moving,origin,training}=placement;
+ if(!owned.has(region.id)||!owned.has(origin.id))return cancelPlacement();
+ const building=upgrade||moving||{id,level:1};
+ if(upgrade){if(!upgradeBuilding(upgrade))return}
+ else{
+  if(moving){
+   const rest=sites.get(origin.id).filter(b=>b!==moving);
+   if(rest.length)sites.set(origin.id,rest);else sites.delete(origin.id);
+  }
+  building.x=point.x;building.y=point.y;
+  if(!sites.has(region.id))sites.set(region.id,[]);
+  sites.get(region.id).push(building);
+ }
+ if(id==='house'&&!moving&&!upgrade)civilians+=250;
+ cancelPlacement();
+ if(!selected||owned.has(selected.id))choose(region,false);
+ else update();
+ notice((upgrade?'Upgrade ':moving?'Move ':'Build ')+structures[id][0]+' · LV '+building.level+' · '+region.n);
+ if(training&&id==='camp')openBuildings(true,region,building);
+}
+// The keyboard shortcut searches outward in boundary units. Never auto-upgrade.
+function placeAtCenter(){
+ if(!placement)return;
+ const {origin:r,moving}=placement;
+ const [left,top,right,bottom]=r.box;
+ const maxRadius=Math.max(right-left,bottom-top);
+ for(let radius=0;radius<=maxRadius;radius++){
+  for(let dy=-radius;dy<=radius;dy++){
+   const step=Math.abs(dy)===radius?1:2*radius;
+   for(let dx=-radius;dx<=radius;dx+=step){
+    const x=r.x+dx,y=r.y+dy;
+    if(x<left||x>=right||y<top||y>=bottom||!cam.isLand(x/4,y/4))continue;
+    const point={x:x/4,y:y/4};
+    if(lotAt(point,lotSize,moving)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
+    commitBuilding({region:r,point});
+    fly(point.x,point.y,Math.max(20,cam.scale));
+    return;
+   }
+  }
+ }
+ placeHint({error:'No space at the center. Tap elsewhere or cancel.'});
+}
+el('map').addEventListener('pointermove',e=>{
+ if(!placement||e.pointerType==='touch')return;
+ const rect=el('map').getBoundingClientRect();
+ placePointer={x:e.clientX-rect.left,y:e.clientY-rect.top};render();
+});
+el('map').addEventListener('pointerleave',()=>{
+ if(placement&&placePointer){placePointer=null;placeHint();render()}
+});
+function drawBuildings(ctx){
+ if(cam.scale<=borderStart()&&!placement)return;
+ const side=lotSize*cam.scale;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.textAlign='center';ctx.textBaseline='middle';
+ function drawLot({x,y},id,level,preview){
+  const left=x-side/2,top=y-side/2;
+  if(left>=cam.vw||top>=cam.vh||left+side<0||top+side<0)return;
+  const sprite=sprites[id];
+  if(preview){
+   ctx.fillStyle=preview.error?'#ee474c80':preview.upgrade?'#ffce5288':'#39eaaca1';
+   ctx.fillRect(left,top,side,side);
+  }
+  if(sprite.naturalWidth)ctx.drawImage(sprite,left,top,side,side*7/8);
+  if(side>=17){
+   const compact=side<35;
+   const h=compact?11:15,w=compact?16:Math.min(side,42);
+   ctx.fillStyle='#102638';ctx.fillRect(x-w/2,top+side-h,w,h);
+   ctx.fillStyle=level>1?'#ffda71':'#fff7e4';
+   ctx.font='bold '+(compact?10:12)+'px monospace';
+   ctx.fillText((compact?'':'LV ')+level,x,top+side-h/2+1,w-2);
+  }
+  if(preview){
+   ctx.lineWidth=2;
+   ctx.strokeStyle=preview.error?'#ee474c':preview.upgrade?'#ffda52':'#046852';
+   ctx.strokeRect(left+1,top+1,side-2,side-2);
+  }
+ }
+ if(cam.scale>borderStart()){
+  for(const items of sites.values())for(const b of items){
+   ctx.globalAlpha=placement?.moving===b ? .4 : 1;
+   const pos=cam.worldToScreen(b.x,b.y);
+   drawLot(pos,b.id,b.level);
+   if(placement&&!placement.moving&&placement.id===b.id&&side>=30){
+    const price=maxLevel(b)?'MAX':formatCount(upgradeCost(b));
+    ctx.fillStyle='#102638';ctx.fillRect(pos.x-side/2,pos.y-side/2,side,15);
+    ctx.fillStyle=treasury>=upgradeCost(b)||maxLevel(b)?'#ffda71':'#ff9986';
+    ctx.font='bold 12px monospace';ctx.fillText(price,pos.x,pos.y-side/2+8,side-2);
+   }
+  }
+ }
+ if(placement&&placePointer){
+  const result=planBuilding(placePointer.x,placePointer.y);
+  placeHint(result);
+  if(cam.scale>borderStart()){
+   const p=result.upgrade?cam.worldToScreen(result.point.x,result.point.y):placePointer;
+   ctx.globalAlpha=result.error ? .6 : .9;
+   drawLot(p,placement.id,result.upgrade?result.upgrade.level+1:placement.moving?.level||1,result);
+  }
+ }
+ ctx.restore();
 }
