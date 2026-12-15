@@ -35,8 +35,11 @@ function dispatch(to){
  card.onclick=()=>follow(m);
  el('operations').prepend(card);
  follow(m);
- if(!marchFrame)marchFrame=requestAnimationFrame(tickMarch);
+ requestMarchFrame();
  return true;
+}
+function requestMarchFrame(){
+ if(!marchFrame)marchFrame=requestAnimationFrame(tickMarch);
 }
 function clearMissions(){
  cancelAnimationFrame(marchFrame);marchFrame=null;
@@ -49,6 +52,7 @@ function tickMarch(now){
  units.setTransform(cam.ratio,0,0,cam.ratio,0,0);
  units.clearRect(0,0,cam.vw,cam.vh);
  units.imageSmoothingEnabled=false;
+ const freightActive=infrastructure.drawParcels(units,now);
  for(const [id,m] of missions){
   const {to,from,card,start,duration,sailingTime}=m;
   const elapsed=Math.max(0,now-start),progress=elapsed/duration;
@@ -96,5 +100,5 @@ function tickMarch(now){
   }
   units.restore();
  }
- if(missions.size)marchFrame=requestAnimationFrame(tickMarch);
+ if(missions.size||freightActive)requestMarchFrame();
 }

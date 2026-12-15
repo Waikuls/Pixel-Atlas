@@ -276,6 +276,7 @@ function help(){
  ['flag','Pick a starting province','Search for a country or province, or tap the map to see its borders. Plant your flag when you’re ready.'],
  ['task','Expand your gold territory','Send 200 troops to a neighboring mint-green province. Larger provinces take longer.'],
  ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians generate income or train as troops. Level 5 barracks activate your marshal’s skill.'],
+ ['task','Build infrastructure','Place buildings within the circle to connect them. Each extra copy increases build and upgrade prices for that type up to 2.5×. Gold routes to foreign depots pay both countries. Tap Treasury to check your income.'],
  ['task','Research and sail','Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
  ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
  ['trophy','Control 1% of all provinces','Keep expanding after reaching the goal or return to the lobby to save your stats.'],

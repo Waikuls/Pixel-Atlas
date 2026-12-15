@@ -20,7 +20,7 @@ class PixelMap {
     if (fill) this.land.fill(1, pos);
     this.cx = this.width / 2;
     this.cy = this.height / 2;
-    this.max = 32;
+    this.max = 48;
     this.resize();
   }
   resize() {

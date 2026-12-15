@@ -23,8 +23,8 @@
 @media(max-width:640px){
  #construction #buildAction{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #construction #siteStatus,#construct{grid-column:1/-1}
- #construct{order:1}
- #placeMove,#labAccess,#airportAccess{grid-column:1/-1}
+ #construct{order:0}
+ #placeMove,#labAccess,#airportAccess{grid-column:1/-1;order:2}
  #placeModel{width:42px;height:auto}
 }
 @media(max-width:610px) and (min-height:501px){
@@ -76,10 +76,120 @@
 #upgradeSite:disabled,#upgradeCamp:disabled{color:#ffdb94;background:#213c4d;border:1px solid #5c7182;text-shadow:none;box-shadow:none;opacity:1}
 #upgradeCamp{max-width:132px}
 @media(max-width:640px){
- #upgradeSite{grid-column:1/-1}
+ #upgradeSite{grid-column:1/-1;order:1}
  #budget{font-size:12px}
  #construction .workTop{gap:6px}
  #construction .workTop p{font-size:12px}
 }
 
 #upgradeSite{white-space:normal;padding:4px 6px}
+
+/* Use the same mint network marker on the blueprint and treasury. */
+.networkIcon{width:16px;height:14px;flex:none;position:relative;display:inline-block;color:var(--mint)}
+.networkIcon:before{content:"";position:absolute;left:3px;top:4px;width:8px;height:8px;transform:rotate(45deg);border:2px solid currentColor;border-right:0;border-bottom:0}
+.networkIcon:after{content:"";position:absolute;left:6px;width:5px;height:5px;background:currentColor;box-shadow:-6px 9px currentColor,6px 9px currentColor}
+.infraDetails,#infraSummary,#infraPreview strong{display:flex;align-items:center;gap:8px}
+.infraDetails{color:var(--mint);font-size:13px;margin-top:10px}
+#infraSummary{grid-column:1/-1;border-top:1px solid #39566f;padding:5px 0 1px;color:var(--muted)}
+#infraValue,#infraDelta{color:var(--mint);margin-left:auto;font:700 13px var(--mono)}
+#infraPreview{display:none;left:16px;top:16px;width:220px;pointer-events:none;padding:10px 13px;border-color:#539c94;border-radius:7px;gap:5px}
+#infraPreview strong{color:var(--mint);font-size:14px;border-bottom:1px solid #39566f;padding-bottom:6px}
+#infraPreview div{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+#infraPreview.loss #infraDelta{color:#ffad91}
+#infraProjected{color:var(--gold);font:700 14px var(--mono)}
+#game.placeActive #key{display:none}
+#game.placeActive #infraPreview{display:grid}
+#game.placeActive #map{cursor:crosshair}
+@media(max-width:780px),(max-height:500px){
+ #infraPreview{top:46px;left:9px;width:178px;padding:6px 8px;gap:3px}
+ #infraPreview strong{font-size:12px;padding-bottom:4px}
+ #infraPreview div,#infraValue,#infraDelta,#infraProjected{font-size:11px}
+ #infraSummary,.infraDetails{font-size:11px;gap:5px}
+ .infraDetails{margin-top:5px}
+ #game.placeActive #operations{max-width:calc(100% - 180px)}
+}
+@media(max-width:375px){
+ #game.placeActive #operations{display:none}
+ #infraSummary{gap:4px}
+}
+#catalog .buildPrice{color:var(--gold);font:700 12px var(--mono);line-height:1.1}
+.buildPrice:before{content:"";display:inline-block;margin-right:5px;width:7px;height:7px;background:var(--gold);border:1px solid #bf772b;box-shadow:inset 1px 1px #fff2a0;vertical-align:baseline}
+#catalog img{max-width:96px}
+@media(max-width:640px){
+ #catalog img{width:min(70%,7.5dvh)}
+ #construction #buildAction{gap:6px}
+ #construction #construct,#construction #upgradeSite,#placeMove{min-height:38px}
+}
+#economy{pointer-events:auto}
+#ledgerButton{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;box-shadow:none;background:transparent}
+#ledgerButton:hover{box-shadow:inset 0 0 0 2px var(--mint)}
+#ledger{width:min(410px,95vw);max-width:95vw;padding:0;max-height:90dvh;overflow:auto}
+#ledger h2{font-size:21px}
+#ledger .workTop{position:sticky;top:0}
+#ledger .workTop button{width:36px;height:36px;background:#122b40;border:1px solid #52728b}
+.ledgerBody{padding:18px 20px}
+.ledgerBody div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+.ledgerBody h3{font-size:14px;color:var(--gold);margin:18px 0 4px}
+.ledgerBody b,.ledgerBody strong{font:700 15px var(--mono);text-align:right}
+.ledgerBody strong{color:var(--gold);font-size:17px}
+.ledgerBody .net{margin-top:7px;padding-top:8px;color:var(--mint);border-top:1px solid #426479}
+.ledgerBody p{color:var(--muted);font-size:13px;font-weight:500;margin:6px 0 0}
+#infraSummary #infraValue{font-size:12px}
+@media(max-width:780px){
+ #economy{gap:3px 8px;padding-inline:6px;max-width:176px}
+ #income,#infraSummary #infraValue{font-size:10px}
+ #infraPreview div{gap:4px}
+ #operations button{width:146px}
+}
+@media(max-width:370px){
+ #operations button{width:132px;padding-inline:4px}
+ #operations span{font-size:11px}
+}
+@media(max-height:560px) and (min-width:641px){
+ #catalog button{flex-wrap:wrap}
+ #catalog img{width:38%}
+}
+#tradeSummary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:var(--gold);border-top:1px solid #39566f;padding-top:4px}
+#priceCurve{margin-top:8px;display:block;font-size:12px;color:var(--gold)}
+#infraPreview #freightPreview,#infraPreview #freightDelta{color:var(--gold)}
+#infraPreview #freightDelta{font-family:var(--mono)}
+#economy #income{font-size:11px}
+#infraPreview #infraNearby,#routePreview{overflow-wrap:anywhere}
+#infraPreview b{white-space:nowrap}
+@media(max-width:780px){
+ #economy #income{font-size:10px}
+ #priceCurve{font-size:11px}
+}
+@media(max-width:390px){#economy{max-width:152px}}
+@media(max-width:780px){
+ #economy div:nth-child(2) span{display:flex;flex-direction:column}
+ #economy div{align-content:space-between}
+ #infraSummary{gap:4px}
+}
+@media(max-width:610px){
+ #game.placeActive #newsBar{display:none}
+ #game.placeActive #infraPreview{top:9px}
+}
+
+#tip img{image-rendering:pixelated}
+#savings{display:grid;gap:6px;grid-column:1/-1;order:-3;font-size:12px}
+#savings div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#savingsTotal{color:var(--gold);font:700 12px var(--mono)}
+#savingsTime{color:var(--mint);font-variant-numeric:tabular-nums}
+#savingsProgress{appearance:none;width:100%;height:8px;border:0;background:#203d53;accent-color:var(--mint)}
+#savingsProgress::-webkit-progress-bar{background:#203d53}
+#savingsProgress::-webkit-progress-value{background:var(--mint)}
+#construct:disabled{opacity:1;background:#264057;color:#c1d4df;border:1px solid #49677d;box-shadow:none;text-shadow:none}
+
+/* Preserve the treasury, troop count and dispatch controls on short maps.
+   The income breakdown stays available by tapping Treasury. */
+@container (max-height:245px){
+ #economy #tradeSummary,#economy #infraSummary{display:none}
+}
+@container (max-height:375px) and (min-width:450px) and (max-width:780px){
+ #view #operations{right:64px}
+}
+@container (max-height:370px) and (max-width:449px){
+ #view #operations{right:9px;max-height:54px}
+ #navigation{max-height:calc(100% - 120px);overflow:auto}
+}

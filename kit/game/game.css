@@ -15,7 +15,7 @@ canvas{display:block;touch-action:none}
 i{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 svg{display:block;width:18px;height:18px;pointer-events:none;fill:currentColor}
 .hud{position:absolute;background:rgba(14,34,51,.963);border:1px solid #476175;border-radius:12px;box-shadow:0 3px 0 #0b1d29c4,0 6px 15px #071b2d29,inset 0 1px #ffffff0e}
-#game{display:grid;grid-template-rows:auto minmax(0,1fr) auto;--navy:#102638;--edge:#305268}
+#game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;--navy:#102638;--edge:#305268}
 header,footer,.tools,.brand,.score,#finder label,.heading,.info,.actions,#profile,form{display:flex;align-items:center;gap:10px}
 header,footer{position:relative;background:var(--navy);padding:0 max(18px,env(safe-area-inset-left));z-index:2}
 header{min-height:66px;border-bottom:2px solid var(--edge);justify-content:space-between;padding-top:env(safe-area-inset-top);z-index:3}
@@ -41,7 +41,7 @@ kbd{font:12px var(--mono);padding:3px 5px;border:1px solid #3b5367;border-radius
 img{image-rendering:pixelated}#cup{width:31px}
 .progress{height:8px;background:#061729;border:1px solid #365064;border-radius:2px;margin-top:4px;overflow:hidden}
 #fill{height:100%;background:#fabe51;border-top:2px solid #ffe492;transition:width .25s}
-#view{position:relative;isolation:isolate;overflow:hidden}
+#view{container-type:size;position:relative;isolation:isolate;overflow:hidden}
 #key,#toast,#tip{display:flex;align-items:center;padding:8px 14px;pointer-events:none;font-size:13px;gap:8px;border-radius:6px}
 #key{left:16px;top:16px}
 #key span{width:13px;height:13px;background:#f9bc46;border:2px solid #ffe6a0}
@@ -59,7 +59,7 @@ footer{min-height:88px;gap:22px;padding-block:10px max(10px,env(safe-area-inset-
 #mini{overflow:hidden;border:2px solid #59839c;background:#365f84;flex-shrink:0;width:128px;height:64px;border-radius:5px}
 #overview{width:100%;height:100%;cursor:crosshair}
 .info{gap:15px;flex:1;min-width:0}
-.info>div{min-width:0}
+.info>div{min-width:0;flex:1;container-type:inline-size}
 #banner{width:40px}
 .heading{gap:10px;line-height:1.5}
 #title{font-size:21px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
@@ -206,3 +206,34 @@ dialog::backdrop{overflow:hidden}
  #headlines span{grid-column:1/-1}
 }
 @media(max-height:500px){#newsBar{max-width:calc(100% - 120px)}}
+/* Keep the dispatch controls visible when the selected province has a player button. */
+#inspect{flex:none;min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;display:block}
+@container (max-width:405px){#inspectName{display:none}}
+#country{flex-shrink:4}
+#confirm{white-space:normal;line-height:1.2}
+@media(max-width:960px){
+ .actions{gap:6px}
+ .actions #confirm{padding-inline:8px}
+ .heading{gap:6px}
+}
+@media(max-width:780px){
+ #inspect{padding-inline:6px;font-size:12px}
+ #cancel,.actions button{padding-inline:7px}
+}
+@media(max-width:610px){
+ .actions #cancel{flex:0 0 auto}
+ .actions #confirm{flex:1.35;min-width:0;gap:0}
+ .actions #near{flex:1}
+ .actions #confirm svg{display:none}
+}
+@media(max-width:540px){
+ #banner{display:none}
+ footer{flex-direction:column;gap:7px}
+ .info,.actions{width:100%}
+ .info{flex:0 0 auto}
+ #detail{font-size:12px}
+}
+@media(max-width:370px){
+ .actions #confirm{padding-inline:4px}
+ .actions #near{padding-inline:3px}
+}
