@@ -11,7 +11,7 @@ const structures={
  mine:['Mine','Resources','Supplies ore and raw materials to factories.','assets/buildings/mine.png'],
  lab:['Research Lab','Science','Research infantry, armor, tanks, shipyards and nuclear technology.','assets/buildings/lab.png'],
  nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','assets/buildings/nuclear.png'],
- shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','assets/buildings/shipyard.png'],
+ shipyard:['Shipyard','Transport','Includes one ship. Select a distant coastal province to send troops.','assets/buildings/shipyard.png'],
  airport:['Airport','Transport','Export resources to other countries through Diplomacy.','assets/buildings/airport.png']
 };
 const maxCamp=5;
@@ -36,12 +36,14 @@ function upgradeBuilding(b){
  }
  return true;
 }
+function marshalPassive(){
+ return (skill===marshalSkills[commander]?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text;
+}
 function showCommander(camp){
  el('marshalCard').hidden=!camp;
  if(!camp)return;
- const enabled=skill===marshalSkills[commander];
  text('commanderName','Marshal '+commanderName+' · Barracks LV '+camp.level+' / '+maxCamp);
- text('commanderSkill',(enabled?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text);
+ text('commanderSkill',marshalPassive());
 }
 function showPrice(){
  const b=designBuilding;
@@ -61,6 +63,7 @@ function showPrice(){
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
+ if(b.id==='shipyard')text('siteStatus',!portOfDeparture()?'Capture a coastal province to sail.':tech.ships?'Ships ready '+tech.ships+' · See Available for coastal targets.':'Ships away. Build another in Research or wait for a return.');
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
  button.disabled=maxLevel(b)||treasury<cost;
@@ -149,7 +152,7 @@ function selectDesign(id){
  const items=sites.get(site?.id)||[];
  const [name,category,desc,src]=structures[id];
  const existing=inspected?.id===id?inspected:items.findLast(b=>b.id===id);
- designBuilding=existing;showPrice();infrastructure.describe(existing);
+ designBuilding=existing;infrastructure.describe(existing);
  text('siteName',site?site.n+' · '+site.country+' · '+items.length+' Buildings':'Preview buildings before planting your flag');
  for(const b of el('catalog').children){
   const has=items.some(item=>item.id===b.dataset.type);
@@ -179,6 +182,7 @@ function selectDesign(id){
  showCommander(id==='camp'&&existing);
  if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' civilians per batch. Each level adds 500 troop slots.');
  showTraining(id==='camp'&&!!existing);
+ showPrice();
 }
 el('airportAccess').onclick=()=>{
  workshop.close();openDiplomacy();el('exportGoods').click();
@@ -321,6 +325,7 @@ function commitBuilding({region,point,upgrade}){
   infrastructure.connect(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
+ if(id==='shipyard'&&!moving&&!upgrade)tech.ships++;
  cancelPlacement();
  if(!selected||owned.has(selected.id))choose(region,false);
  else update();

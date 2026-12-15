@@ -141,9 +141,8 @@ form{flex-wrap:wrap;justify-content:flex-end;margin-top:22px}
 #build{color:var(--gold);font-size:15px}
 #strength span{display:flex;flex-direction:column;text-align:left;line-height:1.24;font-size:12px;color:var(--muted)}
 #strength b{font:700 18px var(--mono);color:var(--paper);margin-top:2px}
-#readyCount{font-size:11px;color:var(--mint);white-space:nowrap;font-variant-numeric:tabular-nums}
 #strength i{width:20px;height:20px;background:#205444;color:#94ffbd;border:1px solid #5fb897;border-radius:4px}
-#strength.low b:has(+[hidden]),#strength.low #readyCount{color:#ff9986}
+#strength.low b{color:#ff9986}
 #management #strength.low{border-color:#ff9676}
 #confirm:disabled{color:#dfe6f2;opacity:1;background:#374757;border:1px solid #718294;box-shadow:none;text-shadow:none}
 dialog:modal{overscroll-behavior:contain}
@@ -256,19 +255,7 @@ dialog::backdrop{overflow:hidden}
 #operations img{grid-row:1/3;width:100%}
 #operations span{grid-column:2/-1;font-size:12px;color:var(--muted)}
 #operations small{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
-#operations i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:#ffbf57;transform-origin:left}
-#detail span{display:block;color:var(--mint);font-weight:600;font-variant-numeric:tabular-nums}
-#detail span.short{color:#ffb39d}
-.actions:has(#troopShare:not([hidden])){display:grid;grid-template-columns:auto 1fr auto;row-gap:8px}
-#troopShare{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-#troopShare button{height:34px;min-height:0;padding:0 7px;background:#1b374e;border:1px solid #456178;color:#c4d9e5;font-size:14px;font-variant-numeric:tabular-nums;box-shadow:none}
-#troopShare button:hover:not(:disabled){background:#28516b}
-#troopShare button[aria-pressed=true]:not(:disabled){background:var(--mint);color:#0e3635;border-color:#aef5dc;box-shadow:inset 0 -3px #46ac92}
-#troopShare button.short{color:#e2a79b;border-color:#765453}
-#troopShare button.short[aria-pressed=true]:not(:disabled){background:#56353a;color:#ffcfb9;border-color:#ffad91;box-shadow:inset 0 -3px #904c40}
-#troopShare:not([hidden])~#near[hidden]+#confirm{grid-column:2/-1}
-@media(max-width:610px){#troopShare button{height:38px;padding:0 3px;font-size:13px}}
-@media(max-height:500px){#troopShare button{height:28px;font-size:12px}}
+#operations i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:#ffbf57;transform-origin:left;transform:scaleX(0)}
 #navigation #players,#inspect{color:var(--mint)}
 #inspect{min-height:31px;padding:0 10px;font-size:13px}
 #game.placeActive #players{display:none}
@@ -287,6 +274,49 @@ dialog::backdrop{overflow:hidden}
 }
 @media(max-width:370px){.actions button,#cancel{font-size:12px;padding:0 5px;gap:4px}}
 @media(max-height:500px){#operations{right:62px;top:7px;max-height:75px}}
+#organize i{color:var(--mint)}
+#armyPanel{padding:0;width:min(570px,95vw);max-height:92dvh}
+#forceTotal,.armyNote,#transferHint{font-size:13px;color:var(--muted)}
+.armyBody{display:grid;grid-template-columns:1fr 1fr}
+.armyBody>div{min-width:0;background:#0b2033;padding:14px}
+.armyBody h3{margin:0 0 10px;font-size:14px;color:var(--muted)}
+#roster{display:grid;gap:6px;max-height:230px;overflow:auto;padding:3px}
+#roster button{min-height:48px;padding:5px 8px;gap:7px;text-align:left;white-space:normal}
+#roster img{width:28px}
+#roster b{margin-left:auto;font:700 15px var(--mono);color:var(--gold)}
+#roster span{overflow-wrap:anywhere}
+#roster button[aria-pressed=true]{border-color:var(--mint);background:#15444a;box-shadow:inset 3px 0 var(--mint)}
+#transfer{display:grid;grid-template-columns:minmax(0,1fr);margin:0;gap:8px;padding:16px;font-size:13px}
+#armyPanel :is(input,select),#unitSource{border:1px solid #50728a;background:#0b2033;color:var(--paper);font:inherit;border-radius:5px;padding:7px;width:100%;height:38px;margin-top:4px}
+#armyPanel input{font:700 16px var(--mono)}
+.amounts{display:flex;gap:6px}
+.amounts button{flex:1;min-height:32px;height:auto;padding:4px;font-size:13px}
+#transferHint{color:var(--mint);margin:0}
+.armyNote{margin:0;padding:12px 16px;background:#173449;border-top:1px solid var(--line);font-weight:500}
+#armyPassive{color:var(--mint);background:#0e2736}
+#sendFrom{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mint)}
+#unitSource{width:auto;max-width:80%;height:31px;padding:3px 6px}
+@media(max-width:610px){
+ #management #organize{padding:4px 8px;color:var(--mint)}
+ #organize i,#game:has(#organize:not([hidden])) #build span,#strength i{display:none}
+ .armyBody{grid-template-columns:minmax(0,1fr)}
+ .armyBody>div{padding:10px}
+ .armyBody h3{margin:0 4px 6px}
+ #roster{max-height:135px}
+ #roster button{min-height:40px}
+ #transfer{padding:12px}
+ #armyPanel .workTop h2{font-size:17px}
+ #forceTotal{font-size:12px}
+ #armyPanel :is(input,select){font-size:16px}
+ #management #strength{padding-inline:5px}
+ #inspect{font-size:11px;padding:3px 5px}
+}
+@media(max-width:365px){
+ #management #build,#management #research{padding:2px;width:38px}
+ #strength img{display:none}
+ #management #organize{padding-inline:6px}
+}
+@media(max-width:420px){.actions #cancel{flex:.72}.actions #confirm{flex:1.35}}
 </style>
 <style>/* Replace the capture controls with a placement toolbar. Leave pan/zoom available. */
 #game.placeActive :is(footer>.info,footer>.actions,#management){display:none}
@@ -666,8 +696,9 @@ dialog::backdrop{overflow:hidden}
   <div id="management">
    <button id="build" aria-haspopup="dialog"><img alt="" width="48" height="42" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAMWklEQVR4Ae3Bf3Cb9WHA4Y9ev04aR1i2UkWRpszWTa5znUyGtvQ2EWEQzVpSh3S5sqFxbs9hfzjEjNuVkDBdm3g9CjkYvfVKk7saiWKKdoNLCKjm10UXUOLdLUfaYBVIo1ZO8vpVjBqfEY4SJ0KavoGXvdNJ8o8kLVx5Hj7zmT9uBj7BbG5/kVlIJ2IG5knmE8Tm9hfRUZ/3IthvHUb9wZ9R7vRTI3jeaOByyPyB2dz+Ih9Rn/eil7zrJT7UyOmnRrgaZH7PbG5/ER31eS+a8O2v4DMXEFw+By6fg2RcQfC80cDVYOAqs7n9Rcqoz3vRhG9/BZ+5gODyOdAk4wp6NyiNqN93ITwz8DbCPb+tJ52IGbgMMleJze0v8hH1eS96ybteQuMzg8vnQEjGFcopkzJXk8xVYHP7i5SofSb42z8nfPsr+MwF9Fw+B5pkXEEYyUh0WAookzIaR1Mel88BkSxXg8wVZnP7i5SofSZobyZ510v4zFzi8jnQ7N2j0mEpoNdcLzGSgQ5LHpfPgSYZV4BG/vOJYwh1XDkGriCb21+kRO0zEQ6N0bPWDp1mGJ5ASMYV9EYyEs31EhpHUx6Xz4GQjCtoRjISm6eNqN93ITwz8DbCPb+tR5NOxAzMg8QVYnP7i5SofSbCoTGE8JAKr02A10wyrqBRJmWUSZnmeglHU54b1y3jxnXLcPkc7N2jkowraJRJmeZ6iWped2QRbG5/kXkwcAXY3P4iJWqfiXBoDE0wZ+SBhil61tqh08yB+99CcDTlcfkcaJJxBb2RjERzvYTgaMrj8jmwR7JU8roji3CD0oiQTsQMzIGBy2Rz+4uUqH0mwqExNMGcEc0DDVP0rLVDpxmGJxCScYWRjESHpYBGmZTROJryuHwOhGRcoZwyKSM4mvJoblAaEdKJmIFZquMy2Nz+IiVqn4lwaAxNMGdEiAasPJ04S+ziAsyjZ7hugQw+M8mnjyNYFxcZyUhcvFhH9ryEoymPZ42d1nYj5pZGknGFiZNZRjIS1sVFlEmZ7HmJ7HkJR1Mezxo75pZGJk5mEXoapwlnF3LNUueOqXdT/cxCHfNkc/uLlKh9JsKhMTTBnBEhGrDi6e3mpunf8HTiLLGLCzCPnuG6BTLmO1p58+dnyJ6XaFvyAZ41dlrbjZhbGtm7R6X+d+8xcTKL5uLFOk68D21LPsCzxk5ruxFzSyPJuMLEySx6PY3ThLMLuWapc8fUu6l+ZmBgnmxuf1HtMxEOjaEJ5owI0YAVT283miO7B+mKjKNRv9EInWYYnkBIxhX0RjISzfUSGkdTHpfPgZCMK2hGMhIdlgLKpIzgaMqjuUFpREgnYgZqqGMebG5/kZJvf+lz/PIX7yMEc0aEaMCKp7cbPdtfreSm6d/wdOIswr+/Nc23FxfAZ4bli5g4NI6gTMpkz0ssqjPgaMrjWWOntd2IuaWRvXtU6n/3HhplUmZRnYET70Pbkg/wrLFjbmlk4mQWoadxmnB2Idcsde6YejfVTxUG5sjm9hcpUftMhENjCMGcESEasOLp7aaaI7sHEboi4wjqNxq5pNPMgfvfwtGUx+VzoEnGFfRGMhLN9RKCoymPy+dAk4wrVHKD0oiQTsQMVGBgDmxuf5EStc9EODSGJpgzEg1Y8fR2M5MjuwcRuiLjCA80TNGz1g6dZhieIBlXGMlIdFgKaJRJGY2jKY/L50BIxhXKKZMyQqpQQBPMGUknYgYqkJklm9tfpETtMxEOjaEJ5oxEA1Y8vd1o7J2PUIn62r14ers5snuQaMBKV2ScYM4IQyo9lHSaIa7QYSkwkpForpcQHE15XD4HmmRcQRjJSHRYCiiTMppUoYAmlW9gJjKzYHP7i5SofSbCoTE0wZyRaMCKp7ebcs8c+i+E6xed4NC5Fm67/u/ReHq7ObJ7kGjASldknGDOCEMqPYBr67UcuP8tOix5XD47mr17VDosBfSa6yVGMjBZV0AvlW9AGLggMROZGdjc/iIlap+JcGgMTTBnJBqwMl+e3m6EKIN0RcYJ5owwpNID3PjgF2F4gmRcQdNhgZGMRHO9hCZVKEAdl6TyDWgGLkho0omYgRpkarC5/UVK1D4T4dAYmmDOSDRgRfD0dlNJ+MAJhOtvgfCBE1Tj6e0myiBdkXGCOSPBZ7OolHSaIa4gKJMyQnM9pAoFNKl8A5qBCxJ66UTMwCxIVGFz+4uUqH0mwqExNMGckWjAiuDp7eZK8PR2Ew1Y0difzcJrE7i2XosyKeNoypMqFEgVCgipfAOpfAMDFyQGLkgMXJAQ9m9uZf/mVuZCpgKb21+kRO0zEQ6NoQnmjEQDVgRPbze1DAW3INiDzIqnt5sogwhdkXHsz2ZRgRsf/CLhrQlS+QY0Axck9PZvbmW+DFRgc/uLlDzQMIUmmDMSDVgRPL3dVHP8x2Fqaburh1qO7B5E6IqMI/zTggLCwAWJcvs3t/KzPSn07tjg5ObHRkknYgZmQWYWgjkj0YAVwXPvd6il7b5+Loent5sjuweJBqx0RcYZuCCht39zK3qhtAG9O5gbmRqCOSOarsg46mv3MqOD/8aMVn+XWjy93RzZPciPfI30xbMIG21FhJ/tSSHcscGJZsdzIYQdX9/IXMlUkE7EDJTY3P7iz+N/g/A1339zydQotUR+PMpMAn8xymzt39yKcPNjo+jdwZUhU4HN7S9S8pVwC5qvhFuwdz7CTJ7sauWb0Xc5urEevZdj49w3aubJrqXYOx+hmie7lvLlLd+kkh3PhRB2fH0jek89d5D5kqnCtGEJwg+TKhrThiW8t+cMwq74PoT1DafYl1uOsMm3Hk3/M9Po/fUS/p9d8X0I6xtOsS+3HGGTbz2/bzJVbL/TAJxFePndxczHF0I/Rfj1xm9xJTz13EGuNBkdm9tfpOS6R5cD56hlk289u+L7+CRIPhFivmTKfG+vk1oaumwIuWia9Q2nENY3nELYxOytbziFZn3DKYRNzE27tw3F24beseHjzIVMFYPHFvF/ClRy56vneHzNIu589RyV/Hrjt6jmzlfPITy+ZhF3vnqO2Ug+EULv2PBxqrnpvn8svjN0mnQiZqAGmTIPPn6edr/M5dp+20L0Xo4xb+3eNhRvG3rHho9T7u03J+iLZxHeGTqNYHP7i5SkEzEDFciUyUXT/CIKpg1LqCQXTaN5cdsW7NuYlxe3bUGwb2NGx4aPU8vbb06geeiFFvS2rTvBirXLAH+RknQiZkBH5iM2t7+Iznt7zlCN+saPqCnah55l0waI7UL4cv93UfupbWqUWm5+bJRqVt5qQm/lw8s5uuUUGpvbX6QknYgZKJHReeaFv2Q4lUHzg38+yX9czyX3HAL1tXu5ZGqUucjs2sPHpkaZja7IOJfEs2j2b27l7TcneOiFFvS2rTuBcPfgUmCa108vRG9xwMbZSJoVa5fxvU1/wm3r3kAjMwfxR3/C5Yo/+hNm46EXWtDbtu4ENz82irDyVhPCi+98DiHy8HKObjlFaKiOD+Wp5ju7xtCT+YT5h33vIaxc3YjeyoeXc3TLKe4eXApM8/rphZQ7G0lTyy1fXYDXaeG2odNoZObg6K+mmK2XY+NUcvRXU8zk7sGlwDT3f2E9t7z+EnqhoTo+lKeNKS45AosDNs5G0qxYuww9l3OKtnYz1cjMgXfV55mV5Dj3jZqpxLvq89SUHCc0VIcQGopS7mwkzUxczimEtnYzYKYWmRncc4iPdUXG0aj/sw7B/qUX0HQvr2dnZAvqZmraGniYwVMXqeZsJE0tK9Yuo5zLOcWHpmhrNzNbMmW8TgvCcCrDv/zwT3nxpQtU4t9xGGHF2mV8bOQMWwMPMxsr1i7jcrmcU+i1tZupxuu0UImMTv/Owwjbt67C67RwyVczCF6nBeF6q51D4yrDqQx6PYuuhb9jVv71lwdwMcWV0tZuphqv04Kmf+dhPiShkamgf+dhhO1bV+F1WhCGUxmE4VSGy9XWbuZq8zotaPp3HqYaGZ3EQQnBvbqA0L/zMML2ravwOi0Iw6kMlYTPvcnxYxPotbWbuRq8TguVDKcyeJ0WNP07D6OXOChRTqaCxEEJwb26gNC/8zDC9q2r8DotVON1WvhD8jotCP07D6OXOChRjYEyNre/SBn36gKfRomDEuXSiZgBHQNV2Nz+ImXcqwt8GiQOSpRLJ2IGKjAwA5vbX+RTLJ2IGajBwCzZ3P4inyLpRMzAZ2b2v3zlZTqtMoxHAAAAAElFTkSuQmCC"><span>Buildings</span></button>
    <button id="strength" aria-haspopup="dialog" title="Open the barracks to train civilians" hidden>
-    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b><small id="readyCount" hidden></small></span><i data-i="plus"></i>
+    <img id="soldier" alt="" width="36" height="36"><span>Troops<b id="troops"></b></span><i data-i="plus"></i>
    </button>
+   <button id="organize" hidden title="Manage garrisons" aria-label="Army deployment" aria-haspopup="dialog"><i data-i="units"></i>Army</button>
    <button id="research" title="Research and Production" aria-label="Research and Production" aria-haspopup="dialog" hidden><img src="data:image/png;base64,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" alt=""><span>Research</span></button>
   </div>
   <div class="hud" id="navigation">
@@ -682,22 +713,32 @@ dialog::backdrop{overflow:hidden}
   <button id="mini" title="Go to location on minimap" aria-label="Go to location on minimap"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><p id="detail"></p></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden><span id="inspectAction">View player</span><span id="inspectName"></span></button></div><p id="detail"></p><label id="sendFrom" hidden>From <select id="unitSource"></select></label></div>
   </div>
   <div class="actions">
-   <div id="troopShare" role="group" aria-label="Percentage of ready troops to send" hidden>
-    <button value="15">15%</button>
-    <button value="35">35%</button>
-    <button value="50">50%</button>
-    <button value="75">75%</button>
-    <button value="100">100%</button>
-   </div>
    <button id="cancel" hidden>Cancel</button>
    <button id="near" aria-expanded="false" aria-controls="frontier" hidden><i data-i="list"></i><span id="neighborCount"></span></button>
    <button id="confirm" class="gold"></button>
   </div>
   <section id="frontier" class="list" hidden></section>
  </footer>
+ <dialog id="armyPanel" aria-labelledby="armyTitle">
+  <div class="workTop"><div><h2 id="armyTitle">Army deployment</h2><span id="forceTotal"></span></div>
+   <button id="closeArmy" aria-label="Close army"><i data-i="close"></i></button>
+  </div>
+  <div class="armyBody">
+   <div><h3>Choose a force</h3><div id="roster"></div></div>
+   <form id="transfer" novalidate>
+    <label>Move to<select id="station"></select></label>
+    <label>Troops<input type="number" id="unitCount" min="1" step="1" inputmode="numeric" required></label>
+    <div class="amounts"><button type="button" id="oneUnit">200</button><button type="button" id="halfUnit">Half</button><button type="button" id="allUnits">All</button></div>
+    <p id="transferHint" role="status"></p>
+    <button id="moveUnits" class="gold">Station troops</button>
+   </form>
+  </div>
+  <p id="armyPassive" class="armyNote"></p>
+  <p class="armyNote">Reserves can deploy anywhere. Garrisons can capture adjacent provinces or sail from a coastal province. Select a destination on the map to choose a force.</p>
+ </dialog>
  <dialog id="construction" aria-labelledby="buildTitle">
   <div class="workTop">
    <div><h2 id="buildTitle">Buildings</h2><p id="siteName"></p></div><b id="budget"></b>
@@ -1238,7 +1279,7 @@ function paint(){
   if(owner)mark(r,owner.color+'b3',owner.color,w);
   if(front.has(r.id)&&canTake(r))mark(r,owner?null:'#35e3be66','#117062',w);
  }
- for(const m of missions.values())if(visible(m.to))mark(m.to,'#ff976b99','#ad5633',w);
+ for(const m of missions.values())if(visible(m.to))mark(m.to,m.capturing?'#ff976b99':null,'#ad5633',w);
  for(const r of here)if(owned.has(r.id))mark(r,'#ffb72bc9','#98512a',w);
  if(selected&&!missions.has(selected.id)&&visible(selected)){
   const valid=canTake(selected);
@@ -1259,16 +1300,18 @@ function paint(){
   used.push({x,y,half:side/2,h:side/2});
   if(partner)used.push({x,y:y-side/2-10,half:46,h:9});
  }
+ drawGarrisons(ctx,used);
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const r of labels){
   const x=Math.round(left+r.x*k),y=Math.round(top+r.y*k),key=inPlay(r);
   if(x<0||x>=vw||y<0||y>=vh)continue;
   const label=r.n,showFlag=r===capital||(!capital&&r===selected);
   const buildings=sites.has(r.id)&&s>borderStart();
-  let textY=y+(showFlag||missions.has(r.id)?15:0);
+  let textY=y+(missions.has(r.id)?23:showFlag?15:0);
   ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px system-ui, sans-serif';
   const half=ctx.measureText(label).width/2+6;
   if(!showFlag&&r!==selected&&(Math.sqrt(r.size)*k<Math.max(52,half*1.3)||s<1.55))continue;
+  const marker=owned.has(r.id)&&forceMarkers.find(m=>m.region===r);
   if(showFlag){
    // Keep the capital flag beside a crowded settlement at province zoom.
    let pole=x,base=y;
@@ -1278,10 +1321,11 @@ function paint(){
      else base=Math.min(base,b.y-b.side/2-4);
     }
    }
+   if(marker&&Math.abs(marker.x-pole)<marker.half+32)base=Math.min(base,marker.y-marker.h-2);
    flag(ctx,pole,base,3);
   }
   const crowded=()=>used.some(b=>Math.abs(x-b.x)<b.half+half&&Math.abs(textY-b.y)<b.h+13);
-  if(buildings)while(crowded()&&textY<y+s*3+20)textY+=Math.max(13,s/2);
+  if(buildings||marker)while(crowded()&&textY<y+s*3+20)textY+=Math.max(13,s/2);
   if(crowded())continue;
   if(s<1.5&&showFlag)continue;
   if(x<half||x>vw-half||textY<9||textY>vh-10)continue;
@@ -1370,7 +1414,7 @@ const structures={
  mine:['Mine','Resources','Supplies ore and raw materials to factories.','data:image/png;base64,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'],
  lab:['Research Lab','Science','Research infantry, armor, tanks, shipyards and nuclear technology.','data:image/png;base64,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'],
  nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','data:image/png;base64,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'],
- shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','data:image/png;base64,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'],
+ shipyard:['Shipyard','Transport','Includes one ship. Select a distant coastal province to send troops.','data:image/png;base64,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'],
  airport:['Airport','Transport','Export resources to other countries through Diplomacy.','data:image/png;base64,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']
 };
 const maxCamp=5;
@@ -1395,12 +1439,14 @@ function upgradeBuilding(b){
  }
  return true;
 }
+function marshalPassive(){
+ return (skill===marshalSkills[commander]?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text;
+}
 function showCommander(camp){
  el('marshalCard').hidden=!camp;
  if(!camp)return;
- const enabled=skill===marshalSkills[commander];
  text('commanderName','Marshal '+commanderName+' · Barracks LV '+camp.level+' / '+maxCamp);
- text('commanderSkill',(enabled?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text);
+ text('commanderSkill',marshalPassive());
 }
 function showPrice(){
  const b=designBuilding;
@@ -1420,6 +1466,7 @@ function showPrice(){
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
+ if(b.id==='shipyard')text('siteStatus',!portOfDeparture()?'Capture a coastal province to sail.':tech.ships?'Ships ready '+tech.ships+' · See Available for coastal targets.':'Ships away. Build another in Research or wait for a return.');
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
  button.disabled=maxLevel(b)||treasury<cost;
@@ -1508,7 +1555,7 @@ function selectDesign(id){
  const items=sites.get(site?.id)||[];
  const [name,category,desc,src]=structures[id];
  const existing=inspected?.id===id?inspected:items.findLast(b=>b.id===id);
- designBuilding=existing;showPrice();infrastructure.describe(existing);
+ designBuilding=existing;infrastructure.describe(existing);
  text('siteName',site?site.n+' · '+site.country+' · '+items.length+' Buildings':'Preview buildings before planting your flag');
  for(const b of el('catalog').children){
   const has=items.some(item=>item.id===b.dataset.type);
@@ -1538,6 +1585,7 @@ function selectDesign(id){
  showCommander(id==='camp'&&existing);
  if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' civilians per batch. Each level adds 500 troop slots.');
  showTraining(id==='camp'&&!!existing);
+ showPrice();
 }
 el('airportAccess').onclick=()=>{
  workshop.close();openDiplomacy();el('exportGoods').click();
@@ -1680,6 +1728,7 @@ function commitBuilding({region,point,upgrade}){
   infrastructure.connect(building);
  }
  if(id==='house'&&!moving&&!upgrade)civilians+=250;
+ if(id==='shipyard'&&!moving&&!upgrade)tech.ships++;
  cancelPlacement();
  if(!selected||owned.has(selected.id))choose(region,false);
  else update();
@@ -2740,14 +2789,16 @@ function startProject(id){
 <script>
 'use strict';
 function portOfDeparture(){
+ for(const [id,items] of sites)if(owned.has(id)&&regions[id].port&&items.some(b=>b.id==='shipyard'))return regions[id];
  for(const id of owned)if(regions[id].port)return regions[id];
 }
+const readyPort=()=>tech.ships&&hasBuilding('shipyard')&&portOfDeparture();
 function seaBlock(r){
  if(!r.port)return 'This province is inland. Expand from a neighbor.';
  if(!tech.shipyard)return 'Research shipyards at the lab to travel by sea.';
  if(!hasBuilding('shipyard'))return 'Build a shipyard in your territory first.';
- if(!tech.ships)return 'No ships available. · Build more ships at the shipyard.';
  if(!portOfDeparture())return 'You need at least one coastal province.';
+ if(!tech.ships)return 'Ships away. Build another in Research or wait for a return.';
 }
 // Breadth-first search over the same pixel mask used by regionAt.
 function seaRoute(start,end){
@@ -2808,30 +2859,16 @@ function sail(m,elapsed){
 const missions=new Map(),army=el('army'),units=army.getContext('2d');
 const soldiers=new Image(),still=matchMedia('(prefers-reduced-motion: reduce)');
 soldiers.src='data:image/png;base64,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';
-const captureTime=(r,sea=false)=>100000/attackPower(sea)*(3+2.5*Math.log2(1+r.km/5000));
 const voyageTime=()=>1000*(skill.voyage||5);
-const timeLabel=r=>((front.has(r.id)?captureTime(r):captureTime(r,true)+voyageTime())/1000).toFixed(1)+' s';
-// Neutral parties stay on the roster while away, but cannot be sent twice.
-function readyTroops(){
- let ready=troops;
- for(const m of missions.values())if(m.neutral)ready-=m.remaining;
- return ready;
+function missionTiming(r){
+ const sea=!front.has(r.id);
+ const base=100000/attackPower(sea)*Math.min(7,1+(owned.size-1)/4)*(3+2.5*Math.log2(1+r.km/5000));
+ const sailingTime=sea?voyageTime():0;
+ // Lengthen the march without shortening the time spent securing the province.
+ const marchTime=Math.max(5000,base*.85),holdTime=base*.45;
+ return {sailingTime,marchTime,holdTime,duration:sailingTime+marchTime+holdTime};
 }
-const returnBonus=()=>(tech.equipped?40:0)+(skill.back||0);
-// Scale with the span of the province: 10,000 km² needs 100 troops.
-const minimumTroops=r=>Math.ceil(Math.sqrt(r.km));
-function lossRange(r,sent,sea=false){
- const need=minimumTroops(r);
- if(sent<need)return null;
- // A thin party has more ground to cover per person. A very large one
- // carries its own overhead. The lowest expected loss is near 3x the minimum.
- const exposure=need*(.18+.20*need/sent)+.025*sent;
- const base=exposure*Math.sqrt(100/attackPower(sea));
- // Protection has diminishing returns so small journeys still have a cost.
- const expected=base*base/(base+returnBonus());
- const low=Math.max(1,Math.floor(expected*.88));
- return {low,high:Math.min(sent-1,Math.max(low+1,Math.ceil(expected*1.12)))};
-}
+const timeLabel=r=>(missionTiming(r).duration/1000).toFixed(1)+' s';
 let marchFrame;
 function follow({from,to,route,start,sailingTime}){
  if(route){
@@ -2843,11 +2880,9 @@ function follow({from,to,route,start,sailingTime}){
  const s=Math.min(cam.max,cam.vw*2.25/Math.max(1,Math.abs(from.x-to.x)),cam.vh*2/Math.max(1,Math.abs(from.y-to.y)));
  fly((from.x+to.x)/8,(from.y+to.y)/8,s);
 }
-function dispatch(to,sent){
- if(!Number.isSafeInteger(sent)||sent>readyTroops())return false;
- if(sent<minimumTroops(to)){notice('At least '+formatCount(minimumTroops(to))+' troops needed');return false}
+function dispatch(to,origin){
  const sea=!front.has(to.id);
- const from=sea?portOfDeparture():to.adj.filter(id=>owned.has(id)).map(id=>regions[id]).sort((a,b)=>distance(a,to)-distance(b,to))[0];
+ const from=origin||(sea?portOfDeparture():to.adj.filter(id=>owned.has(id)).map(id=>regions[id]).sort((a,b)=>distance(a,to)-distance(b,to))[0]);
  const route=sea?seaRoute(from.port,to.port):null;
  if(sea&&!route){notice('No sea route found.');return false}
  const card=document.createElement('button');
@@ -2855,14 +2890,8 @@ function dispatch(to,sent){
  card.firstChild.src=sea?iconBank.vessel:iconBank.trooper;
  card.querySelector('strong').textContent=to.n;
  card.title='View route from '+from.n+'  to '+to.n;
- const sailingTime=sea?voyageTime():0;
- const landMs=captureTime(to,sea),neutral=!rivalAt(to);
- // Roll once per successful dispatch, never when redrawing the preview.
- const range=neutral?lossRange(to,sent,sea):null;
- const losses=range?range.low+Math.floor(Math.random()*(range.high-range.low+1)):0;
- const m={from,to,card,route,sailingTime,neutral,start:performance.now(),duration:landMs+sailingTime,
-  sent,remaining:sent,losses,back:neutral?0:Math.min(sent,returnBonus())};
- if(!neutral)troops-=sent;
+ const back=(tech.equipped?40:0)+(skill.back||0);
+ const m={from,to,card,route,back,start:performance.now(),...missionTiming(to)};
  if(sea)tech.ships--;
  if(tech.tanks)tech.tanks--;
  missions.set(to.id,m);
@@ -2884,17 +2913,13 @@ function clearMissions(){
 function settleCaptures(cutoff){
  for(const [id,m] of missions){
   if(m.start+m.duration>cutoff)continue;
-  if(m.losses){
-   troops-=m.remaining-(m.sent-m.losses);
-   m.remaining=m.sent-m.losses;
-  }
   if(m.route)tech.ships++;
   if(m.back){
-   const returned=Math.min(m.back,troopLimit()-troops-(training?.count||0));
+   const returned=Math.max(0,Math.min(m.back,troopLimit()-troops-(training?.count||0)));
    troops+=returned;civilians+=m.back-returned;
   }
   if(lab.open)showProjects();
-  missions.delete(id);m.card.remove();claim(m.to,m);
+  missions.delete(id);m.card.remove();claim(m.to);
   if(finished)return;
  }
 }
@@ -2909,24 +2934,15 @@ function tickMarch(now){
  units.imageSmoothingEnabled=false;
  const freightActive=infrastructure.drawParcels(units,now);
  for(const m of missions.values()){
-  const {to,from,card,start,duration,sailingTime}=m;
-  const elapsed=Math.max(0,now-start),progress=elapsed/duration;
-  const landProgress=limit((elapsed-sailingTime)/(duration-sailingTime),0,1);
-  // Derive cumulative losses from elapsed time, including skipped frames.
-  if(m.losses){
-   const remaining=m.sent-Math.floor(m.losses*landProgress);
-   if(remaining<m.remaining){
-    troops-=m.remaining-remaining;
-    m.remaining=remaining;
-    text('troops',formatCount(troops));
-    if(workshop.open&&kind==='camp'&&!el('trainControls').hidden)updateBatch();
-   }
-  }
-  const sailing=m.route&&elapsed<sailingTime;
-  const walking=landProgress<.55;
+  const {to,from,card,start,duration,sailingTime,marchTime,holdTime}=m;
+  const elapsed=Math.max(0,now-start);
+  const sailing=elapsed<sailingTime;
+  const landTime=elapsed-sailingTime,walking=landTime<marchTime;
+  const progress=walking?0:(landTime-marchTime)/holdTime;
+  if(!walking&&!m.capturing){m.capturing=true;render()}
   const countdown=Math.ceil((duration-elapsed)/1000)+' s';
   if(card.children[2].textContent!==countdown)card.children[2].textContent=countdown;
-  const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+formatCount(m.remaining)+(m.remaining===1?' troop':' troops');
+  const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+captureCost+' troops';
   if(card.children[3].textContent!==status)card.children[3].textContent=status;
   card.lastChild.style.transform='scaleX('+progress+')';
   if(sailing){sail(m,elapsed);continue}
@@ -2937,26 +2953,168 @@ function tickMarch(now){
   }
   const a=shore?cam.worldToScreen(shore.x,shore.y):cam.worldToScreen(from.x/4,from.y/4),b=cam.worldToScreen(to.x/4,to.y/4);
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-  const step=(still.matches?1:Math.min(1,landProgress/.55))*Math.max(.58,1-45/Math.max(1,d));
+  const step=walking?(still.matches?0:landTime/marchTime):1;
   const x=a.x+dx*step,y=a.y+dy*step;
   units.beginPath();units.moveTo(a.x,a.y);units.lineTo(b.x,b.y);
   units.strokeStyle='#49332cc7';units.lineWidth=5;units.stroke();
   units.setLineDash([6,5]);units.strokeStyle='#ffea95';units.lineWidth=2;units.stroke();units.setLineDash([]);
   units.beginPath();units.arc(b.x,b.y,8,0,Math.PI*2);
   units.lineWidth=5;units.strokeStyle='#683922';units.stroke();
-  units.beginPath();units.arc(b.x,b.y,8,-Math.PI/2,progress*Math.PI*2-Math.PI/2);
-  units.strokeStyle='#ffdc71';units.lineWidth=3;units.stroke();
+  if(!walking){
+   units.beginPath();units.arc(b.x,b.y,8,-Math.PI/2,progress*Math.PI*2-Math.PI/2);
+   units.strokeStyle='#ffdc71';units.lineWidth=3;units.stroke();
+  }
   if(!soldiers.naturalWidth||cam.scale<1.5)continue;
-  const size=d>150&&cam.vw>550?2:1,dir=dx<0?-1:1;
-  units.save();units.translate(Math.round(x),Math.round(y));units.scale(dir*size,size);
-  for(const i of d>100?[-1,0,1]:[0]){
-   const cycle=Math.floor(elapsed/105)+i*2+2;
+  const size=d>150&&cam.vw>550?2.25:1.125,dir=dx<0?-1:1;
+  units.save();units.translate(Math.round(x),Math.round(y)-10);units.scale(dir*size,size);
+  for(const i of d>100?[-1,1,0]:[0]){
+   const cycle=Math.floor(landTime/(walking?145:105))+i*2+2;
    const f=still.matches?6:walking?cycle%8:Math.min(7,cycle%14);
-   units.drawImage(soldiers,f*32,walking?0:32,32,32,i?-28:-12,i*11-29,32,32);
+   units.drawImage(soldiers,f*32,walking?0:32,32,32,i*18-13,i?-39:-29,32,32);
   }
   units.restore();
  }
  if(missions.size||freightActive)requestMarchFrame();
+}
+
+</script>
+<script>
+'use strict';
+// Troops includes every garrison. Only a dispatched mission reduces that total.
+const garrisons=new Map(),forceMarkers=[];
+const armyPanel=el('armyPanel'),station=el('station'),unitCount=el('unitCount'),unitSource=el('unitSource');
+let movingFrom=0;
+function forceSize(id){
+ if(id)return garrisons.get(id)||0;
+ let reserve=troops;
+ for(const n of garrisons.values())reserve-=n;
+ return reserve;
+}
+function setGarrison(id,n){
+ if(n)garrisons.set(id,n);
+ else garrisons.delete(id);
+}
+const forceName=id=>id?regions[id].n:'Reserves';
+function readyForce(id,to){
+ return Number.isSafeInteger(id)&&forceSize(id)>=captureCost&&(id===0||owned.has(id)&&(front.has(to.id)?to.adj.includes(id):!!regions[id].port));
+}
+function updateForces(target){
+ el('organize').hidden=!capital;
+ if(armyPanel.open)showForces();
+ el('sendFrom').hidden=true;
+ const previous=unitSource.dataset.target===String(target?.id)?unitSource.value:'';
+ unitSource.replaceChildren();
+ if(!target)return true;
+ unitSource.dataset.target=target.id;
+ const ids=[...garrisons.keys(),0].filter(id=>readyForce(id,target));
+ for(const id of ids)unitSource.add(new Option(forceName(id)+' · '+formatCount(forceSize(id)),id));
+ if(ids.length&&previous&&ids.includes(Number(previous)))unitSource.value=previous;
+ el('sendFrom').hidden=!ids.length||!garrisons.size;
+ return ids.length>0;
+}
+function openArmy(id=0){
+ if(!capital||isPlacing())return;
+ hideLists();el('tip').hidden=true;
+ movingFrom=id||(!forceSize(0)&&garrisons.size?garrisons.keys().next().value:0);
+ const target=owned.has(selected?.id)?selected:last;
+ showForces(target.id===movingFrom?0:target.id);
+ armyPanel.showModal();
+}
+el('organize').onclick=()=>openArmy();
+el('closeArmy').onclick=()=>armyPanel.close();
+function showForces(destination=Number(station.value)){
+ text('armyPassive',commanderName+' · '+marshalPassive());
+ const roster=el('roster');
+ text('forceTotal',formatCount(troops)+' troops · '+formatCount(troops-forceSize(0))+' stationed');
+ roster.replaceChildren();
+ for(const id of [0,...garrisons.keys()]){
+  const button=document.createElement('button');
+  button.innerHTML='<img alt=""><span></span><b></b>';
+  button.firstChild.src=iconBank.trooper;
+  button.querySelector('span').textContent=forceName(id);
+  button.lastChild.textContent=formatCount(forceSize(id));
+  button.dataset.force=id;
+  button.setAttribute('aria-pressed',id===movingFrom);
+  button.onclick=()=>{
+   movingFrom=id;showForces();
+   roster.querySelector('[aria-pressed=true]').focus();
+  };
+  roster.append(button);
+ }
+ station.replaceChildren();
+ for(const id of [0,...owned])if(id!==movingFrom){
+  station.add(new Option(forceName(id)+' · '+formatCount(forceSize(id)),id));
+ }
+ if(destination!==movingFrom)station.value=destination;
+ unitCount.max=forceSize(movingFrom);
+ if(!armyPanel.open||!unitCount.value||unitCount.valueAsNumber>+unitCount.max)unitCount.value=Math.min(captureCost,+unitCount.max);
+ checkMove();
+}
+function checkMove(){
+ const n=unitCount.valueAsNumber,id=Number(station.value),available=forceSize(movingFrom);
+ const valid=capital&&!isPlacing()&&station.value!==''&&id!==movingFrom&&(id===0||owned.has(id))&&
+  (!movingFrom||owned.has(movingFrom))&&Number.isSafeInteger(n)&&n>0&&n<=available;
+ el('moveUnits').disabled=!valid;
+ text('moveUnits',!id?'Recall troops':movingFrom?'Move troops':'Station troops');
+ text('transferHint',valid?forceName(id)+' · '+formatCount(forceSize(id))+' → '+formatCount(forceSize(id)+n):
+  !available?'No troops here. Select another force or train more.':'Enter 1 to '+formatCount(available)+' troops.');
+ return valid;
+}
+station.onchange=unitCount.oninput=checkMove;
+for(const [id,amount] of [['oneUnit',n=>Math.min(captureCost,n)],['halfUnit',n=>Math.ceil(n/2)],['allUnits',n=>n]]){
+ el(id).onclick=()=>{unitCount.value=amount(forceSize(movingFrom));checkMove()};
+}
+el('transfer').onsubmit=e=>{
+ e.preventDefault();
+ if(!armyPanel.open||!checkMove())return;
+ const id=Number(station.value),n=unitCount.valueAsNumber;
+ if(movingFrom)setGarrison(movingFrom,forceSize(movingFrom)-n);
+ if(id)setGarrison(id,forceSize(id)+n);
+ armyPanel.close();
+ choose(regions[id]||capital);
+ notice(formatCount(n)+' troops moved to '+forceName(id));
+};
+
+function drawGarrisons(ctx,used){
+ forceMarkers.length=0;
+ if(!capital||isPlacing()||cam.scale<3||!soldiers.naturalWidth)return;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.textAlign='center';ctx.font='bold 12px monospace';
+ const ids=[...garrisons.keys()];
+ if(!garrisons.has(capital.id)&&forceSize(0))ids.push(0);
+ for(const id of ids){
+  const r=regions[id]||capital,n=forceSize(id);
+  const pos=cam.worldToScreen(r.x/4,r.y/4);
+  if(pos.x<-90||pos.y<-90||pos.x>cam.vw+90||pos.y>cam.vh+90)continue;
+  const label=(id?'':'R ')+formatCount(n);
+  const compact=cam.scale<8||Math.sqrt(r.size)*cam.scale/4<85;
+  const h=compact?19:26,half=Math.max(compact?16:29,Math.ceil(ctx.measureText(label).width/2)+5);
+  // Keep the group's anchor inside its own province, even near coastlines.
+  const fits=(x,y)=>{
+   if(used.some(b=>Math.abs(x-b.x)<half+b.half&&Math.abs(y-b.y)<h+b.h))return false;
+   const p=cam.screenToWorld(x,y);
+   if(!cam.isLand(p.x,p.y))return false;
+   const cell=borders.at(p.x*4,p.y*4,cam.scale);
+   return cell?cell===r:hit.isPointInPath(r.path,p.x*4,p.y*4,'evenodd');
+  };
+  let spot;
+  for(let radius=0;radius<=96&&!spot;radius+=8){
+   for(let i=0;i<(radius?12:1);i++){
+    const x=Math.round(pos.x+radius*Math.cos(i*Math.PI/6)),y=Math.round(pos.y+radius*Math.sin(i*Math.PI/6));
+    if(fits(x,y)){spot={id,region:r,x,y,half,h};break}
+   }
+  }
+  if(!spot)continue;
+  const {x,y}=spot;
+  if(x<0||x>=cam.vw||y<0||y>=cam.vh)continue;
+  used.push(spot);forceMarkers.push(spot);
+  const count=compact?1:n>=400?3:n>=200?2:1,size=compact?26:36;
+  for(let i=0;i<count;i++)ctx.drawImage(soldiers,0,0,32,32,x-Math.round(size*.4)+(i-(count-1)/2)*17,y-h+(i%2)*3,size,size);
+  const bottom=y+h;
+  ctx.fillStyle=id?'#ffd47f':'#8eefc6';ctx.fillRect(x-half,bottom-17,half*2,17);
+  ctx.fillStyle='#102638';ctx.fillRect(x-half+1,bottom-16,half*2-2,15);
+  ctx.fillStyle=id?'#ffd47f':'#8eefc6';ctx.fillText(label,x,bottom-4);
+ }
+ ctx.restore();
 }
 
 </script>
@@ -3037,15 +3195,7 @@ function hideLists(){
  el('frontier').hidden=el('results').hidden=true;
  el('near').setAttribute('aria-expanded','false');
 }
-const troopShare=el('troopShare');
-let sendPercent=15;
-function sendCount(ready,percent=sendPercent){
- return ready>0?Math.max(1,Math.floor(ready*percent/100)):0;
-}
-for(const button of troopShare.children)button.onclick=()=>{
- sendPercent=Number(button.value);
- update();
-};
+const captureCost=balance.captureTroops,maxMissions=2;
 function update(){
  updateEconomy();
  const r=selected,info=r||last;
@@ -3058,65 +3208,44 @@ function update(){
  }
  el('players').hidden=!capital||!rivals.length;
  const sea=capital&&allowed&&!front.has(r.id);
- const ready=readyTroops(),sending=!!capital&&allowed,count=sendCount(ready);
- const minimum=sending?minimumTroops(r):0;
- troopShare.hidden=!sending;
- if(sending)for(const button of troopShare.children){
-  const amount=sendCount(ready,Number(button.value));
-  button.disabled=!ready;
-  button.classList.toggle('short',amount<minimum);
-  button.title=formatCount(amount)+' troops · Minimum '+formatCount(minimum);
-  button.setAttribute('aria-pressed',Number(button.value)===sendPercent);
- }
+ const cost=capital&&allowed?captureCost:0;
  const mine=r&&owned.has(r.id);
+ const busy=cost>0&&missions.size>=maxMissions;
+ const deployable=updateForces(cost&&!busy?r:null);
  const isolated=r&&!capital&&!r.adj.length;
+ const canSail=readyPort();
  el('key').hidden=el('home').hidden=!capital;
  text('owned',formatCount(owned.size));text('goal',formatCount(goal));
  el('fill').style.width=Math.min(100,100*owned.size/goal)+'%';
  text('title',info?info.n:'Choose a starting province');
  el('country').hidden=!info;
  text('country',info?.country||'');
- let detail='Tap the map or search for a country or province.',outlook='';
+ let detail='Tap the map or search for a country or province.';
  if(r){
   if(!capital)detail=isolated?'No land borders. Coastal provinces can expand by sea.':'Plant your flag here or choose another province.';
-  else if(mine)detail=r===capital?'Your starting province':'You already control this province.';
-  else if(missions.has(r.id))detail='Troops deployed. Check the map for the remaining time.';
+  else if(mine)detail=(r===capital?'Capital · '+formatCount(forceSize(0))+' reserves':'Owned')+' · '+formatCount(forceSize(r.id))+' stationed · Manage in Army.';
+  else if(missions.has(r.id))detail='Troops deployed. Capture starts when they reach the destination.';
   else if(player?.ally)detail=player.name+' is an ally.';
-  else if(allowed){
-   detail=(sea?'By sea · ':'')+formatCount(r.km)+' km² · '+timeLabel(r)+' · Min '+formatCount(minimum);
-   if(count<minimum){
-    const first=[...troopShare.children].find(b=>!b.classList.contains('short'));
-    outlook=first?'Choose '+first.value+'% or more':'Need '+formatCount(minimum-ready)+' more ready';
-   }else if(!player){
-    const {low,high}=lossRange(r,count,sea);
-    outlook='Est. losses '+formatCount(low)+'–'+formatCount(high)+' · '+formatCount(count-high)+'–'+formatCount(count-low)+' back';
-   }else detail+=' · Power '+attackPower(sea);
-  }
+  else if(allowed)detail=(sea?'By sea · ':'')+r.km.toLocaleString('en-US')+' km² · Duration '+timeLabel(r)+' · Power '+attackPower(sea);
   else detail=seaBlock(r);
- }else if(last)detail=missions.size?'Capturing '+provinceCount(missions.size)+' · Tap a timer to view the route.':tech.ships&&portOfDeparture()?'Choose a coastal destination. Ships available '+tech.ships:near.length?'Captured! Select a mint-green province to expand.':'No provinces available by land. Research shipyards to cross the sea.';
- if(sending&&!ready)detail=troops?'Troops are away. Wait for a march to finish.':'Not enough troops. Tap Troops to open the barracks.';
- if(info?.merged.length&&!sending)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+ }else if(last)detail=missions.size?'Troops sent to '+provinceCount(missions.size)+' · Tap a timer to view the route.':canSail?'Choose a coastal destination. Ships available '+tech.ships:near.length?'Captured! Select a mint-green province to expand.':'No provinces available by land. Research shipyards to cross the sea.';
+ if(!deployable)detail='Move '+captureCost+' troops to '+(sea?'a coastal':'a nearby')+' garrison or the reserves in Army.';
+ if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
+ if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
+ if(busy)detail='Both missions are active. Wait for one to finish.';
  text('detail',detail);
- if(ready&&outlook){
-  const forecast=document.createElement('span');
-  forecast.className=count<minimum?'short':'';
-  forecast.textContent=outlook;
-  el('detail').append(forecast);
- }
  el('cancel').hidden=!r;
- el('near').hidden=!near.length;
- text('neighborCount',(!ready?'Adjacent ':'Available ')+near.length);
+ el('near').hidden=!near.length&&!canSail;
+ text('neighborCount',canSail?'Available ⚓ '+tech.ships:(troops<captureCost?'Adjacent ':'Available ')+near.length);
  const confirm=el('confirm');
- confirm.disabled=count<minimum;
+ confirm.disabled=busy||!deployable;
  el('strength').hidden=!capital;
- el('strength').classList.toggle('low',!ready);
- text('troops',formatCount(troops));
- el('readyCount').hidden=ready===troops;
- text('readyCount',formatCount(ready)+' ready');
- text('keyAction',!ready?'Adjacent':'Available');
+ el('strength').classList.toggle('low',troops<captureCost);
+ text('troops',troops.toLocaleString('en-US'));
+ text('keyAction',troops<captureCost?'Adjacent':'Available');
  confirm.hidden=!!capital&&!allowed&&!!(near.length||missions.size||r||tech.ships);
  el('near').classList.toggle('prominent',confirm.hidden);
- confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+formatCount(count):icon('flag')+'Plant flag'):icon('restart')+'Restart';
+ confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+cost:icon('flag')+'Plant flag'):icon('restart')+'Restart';
  hideLists();render();
 }
 function choose(r,locate=true){
@@ -3134,12 +3263,16 @@ function capture(){
   el('remaining').hidden=false;
   tickMatch();matchClock=setInterval(tickMatch,1000);return;
  }
- const count=sendCount(readyTroops());
- if(!count){notice('Not enough troops ready');return}
- if(!dispatch(r,count))return;
+ if(missions.size>=maxMissions)return;
+ if(troops<captureCost){notice('Not enough troops');return}
+ const source=Number(el('unitSource').value);
+ if(!readyForce(source,r)){notice('Open Army to move troops.');return}
+ if(!dispatch(r,regions[source]))return;
+ if(source)setGarrison(source,forceSize(source)-captureCost);
+ troops-=captureCost;
  selected=null;update();
 }
-function claim(r,mission){
+function claim(r){
  if(finished)return;
  if(capital&&owned.size)settleIncome();
  removeRival(r);
@@ -3148,8 +3281,7 @@ function claim(r,mission){
  publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
  if(owned.size>=goal){finishMatch();return}
- const result=mission?.neutral?' · '+formatCount(mission.remaining)+' returned, '+formatCount(mission.losses)+' lost':'';
- notice((owned.size===1?'Flag planted in ':'Captured ')+r.n+result);
+ notice((owned.size===1?'Flag planted in ':'Captured ')+r.n);
  if(dialog.open&&el('yes').onclick)roundSummary();
 }
 function matchElapsed(){
@@ -3206,11 +3338,11 @@ function report(exit){
  dialog.close();dialog.oncancel=null;finished=false;
  const other=el('yes').previousElementSibling;
  other.onclick=null;other.textContent='Cancel';
- cancelPlacement();clearMissions();resetResearch();clearEconomy();skill={};
+ cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
  if(!exit){
-  sites.clear();troops=startingTroops;sendPercent=15;
+  sites.clear();troops=startingTroops;
   owned.clear();front.clear();capital=selected=last=null;
   el('toast').hidden=true;search.value='';update();initialView();
  }
@@ -3271,8 +3403,17 @@ el('near').onclick=()=>{
  hideLists();if(wasOpen)return;
  el('near').setAttribute('aria-expanded','true');
  const near=available().sort((a,b)=>a.n.localeCompare(b.n,'en'));
- listTitle(list,'Adjacent provinces · '+near.length+' · '+formatCount(readyTroops())+' ready');
- for(const r of near)row(list,r,r.country+' · '+timeLabel(r)+' · Min '+formatCount(minimumTroops(r)),()=>choose(r));
+ listTitle(list,'Adjacent provinces · '+near.length+' · Cost '+captureCost+' troops each');
+ const port=readyPort();
+ if(port)row(list,{n:'Coastal destinations'},'Ships ready '+tech.ships,()=>{
+  const coasts=all.filter(r=>r.port&&!front.has(r.id)&&canTake(r));
+  coasts.sort((a,b)=>distance(a,port)-distance(b,port));
+  el('near').setAttribute('aria-expanded','true');
+  listTitle(list,'By sea · '+coasts.length+' destinations · '+captureCost+' troops');
+  for(const r of coasts)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
+  list.querySelector('button')?.focus({preventScroll:true});
+ });
+ for(const r of near)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder,#frontier,#near'))hideLists()});
 el('confirm').onclick=()=>{
@@ -3288,11 +3429,11 @@ el('help').onclick=()=>{
  text('heading','Province Conquest');
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
-  '2. Gold provinces are yours. Choose a mint-green province, select a percentage of ready troops and confirm the number to send. Bigger provinces need more troops. Check the minimum and estimated losses before sending. Survivors return after taking unclaimed land.',
+  '2. Use Army to station or recall troops. Choose a mint-green neighbor and send 200 troops from reserves or an adjacent garrison. Capture starts on arrival. Up to two missions can run together.',
   '3. Fit the entire lot in one gold province. Leave the larger of the two gaps between buildings. The Buildings menu shows how long you need at your current income. Use the menu or place the same type on top to upgrade. Upgrades cost 100 × current level² × the multiplier for that type.',
   'Connect buildings inside the circle. Gold routes to foreign depots pay both sides. Each extra copy adds 30% of the base price for that type, up to 2.5× for builds and upgrades. Tap Treasury for details.',
   '4. Civilians earn income. Tap Troops to train them. Barracks at LV 5 activate the marshal’s skill.',
-  '5. Build a lab to research upgrades. Research and build a shipyard, then produce ships to reach coastal provinces.',
+  '5. Build a lab to research upgrades. Each new shipyard includes a ship. Own a coast and choose Available → Coastal destinations to send troops by sea.',
   '6. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '7. Capture 80% of the world ('+formatCount(goal)+' provinces) to win immediately. Otherwise, the most provinces after two hours wins. The clock starts when you plant your flag.',
   ...(parent===window?[]:['',Economy.rewardText]),
@@ -3323,6 +3464,8 @@ el('mini').onclick=e=>{
 };
 function clickAt(x,y,touch=false){
  if(buildingClick(x,y,touch))return;
+ const marker=forceMarkers.find(m=>Math.abs(x-m.x)<m.half&&Math.abs(y-m.y)<m.h);
+ if(marker){openArmy(marker.id);return}
  const r=regionAt(x,y);
  if(!r){notice('Zoom in and tap a province on land.');return}
  const size=Math.sqrt(r.size)*cam.scale/4;
@@ -3350,7 +3493,7 @@ function tooltip(p){
  if(!r)return;
  tip.innerHTML='<strong></strong><small></small>';
  tip.firstChild.textContent=r.n;
- tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?'Capturing':rivalAt(r)?.ally?'Allies':front.has(r.id)?(!readyTroops()?'No troops ready':'Min '+formatCount(minimumTroops(r))+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
+ tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?(missions.get(r.id).capturing?'Capturing':'En route'):rivalAt(r)?.ally?'Allies':front.has(r.id)?(troops<captureCost?'Not enough troops':captureCost+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
  tip.style.left=limit(p.x+16,4,cam.vw-tip.offsetWidth-5)+'px';
  tip.style.top=(p.y>tip.offsetHeight+18?p.y-tip.offsetHeight-12:p.y+12)+'px';
 }

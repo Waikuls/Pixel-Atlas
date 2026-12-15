@@ -373,10 +373,10 @@ function settings(){
 function help(){
  show('help','How to play',[
  ['flag','Pick a starting province','Search for a country or province, or tap the map to see its borders. Plant your flag when you’re ready.'],
- ['task','Expand your gold territory','Select a mint-green neighbor, then choose what percentage of your ready troops to send. Larger provinces take longer.'],
+ ['task','Expand your gold territory','Use Army to station troops. Send 200 from reserves or a nearby garrison to a mint-green province. Capture starts on arrival.'],
  ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians generate income or train as troops. Level 5 barracks activate your marshal’s skill.'],
  ['task','Build infrastructure','Place buildings within the circle to connect them. Each extra copy increases build and upgrade prices for that type up to 2.5×. Gold routes to foreign depots pay both countries. Tap Treasury to check your income.'],
- ['task','Research and sail','Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
+ ['task','Research and sail','Research and build a shipyard for one ship. Own a coast, then select Available → Coastal destinations to send troops by sea.'],
  ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
  ['trophy','Win a match','The two-hour clock starts when you plant your flag. Take 80% for an instant win or lead in provinces when time runs out. '+Economy.rewardText],
  ['team','Change characters','Arin and Dario are free. Tap either one to preview the roster and equip unlocked characters.'],
