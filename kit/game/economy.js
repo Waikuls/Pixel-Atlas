@@ -1,4 +1,7 @@
 'use strict';
+let policy=pmSkills.arin;
+const mineCycle=()=>policy.cycle||5;
+const houseGrowth=()=>250+(policy.housing||0),houseApproval=()=>10+(policy.approval||0);
 const capitalPopulation=5000,provincePopulation=500;
 let civilians=0,treasury=0,approval=80,training,incomeClock,lastIncome;
 const formatCount=n=>n.toLocaleString('en-US');
@@ -29,12 +32,16 @@ function industry(){
  }
  return levels;
 }
-function addHousing(){civilians+=250;changeApproval(10)}
-const taxIncome=()=>Math.floor(civilians/100);
-const factoryIncome=levels=>15*levels.factory;
+function addHousing(){civilians+=houseGrowth();changeApproval(houseApproval())}
+const taxIncome=()=>Math.floor(civilians*(policy.tax||1)/100);
+const factoryIncome=levels=>(15+(policy.factory||0))*levels.factory;
 const income=(levels=industry())=>protesting()?0:taxIncome()+factoryIncome(levels);
 const economyPanel=el('economyPanel');
 el('openEconomy').onclick=()=>{
+ text('pmPolicy',policy.name+' · '+policy.title);
+ text('pmEffect',policy.text);
+ text('housing','Build or upgrade a house +'+houseApproval());
+ text('mineRate','(+ production every '+mineCycle()+'s)');
  hideLists();economyPanel.showModal();updateEconomy();
 };
 el('closeEconomy').onclick=()=>economyPanel.close();
@@ -77,8 +84,8 @@ function collectIncome(ticks){
  treasury+=paid*income(levels);
  for(const key of oreKeys){
   const work=mineWork[key]+ticks*levels[key];
-  inventory[key]+=Math.floor(work/5);
-  mineWork[key]=work%5;
+  inventory[key]+=Math.floor(work/mineCycle());
+  mineWork[key]=work%mineCycle();
  }
 }
 function settleIncome(){
@@ -102,9 +109,9 @@ function settleIncome(){
 function settleProvince(){
  if(owned.size===1){
   lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
-  civilians=capitalPopulation;treasury=1500;
+  civilians=capitalPopulation;treasury=1500+(policy.funds||0);
  }else{
-  settleIncome();civilians+=provincePopulation;
+  settleIncome();civilians+=provincePopulation+(policy.growth||0);
  }
 }
 function clearEconomy(){

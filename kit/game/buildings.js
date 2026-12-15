@@ -24,7 +24,7 @@ function buildCost(id){
  for(const items of sites.values())for(const b of items)if(b.id===id)n++;
  return prices[id]*n;
 }
-const upgradeCost=b=>prices[b.id]*b.level;
+const upgradeCost=b=>Math.round(prices[b.id]*b.level*(policy.upgrade||1));
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
@@ -133,7 +133,10 @@ function selectDesign(id){
  el('model').src=src;
  text('sector',category);
  text('buildingName',name+(existing?' · LV '+existing.level:''));
- text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 per 5s per level':desc);
+ text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 per '+mineCycle()+'s per level':desc);
+ if(id==='house')text('purpose','Adds '+houseGrowth()+' civilians and '+houseApproval()+' approval points per level.');
+ if(id==='factory')text('purpose','Earns '+factoryIncome({factory:1})+'/s per level. Each new factory costs 750 more.');
+ if(id==='lab'&&policy.research)text('purpose','One lab earns 1.2 RP per minute. Four labs earn 2.4 per minute.');
  text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
  text('construct',site?'Place '+name+' · '+formatCount(buildCost(id)):'Choose province');
  el('placeMove').hidden=!existing;

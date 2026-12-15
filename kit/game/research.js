@@ -19,14 +19,15 @@ function updateBadge(){
  text('rpBadge',formatCount(researchPoints));
  el('research').setAttribute('aria-label','Research and production · '+researchPoints+' RP');
 }
+const researchRate=()=>Math.sqrt(labCount)*(policy.research||1);
 function remaining(points){
- const seconds=Math.ceil((points-progress)*60/Math.sqrt(labCount));
+ const seconds=Math.ceil((points-progress)*60/researchRate());
  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
 // Settle the elapsed time at the previous rate before adding a new lab.
 function accrueResearch(now,added=false){
  if(!labCount&&!added)return;
- progress+=(now-measuredAt)*Math.sqrt(labCount)/60000;
+ progress+=(now-measuredAt)*researchRate()/60000;
  measuredAt=now;
  const earned=Math.floor(progress);
  researchPoints+=earned;progress-=earned;

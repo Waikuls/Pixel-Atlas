@@ -664,6 +664,10 @@ dialog::backdrop{overflow:hidden}
  <dialog id="economyPanel" aria-labelledby="economyTitle">
   <div class="workTop"><h2 id="economyTitle">Economy & minerals</h2><button id="closeEconomy" aria-label="Close economy"><i data-i="close"></i></button></div>
   <section>
+   <h3><span id="pmPolicy"></span><b>Passive</b></h3>
+   <p id="pmEffect"></p>
+  </section>
+  <section>
    <h3>Income <b id="revenue"></b></h3>
    <div><img src="data:image/png;base64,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" alt="">Civilian income <b id="tax"></b></div>
    <div><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAJIElEQVR4Ae3Bb2iTdwLA8e+jD9KDMq4HffGENrvaP3Q1rYWTWANTF83Ii50Mx9aTdWzreTdbODb0xdlDDHXH6r3osexm2mB043R/OjMn2sGDT42VjpytVYrNbf1faEIC9sXKOWZf6HL99fpwz7InaVIrrGyfDz/7iZNYAxSbM0kOEpGQRJZk1oj4uX1k0nfkDEL9qEwuZNaIviNneBRkVolicybJQSISkshB/ajMoyCziuLn9pFJ35EzCPWjMrlIREKSYnMmx2oekP/cEwjffPoVuu5xFh28t55EJCSRA5lV1HfkDGuNzCqqH5VZa2RWSSISkhSbMzlW84D8555A+ObTr9B1j7Po4L31JCIhiR8JmTVkw7unoKAUYcNTk+hmPr7FIl8nuVrHT9w6fuJkHpJicyZZkIiEJBZsePcUFJQibHhqEt3Mx7dY5OtEsTmTLEhEQhI5+PX2PxIfvsJqklkBxeZMssTrb0d4/bVDSTJ429eJzutvR3j9tUNJFiQiIQkTis2ZZInX345gqd6FMFbzAJ11nCXryZVElhSbM4mB19+O0BXUMAprKkJ8+AqW6l0Yef3tCF1BDaOwpiIkIiFJsTmTGHj97QhdQQ2jsKYijNU8oHucRQfvrScRCUnkQCIDxeZMYuD1t6PrCmqYCWsqRl5/O7quoIaZsKZi5PW3o+sKapgpKy9B+KevA+Hvv3jAwXvrSURCEjmQMaHYnEkMvP52hK6gRjphTcXI629H6ApqpBPWVIy8/naErqBGOmXlJQgT49MIDpcb4aCmshIyGXj97QhdQY10yspLEMIai7z+doSuoEY6ZeUlCGGNRV5/O0JXUCOdsvIShInxacz8qtBCZW0NYUiyIBEJSWRBJo34xe1Y9hxCcLjcpCorL0GYGJ9GF7+4HcueQwgOl5tUZeUlCBPj0+jiF7dj2XMIweFyk6qsvARhYnwaMyNDtxEqa2sQHC43QhiSLEhEQhIZyGQQ8xQgFLWqCA6Xm7LyEoSJ8WnMxDwFCEWtKoLD5aasvARhYnwaMzFPAUJRq4rgcLkpKy9BmBifxszI0G2EytoaUjU3umludNOw7w0UmzPJgkQkJGFCJoOeQJTd+4uJeQoQilpVwE0mPYEou/cXE/MUIBS1qoCbTHoCUXbvLybmKUAoalUBN2ZGhm4jVNbWkKq50Y3gO60S1lSElsJ52mbzSEdmGT2BKMLu/cXEPAUUtao4XG50I0O3SdUTiCLs3l9MzFNAUauKw+VGNzJ0m1Q9gSjC7v3FxDwFFLWqOFxudCNDtxEqa2tI1dzoRvCdVglrKkJL4TzZkMlSTyCKEPMUA/0UtX6Nw+WmsrYGIazFSdUTiCLEPMVAP0WtX+NwuamsrUEIa3FS9QSiCDFPMdBPUevXOFxuKmtrSNXc6EbwnVYJaypCS+E8uZDJUU8gihDzFAP9vBDeynJ6AlGEmKcY6OeF8FaW0xOIIsQ8xUA/L4S3omtudCP4TquENRVdS+E8uVpHGt/dHCaTnkAU4RNHP2FNRfju5jCZ9ASiCJ84+glrKsJ3N4fJpCcQRfjE0U9YUxF8p1Ua9r1BWFMRWgrnaSmcZyUkTCg2Z5I1oKVwnmy0zeaRiIQkTMisQS2F85hpm83DqKVwnuXImEhEQpJicybj3se53vlvdJWlMmZ++bsqBEvDFPGzGzGyNEwRP7sRI0vDFPGzGxHmPv6STEYm76O7ex9G5mQyeeXiOYT39zxPNmSWUVdvQTc3eAdhZPI+uspSGcHSMEX87EaMLA1TxM9uxMjSMEX87EayVVdvQad9EEfXNpuHUUvhPCshs4y5wTtUdefxP3n8wFdA9xSCpWGKVJaGKVJZGqbQffkMi6q68zDV/R+EL5+ZJ9UrF88hvL/neVZKJkuXh1V0zz65jwt9HyE8Xe1GeOPPfyJXb//tHxhdHlbRPfvkPi70fYTwdLWbbIX8H5ALmSx9OH0Xow+n72LUq13nYX04fRejD6fv8qjJrJKdrjpyNXTrBg8j5P+AhyWTpcuXejG6fKkXo17tOg/r8qVejC5f6iVXM59fIBcyq2Snq45cDd26wWqKNlkx8gXHWI5MluInT2D07ckTGPVq13lY8ZMnMPr25Akymfn8Aka+4Bi5kslC/OZJMrH85g/sdNWRq6FbN9DFb54kkznPSxhFm6wY+YJjrIRMCsXmTGIwMnkfGvYhVJbKmMujV7vOw5jzvEQufMExcqHYnEkWJCIhCQOZJYrNmWTJlfPvsWvvqwh19RZ0c4N3SGenq45cDd26wcjkfSpLZR6Fttk8dFfOv8euva+i2JxJFiQiIYkFMgZXzr/HwPAYA8Nj6OYG76AbmbyPrrJUxqhXu85K1NVbmBu8g66qO49MWgrnWU7bbB66bVvsCEfe6mDbFjt//UsTu/a+ik4mgzltFKO6egu6ucE7rIa5wTukin/RSKqrLe/wYl8+mbTN5qHbtsWOmSNvdWAkk8GN0ft8z2ic1XZj9D4/MHAeXYdvhqZmKy/25SO0zeaRybYtdtLZ89td2Ksr2LV3AJ3Mj1iHb4amZiu6+BeNpLra8g4v9uWzbYsdM5s2V1FqVUhHJoOXx/PJ1tCtG6zEy+P5mOnwzdDUbOV7Bs6j6/DN0NRsxcymzVUIpVaF5cisgvDlU6yU4+nfk6rDN0Olso6rn8X4v3x0Hb4ZmpqtGG3aXIWu1KqQLZkU9uoKhLbWFoSLl66QzuNlGxHeOa2xUtu22DH61+AAb048BhOY6vDN0NRsxUypVSEde3UFZmQMjh3vRDh6+AD26gqM7NUVGA0Mj2E0OZNgJTZtrsJo0+YqzAROvU+Hb4ZKZR1XP4uRqtSqYMZeXYHu2PFOUsmYOHa8E+Ho4QPYqysQBobHyKTUqvCovTnxGEyQFXt1BbpjxztJR2KJYnMmWbLDvhWjo4cPoBsYHiOdyZkERqVWhUfBXl2BmYHhMezVFeiOHe/E6NpAP7pEJCSxQGKJYnMmSbHDvhWjo4cPsBYcO96J0bWBflIlIiGJBRIpFJszSYod9q2sRdcG+kmViIQkDCTSUGzOJCl22LeyFlwb6CdVIhKSMCGxDMXmTLKGJSIhiQwksqTYnEnWkEQkJPGz5f0XgO4r0LaQ3coAAAAASUVORK5CYII=" alt="">Factory income <b id="output"></b></div>
@@ -675,7 +679,7 @@ dialog::backdrop{overflow:hidden}
    <button id="housing">Build or upgrade a house +10</button>
   </section>
   <section>
-   <h3>Minerals <small>(+ production every 5s)</small></h3>
+   <h3>Minerals <small id="mineRate">(+ production every 5s)</small></h3>
    <div class="ores"><span>Amber<b id="amber"></b></span><span>Sapphire<b id="sapphire"></b></span><span>Ruby<b id="ruby"></b></span></div>
    <p>Check the mineral next to the country name. Build mines in your territory or trade in Diplomacy.</p>
   </section>
@@ -1211,6 +1215,18 @@ const marshalSkills={
  silas:{text:'Sailing time drops to 3 seconds · Naval power +20',voyage:3,sea:20}
 };
 
+const pmSkills={
+ arin:{name:'Arin',title:'Founding grant',text:'Start with 750 extra treasury',funds:750},
+ selene:{name:'Selene',title:'Industry',text:'Each factory level earns 3 more per second',factory:3},
+ idris:{name:'Idris',title:'Prospecting',text:'Mines produce every 4s instead of 5s',cycle:4},
+ maeve:{name:'Maeve',title:'Discovery',text:'Labs earn research points 20% faster',research:1.2},
+ lio:{name:'Lio',title:'Public works',text:'Building upgrades cost 10% less',upgrade:0.9},
+ nia:{name:'Nia',title:'New homes',text:'Each house level adds 100 extra civilians',housing:100},
+ oren:{name:'Oren',title:'Revenue',text:'Civilian income increases by 10%',tax:1.1},
+ leila:{name:'Leila',title:'Public trust',text:'Each house level restores 5 extra approval',approval:5},
+ ellis:{name:'Ellis',title:'Settlement',text:'Each capture adds 100 extra civilians',growth:100}
+};
+
 </script>
 <script>
 'use strict';
@@ -1239,7 +1255,7 @@ function buildCost(id){
  for(const items of sites.values())for(const b of items)if(b.id===id)n++;
  return prices[id]*n;
 }
-const upgradeCost=b=>prices[b.id]*b.level;
+const upgradeCost=b=>Math.round(prices[b.id]*b.level*(policy.upgrade||1));
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
@@ -1348,7 +1364,10 @@ function selectDesign(id){
  el('model').src=src;
  text('sector',category);
  text('buildingName',name+(existing?' · LV '+existing.level:''));
- text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 per 5s per level':desc);
+ text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 per '+mineCycle()+'s per level':desc);
+ if(id==='house')text('purpose','Adds '+houseGrowth()+' civilians and '+houseApproval()+' approval points per level.');
+ if(id==='factory')text('purpose','Earns '+factoryIncome({factory:1})+'/s per level. Each new factory costs 750 more.');
+ if(id==='lab'&&policy.research)text('purpose','One lab earns 1.2 RP per minute. Four labs earn 2.4 per minute.');
  text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
  text('construct',site?'Place '+name+' · '+formatCount(buildCost(id)):'Choose province');
  el('placeMove').hidden=!existing;
@@ -1556,6 +1575,9 @@ function drawBuildings(ctx){
 </script>
 <script>
 'use strict';
+let policy=pmSkills.arin;
+const mineCycle=()=>policy.cycle||5;
+const houseGrowth=()=>250+(policy.housing||0),houseApproval=()=>10+(policy.approval||0);
 const capitalPopulation=5000,provincePopulation=500;
 let civilians=0,treasury=0,approval=80,training,incomeClock,lastIncome;
 const formatCount=n=>n.toLocaleString('en-US');
@@ -1586,12 +1608,16 @@ function industry(){
  }
  return levels;
 }
-function addHousing(){civilians+=250;changeApproval(10)}
-const taxIncome=()=>Math.floor(civilians/100);
-const factoryIncome=levels=>15*levels.factory;
+function addHousing(){civilians+=houseGrowth();changeApproval(houseApproval())}
+const taxIncome=()=>Math.floor(civilians*(policy.tax||1)/100);
+const factoryIncome=levels=>(15+(policy.factory||0))*levels.factory;
 const income=(levels=industry())=>protesting()?0:taxIncome()+factoryIncome(levels);
 const economyPanel=el('economyPanel');
 el('openEconomy').onclick=()=>{
+ text('pmPolicy',policy.name+' · '+policy.title);
+ text('pmEffect',policy.text);
+ text('housing','Build or upgrade a house +'+houseApproval());
+ text('mineRate','(+ production every '+mineCycle()+'s)');
  hideLists();economyPanel.showModal();updateEconomy();
 };
 el('closeEconomy').onclick=()=>economyPanel.close();
@@ -1634,8 +1660,8 @@ function collectIncome(ticks){
  treasury+=paid*income(levels);
  for(const key of oreKeys){
   const work=mineWork[key]+ticks*levels[key];
-  inventory[key]+=Math.floor(work/5);
-  mineWork[key]=work%5;
+  inventory[key]+=Math.floor(work/mineCycle());
+  mineWork[key]=work%mineCycle();
  }
 }
 function settleIncome(){
@@ -1659,9 +1685,9 @@ function settleIncome(){
 function settleProvince(){
  if(owned.size===1){
   lastIncome=performance.now();incomeClock=setInterval(settleIncome,250);
-  civilians=capitalPopulation;treasury=1500;
+  civilians=capitalPopulation;treasury=1500+(policy.funds||0);
  }else{
-  settleIncome();civilians+=provincePopulation;
+  settleIncome();civilians+=provincePopulation+(policy.growth||0);
  }
 }
 function clearEconomy(){
@@ -2156,14 +2182,15 @@ function updateBadge(){
  text('rpBadge',formatCount(researchPoints));
  el('research').setAttribute('aria-label','Research and production · '+researchPoints+' RP');
 }
+const researchRate=()=>Math.sqrt(labCount)*(policy.research||1);
 function remaining(points){
- const seconds=Math.ceil((points-progress)*60/Math.sqrt(labCount));
+ const seconds=Math.ceil((points-progress)*60/researchRate());
  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
 // Settle the elapsed time at the previous rate before adding a new lab.
 function accrueResearch(now,added=false){
  if(!labCount&&!added)return;
- progress+=(now-measuredAt)*Math.sqrt(labCount)/60000;
+ progress+=(now-measuredAt)*researchRate()/60000;
  measuredAt=now;
  const earned=Math.floor(progress);
  researchPoints+=earned;progress-=earned;
@@ -3005,6 +3032,7 @@ function connect(){
   if(typeof name!=='string'||typeof face!=='string')return;
   if(!face.startsWith('data:image/png;base64,')&&!face.startsWith(new URL('../sheets/',document.baseURI).href))return;
   const data=e.data;
+  if(!capital&&typeof data.pm==='string'&&Object.hasOwn(pmSkills,data.pm))policy=pmSkills[data.pm];
   if(!capital&&Object.hasOwn(marshalSkills,data.marshal)&&typeof data.marshalName==='string'&&typeof data.marshalFace==='string'&&
      (data.marshalFace.startsWith('data:image/png;base64,')||data.marshalFace.startsWith(new URL('../sheets/',document.baseURI).href))){
    commander=data.marshal;commanderName=data.marshalName.slice(0,24);

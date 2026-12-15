@@ -177,7 +177,8 @@ function character(index){
    const i=list[worn]?.character===a.character?Number(worn):a.index;
    return '<button class="person '+(base===a.index?'selected':'')+'" data-act="view:'+i+'" aria-label="'+a.name+'" aria-pressed="'+(base===a.index)+'">'+head(i)+'<b>'+a.name+'</b>'+(st[category]-st[category]%6===a.index?'<i>'+sym('check')+'</i>':'')+'</button>'
  }).join('');
- const ability=category==='marshal'?'<p class="skillPreview">Barracks Lv. 5 · '+marshalSkills[s.character].text+'</p>':'';
+ const ability=category==='marshal'?'<p class="skillPreview">Barracks Lv. 5 · '+marshalSkills[s.character].text+'</p>':
+  '<p class="skillPreview"><b>Passive · '+pmSkills[s.character].title+'</b><br>'+pmSkills[s.character].text+' · From the start</p>';
  const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'Default outfit')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="Locked"></em>')+'</div>'+a.rarity+'</button>').join('');
  const op=has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('draw','Skin Draw','gold');
  show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small>Skins '+st.owned.length+' / 90</small>')
@@ -279,7 +280,7 @@ function help(){
  ['task','Research and sail','Earn research points from labs. Mine or trade for minerals. Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
  ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
  ['trophy','Control 1% of all provinces','Keep expanding after reaching the goal or return to the lobby to save your stats.'],
- ['team','Change characters','Tap the PM or marshal to choose a character and skin. Legendary and Mythic cards let you change the background.'],
+ ['team','Change characters','The PM’s passive starts with your capital. Tap a leader to change characters or skins. Legendary and Mythic cards let you change the background.'],
  ['market','Skin Market','Try a fixed-price sale or a one-for-one swap. Switch demo players in the market to try both sides. Demo skins and balances stay separate from the game.'],
  ['chest','Collect skins','Earn tickets from missions or trade coins for them. Skins are cosmetic. Get free demo tickets in Settings.']
  ].map(([pic,name,line])=>'<div class="entry">'+icon(pic)+'<div><strong>'+name+'</strong><p>'+line+'</p></div></div>').join(''))
@@ -308,7 +309,7 @@ window.addEventListener('message',e=>{
  if(!match||e.source!==match.contentWindow)return;
  if(e.data?.type==='lobby-ready'){
   match.contentWindow.postMessage({type:'lobby-init',mode:st.mode,difficulty:st.difficulty,name:playerName(),face:media.sheets[st.player].src,
-   marshal:list[st.marshal].character,marshalName:list[st.marshal].name,marshalFace:media.sheets[st.marshal].src},'*');
+   pm:list[st.player].character,marshal:list[st.marshal].character,marshalName:list[st.marshal].name,marshalFace:media.sheets[st.marshal].src},'*');
  }else if(e.data?.type==='lobby-result'){
   const message=e.data.round&&record(e.data.round);
   if(!e.data.exit)return;

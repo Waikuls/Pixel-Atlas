@@ -419,15 +419,43 @@ async function deployment(p){
  assert(await p.evaluate(()=>missions.size===1&&troops===600&&!forceSize(0)&&forceSize(last.id)===600));
  await p.click('#restart');await p.click('#yes');
  assert(await p.evaluate(()=>!garrisons.size&&forceSize(0)===1000&&el('organize').hidden));
+ await checkPM(p);
  console.log('station, transfer, recall and deployment tests OK');
 }
+async function checkPM(p){
+ const result=await p.evaluate(()=>{
+  const values=[];
+  for(const [id,pm] of Object.entries(pmSkills)){
+   policy=pm;
+   switch(id){
+    case 'arin': choose(all[0]);capture();values.push(treasury);break;
+    case 'selene':values.push(factoryIncome({factory:1}));break;
+    case 'idris':values.push(mineCycle());break;
+    case 'maeve':labCount=4;values.push(researchRate());break;
+    case 'lio':values.push(upgradeCost({id:'camp',level:2}));break;
+    case 'nia':addHousing();values.push(civilians);break;
+    case 'oren':values.push(taxIncome());break;
+    case 'leila':approval=60;addHousing();values.push(approval);break;
+    case 'ellis':claim(all[1]);values.push(civilians);break;
+   }
+  }
+  return values;
+ });
+ assert.deepEqual(result,[2250,18,4,2.4,900,5350,58,75,6200]);
+}
 async function embedded(p,snap){
+ await p.evaluate(()=>character(72));
+ assert.match(await p.textContent('.skillPreview'),/Discovery/);
+ await p.click('[data-act="wear:72"]');
  await p.evaluate(()=>character(48));await p.click('[data-act="wear:48"]');
  await p.click('#start');const f=await (await p.waitForSelector('#match')).contentFrame();
  await f.waitForFunction(()=>typeof commander!=='undefined'&&commander==='silas');
  await f.locator('#search').fill('Chiang Mai');
  await f.locator('#results button').first().click();await p.waitForTimeout(500);
  await f.locator('#confirm').click();
+ await f.click('#openEconomy');
+ assert.equal(await f.textContent('#pmPolicy'),'Maeve · Discovery');
+ await f.click('#closeEconomy');
  await f.click('#strength');await f.click('#construct');await f.click('#placeCenter');
  await f.evaluate(()=>{lastIncome-=120000;settleIncome()});
  for(let i=0;i<3;i++)await f.click('#upgradeCamp');
