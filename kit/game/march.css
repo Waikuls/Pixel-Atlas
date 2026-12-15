@@ -37,3 +37,5 @@
 }
 @media(max-width:370px){.actions button,#cancel{font-size:12px;padding:0 5px;gap:4px}}
 @media(max-height:500px){#operations{right:62px;top:7px;max-height:75px}}
+#operations button.tracked{border-color:#88e6d5;box-shadow:inset 3px 0 #88e6d5}
+#operations button.tracked i{background:#88e6d5}

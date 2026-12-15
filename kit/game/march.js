@@ -60,7 +60,11 @@ function dispatch(to,sent){
  if(sea)tech.ships--;
  if(tech.tanks)tech.tanks--;
  missions.set(to.id,m);
- card.onclick=()=>follow(m);
+ card.onclick=()=>{
+  if(m.route&&!m.arrived)trackedShip=m;
+  follow(m)
+ };
+ if(route)trackedShip=m;
  el('operations').prepend(card);
  follow(m);
  requestMarchFrame();
@@ -71,7 +75,7 @@ function requestMarchFrame(){
 }
 function clearMissions(){
  cancelAnimationFrame(marchFrame);marchFrame=null;
- missions.clear();el('operations').replaceChildren();
+ trackedShip=null;missions.clear();el('operations').replaceChildren();
  units.clearRect(0,0,army.width,army.height);
 }
 // Include orders completed by the deadline even when animation frames were suspended.
@@ -102,6 +106,7 @@ function tickMarch(now){
  units.clearRect(0,0,cam.vw,cam.vh);
  units.imageSmoothingEnabled=false;
  const freightActive=infrastructure.drawParcels(units,now);
+ drawFleet(now);
  for(const m of missions.values()){
   const {to,from,card,start,duration,sailingTime}=m;
   const elapsed=Math.max(0,now-start),progress=elapsed/duration;
@@ -123,7 +128,7 @@ function tickMarch(now){
   const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+formatCount(m.remaining)+(m.remaining===1?' troop':' troops');
   if(card.children[3].textContent!==status)card.children[3].textContent=status;
   card.lastChild.style.transform='scaleX('+progress+')';
-  if(sailing){sail(m,elapsed);continue}
+  if(sailing)continue;
   const shore=m.route?.at(-1);
   if(shore&&!m.arrived){
    m.arrived=true;card.firstChild.src=iconBank.trooper;

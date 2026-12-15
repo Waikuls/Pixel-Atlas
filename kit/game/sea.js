@@ -44,20 +44,87 @@ art('vessel',(r,p)=>{
  r('a4ecff',3,26,24);r('78ddf3',9,28,15);
 });
 const vessel=new Image();vessel.src=iconBank.vessel;
-function sail(m,elapsed){
- const route=m.route;
- const index=Math.floor((route.length-1)*(still.matches?.5:elapsed/m.sailingTime));
- const p=route[index],q=cam.worldToScreen(p.x,p.y);
+let trackedShip=null;
+// Round each corner between the midpoints of its two water edges. The
+// quadratic stays inside the same water tile, even along a narrow coast.
+function seaTrack(route){
+ const points=[route[0]];
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],b=route[i];
+  points.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
+ }
+ points.push(route.at(-1));
+ const path=new Path2D();
+ path.moveTo(points[0].x,points[0].y);
+ route.forEach((p,i)=>path.quadraticCurveTo(p.x,p.y,points[i+1].x,points[i+1].y));
+ return {path,points}
+}
+function shipPosition(m,now){
+ const t=still.matches ? .5 : limit((now-m.start)/m.sailingTime,0,1);
+ const route=m.route,points=m.track.points;
+ const step=t*route.length,i=Math.min(Math.floor(step),route.length-1),f=step-i;
+ const a=points[i],b=route[i],c=points[i+1];
+ const blend=(x,y,z)=>(1-f)**2*x+2*(1-f)*f*y+f*f*z;
+ const pos=cam.worldToScreen(blend(a.x,b.x,c.x),blend(a.y,b.y,c.y));
+ return {...pos,angle:Math.atan2(c.y-a.y,c.x-a.x),count:1}
+}
+function drawCourse(m){
  units.save();
  units.translate(cam.left,cam.top);units.scale(cam.scale,cam.scale);
- units.beginPath();
- for(const pos of route)units.lineTo(pos.x,pos.y);
- units.strokeStyle='#102b49';units.lineWidth=4/cam.scale;units.stroke();
- units.setLineDash([6/cam.scale,5/cam.scale]);units.strokeStyle='#99efff';units.lineWidth=2/cam.scale;units.stroke();
+ units.lineCap='round';
+ units.lineWidth=4/cam.scale;units.strokeStyle='#15486b55';units.stroke(m.track.path);
+ units.lineWidth=1.65/cam.scale;units.strokeStyle='#a9f6e7e0';units.stroke(m.track.path);
  units.restore();
- units.save();units.translate(Math.round(q.x),Math.round(q.y)+(still.matches?0:Math.round(Math.sin(elapsed/230)*2)));
- const next=route[Math.min(route.length-1,index+8)];
- units.scale(next.x<p.x?-1:1,1);
- units.drawImage(vessel,-24,-35,48,48);
+ const end=m.route.at(-1),p=cam.worldToScreen(end.x,end.y);
+ units.beginPath();units.arc(p.x,p.y,4,0,Math.PI*2);
+ units.fillStyle='#ffdc81';units.fill();
+ units.lineWidth=1.7;units.strokeStyle='#143e59';units.stroke()
+}
+function drawShip({x,y,angle,count},active,now){
+ const side=active?48:34;
+ units.save();
+ units.translate(Math.round(x),Math.round(y));
+ units.save();
+ units.rotate(angle);
+ const wake=units.createLinearGradient(-side,0,0,0);
+ wake.addColorStop(0,'#bcffff00');wake.addColorStop(1,'#d1ffffbf');
+ units.fillStyle=wake;
+ units.beginPath();units.moveTo(-side,-7);units.lineTo(0,0);units.lineTo(-side,7);units.fill();
  units.restore();
+ units.save();
+ if(Math.cos(angle)<-0.01)units.scale(-1,1);
+ const bob=still.matches?0:Math.round(Math.sin(now/240)*1.5);
+ units.drawImage(vessel,-side/2,Math.round(-side*.73)+bob,side,side);
+ units.restore();
+ if(count>1){
+  const label='×'+count;
+  units.font='bold 12px monospace';
+  const w=units.measureText(label).width+8;
+  units.fillStyle='#10263b';units.fillRect(6,-side*.68,w,16);
+  units.fillStyle='#fff1b8';units.textAlign='left';units.textBaseline='middle';
+  units.fillText(label,10,-side*.68+8)
+ }
+ units.restore()
+}
+function drawFleet(now){
+ const sailing=[];
+ for(const m of missions.values()){
+  if(m.route&&now-m.start<m.sailingTime)sailing.push(m);
+  else if(m.route&&!m.arrived)m.card.classList.remove('tracked')
+ }
+ if(!sailing.length){trackedShip=null;return}
+ // Reserve the tracked position first when ships overlap.
+ if(!sailing.includes(trackedShip))trackedShip=sailing.at(-1);
+ const index=sailing.indexOf(trackedShip);
+ [sailing[0],sailing[index]]=[trackedShip,sailing[0]];
+ const markers=[];
+ for(const m of sailing){
+  m.card.classList.toggle('tracked',m===trackedShip);
+  m.track??=seaTrack(m.route);
+  const p=shipPosition(m,now);
+  const group=markers.find(q=>Math.abs(p.x-q.x)<34&&Math.abs(p.y-q.y)<30);
+  if(group)group.count++;else markers.push(p)
+ }
+ drawCourse(trackedShip);
+ for(let i=markers.length-1;i>=0;i--)drawShip(markers[i],i===0,now)
 }
