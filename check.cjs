@@ -2,7 +2,7 @@ const go=require('./go.cjs'),assert=require('node:assert/strict');
 async function search(p,s){
  await p.fill('#search',s);
  await p.locator('#results button').first().click();
- await p.waitForTimeout(460);
+ await p.waitForFunction(()=>!trip);
 }
 // Backdate later orders so only the first march needs a real-time wait.
 async function finishMissions(p){
@@ -35,15 +35,15 @@ async function test(p,snap){
  assert.equal(await p.locator('#catalog button').count(),9);
  assert(await p.evaluate(()=>Object.values(sprites).every(img=>img.naturalWidth===64&&img.naturalHeight===56)));
  await p.keyboard.press('Escape');
- await search(p,'ไทย');
+ await search(p,'Thailand');
  assert.deepEqual(await layers(),{borders:true,owned:false});
  assert.equal(await p.locator('#results button').count(),70);
- await p.locator('#results button:has-text("เชียงใหม่")').first().click();
+ await p.locator('#results button:has-text("Chiang Mai")').first().click();
  await p.waitForTimeout(500);
  await p.click('#confirm');
  assert.equal(await p.textContent('#owned'),'1');
  const adjacent=await p.evaluate(()=>[...front].map(i=>regions[i].n));
- assert(adjacent.includes('Shan State')&&adjacent.includes('ลำพูน')&&!adjacent.includes('กรุงเทพมหานคร'));
+ assert(adjacent.includes('Shan State')&&adjacent.includes('Lamphun')&&!adjacent.includes('Bangkok'));
  async function mapClick(name){
   const at=await p.evaluate(n=>{
    const r=all.find(v=>v.n===n);
@@ -93,7 +93,7 @@ async function test(p,snap){
  await p.click('#ally');await p.waitForFunction(()=>rivals.at(-1).ally);
  await p.click('#closeDiplomacy');
  await p.evaluate(()=>focusOn(capital));await p.waitForFunction(()=>!trip);
- await mapClick('ลำพูน');
+ await mapClick('Lamphun');
  assert.equal(await p.textContent('#troops'),'800');
  const march=await p.evaluate(()=>{
   const m=[...missions.values()][0];
@@ -104,16 +104,16 @@ async function test(p,snap){
    larger:large.km>m.to.km&&captureTime(large)>m.duration,
    pending:owned.size===1&&!owned.has(m.to.id)&&m.duration===captureTime(m.to)};
  });
- assert.equal(march.from,'เชียงใหม่');assert.equal(march.to,'ลำพูน');
+ assert.equal(march.from,'Chiang Mai');assert.equal(march.to,'Lamphun');
  assert(march.single&&march.larger&&march.pending&&march.duration>0);
  await p.waitForFunction(()=>missions.size===0,null,{timeout:12000});
  assert(await p.evaluate(({start,duration})=>performance.now()-start>=duration,march));
  assert.equal(await p.textContent('#owned'),'2');
  assert.equal(await p.textContent('#troops'),'800');
- await search(p,'ลำปาง');await p.click('#confirm');await finishMissions(p);
+ await search(p,'Lampang');await p.click('#confirm');await finishMissions(p);
  await p.mouse.move(0,0);
  await p.click('#near');
- await p.click('#frontier button:has-text("เชียงราย")');
+ await p.click('#frontier button:has-text("Chiang Rai")');
  await p.waitForTimeout(390);
  await p.click('#confirm');
  await finishMissions(p);
@@ -122,23 +122,23 @@ async function test(p,snap){
  await p.click('#world');
  await p.waitForFunction(()=>!trip);
  assert.deepEqual(await layers(),{borders:false,owned:true});
- await search(p,'สมุทรปราการ');
- assert.equal(await p.textContent('#title'),'กรุงเทพมหานคร');
- assert((await p.textContent('#detail')).includes('สมุทรปราการ'));
+ await search(p,'Samut Prakan');
+ assert.equal(await p.textContent('#title'),'Bangkok');
+ assert((await p.textContent('#detail')).includes('Samut Prakan'));
  assert.equal(await p.isVisible('#confirm'),false);
  assert.equal(await p.textContent('#owned'),'4');
  await search(p,'Shan State');
  await p.click('#confirm');
- await search(p,'แพร่');await p.click('#confirm');
+ await search(p,'Phrae');await p.click('#confirm');
  assert.deepEqual(await p.evaluate(()=>[missions.size,owned.size]),[2,4]);
  assert.equal(await p.textContent('#troops'),'0');
  await finishMissions(p);
  assert.equal(await p.textContent('#owned'),'6');
- await search(p,'พะเยา');
+ await search(p,'Phayao');
  assert(await p.isDisabled('#confirm'));
  assert.equal(await p.evaluate(()=>{capture();return owned.size}),6);
  await p.click('#strength');
- assert.equal(await p.textContent('#buildingName'),'ค่ายทหาร');
+ assert.equal(await p.textContent('#buildingName'),'Barracks');
  await p.click('#construct');
  await p.click('#placeCenter');
  const before=await p.evaluate(()=>[civilians,treasury,income()]);
@@ -153,7 +153,7 @@ async function test(p,snap){
  assert.equal(await p.textContent('#troops'),'300');
  await finishMissions(p);
  assert.equal(await p.textContent('#owned'),'7');
- await search(p,'น่าน');await p.click('#confirm');
+ await search(p,'Nan');await p.click('#confirm');
  assert.equal(await p.evaluate(()=>missions.size),1);
  await p.click('#restart');await p.click('#yes');
  assert(await p.evaluate(()=>!missions.size&&!owned.size&&!sites.size&&troops===startingTroops));
@@ -161,20 +161,20 @@ async function test(p,snap){
  assert(await p.evaluate(()=>[...front].some(i=>regions[i].n==='Nevada')));
  await p.click('#restart');await p.click('#yes');
  await search(p,'Hokkaido');
- assert((await p.textContent('#detail')).includes('ไม่มีเขต'));
+ assert((await p.textContent('#detail')).includes('No land borders'));
  await p.click('#confirm');
  assert.equal(await p.textContent('#owned'),'1');assert.equal(await p.isVisible('#near'),false);
  await p.click('#restart');await p.click('#yes');
  await p.setViewportSize({width:375,height:740}); await snap('initialphone');
- await search(p,'เชียงใหม่');await p.click('#confirm');await p.click('#near');
- await p.click('#frontier button:has-text("ลำพูน")');await p.waitForTimeout(450);await p.click('#confirm');
+ await search(p,'Chiang Mai');await p.click('#confirm');await p.click('#near');
+ await p.click('#frontier button:has-text("Lamphun")');await p.waitForTimeout(450);await p.click('#confirm');
  await finishMissions(p);
  assert.equal(await p.textContent('#owned'),'2');
  console.log('map tests OK',stats);
 }
 async function development(p){
  await p.clock.install();
- await search(p,'สุราษฎร์ธานี');await p.click('#confirm');
+ await search(p,'Surat Thani');await p.click('#confirm');
  assert.deepEqual(await p.evaluate(()=>[civilians,income(),tech.ships]),[5000,50,0]);
  assert(await p.evaluate(()=>all.filter(r=>r.port).every(r=>!cam.land[r.port])));
  const build=async id=>{
@@ -228,9 +228,9 @@ async function development(p){
  await p.click('#war');await p.click('#warConfirm');
  assert(await p.evaluate(()=>approval===60&&rivals.some(r=>r.war)&&['ally','trade','exportGoods','war'].every(k=>el(k).disabled)));
  await p.click('#closeDiplomacy');
- assert.match(await p.textContent('#headline'),/ไทย ประกาศสงครามกับ/);
+ assert.match(await p.textContent('#headline'),/Thailand declared war on/);
  await p.click('#newsBar');assert.equal(await p.locator('#headlines li').count(),3);
- assert.deepEqual(await p.locator('#headlines b').allTextContents(),['สงคราม','การค้า','ตั้งเมือง']);
+ assert.deepEqual(await p.locator('#headlines b').allTextContents(),['War','Trade','Settlement']);
  assert(await p.evaluate(()=>[...el('headlines').querySelectorAll('img')].every(img=>img.naturalWidth)));
  await p.click('#closeNews');
  await p.click('#research');
@@ -272,7 +272,7 @@ async function development(p){
  await p.click('#research');
  for(const id of ['armor','tank','nuclear','shipyard'])await run(id);
  assert.deepEqual(await p.evaluate(()=>[tech.equipped,tech.tanks,tech.stockpile,tech.ships,attackPower()]),[1,1,1,1,165]);
- assert.match(await p.textContent('#projects'),/สวมเสื้อเกราะแล้ว/);
+ assert.match(await p.textContent('#projects'),/Vest equipped/);
  await p.click('#closeLab');
  await p.click('#strength');
  for(let i=0;i<3;i++)await p.click('#upgradeCamp');
@@ -281,8 +281,8 @@ async function development(p){
  assert(await p.isDisabled('#upgradeCamp'));
  assert.equal(await p.evaluate(()=>attackPower()),175);
  await p.click('#closeBuild');
- assert(await p.evaluate(()=>!canTake(all.find(r=>r.n==='เชียงใหม่'))));
- assert.match(await p.textContent('#confirm'),/ส่งเรือ/);
+ assert(await p.evaluate(()=>!canTake(all.find(r=>r.n==='Chiang Mai'))));
+ assert.match(await p.textContent('#confirm'),/Send ship/);
  await p.click('#confirm');await p.waitForFunction(()=>!trip);
  assert(await p.evaluate(()=>{
   const [m]=missions.values();
@@ -322,7 +322,7 @@ async function development(p){
   await p.locator('#delegations button').nth(i).click();await p.click('#war');await p.click('#warConfirm');
  }
  await p.click('#closeDiplomacy');
- assert.match(await p.textContent('#headline'),/ประท้วง/);
+ assert.match(await p.textContent('#headline'),/protests/);
  const frozen=await p.evaluate(()=>treasury);
  await p.clock.fastForward(30000);
  assert.deepEqual(await p.evaluate(()=>[approval,income(),treasury,researchPoints]),[20,0,frozen,2]);
@@ -345,7 +345,7 @@ async function embedded(p,snap){
  await p.evaluate(()=>character(48));await p.click('[data-act="wear:48"]');
  await p.click('#start');const f=await (await p.waitForSelector('#match')).contentFrame();
  await f.waitForFunction(()=>typeof commander!=='undefined'&&commander==='silas');
- await f.locator('#search').fill('เชียงใหม่');
+ await f.locator('#search').fill('Chiang Mai');
  await f.locator('#results button').first().click();await p.waitForTimeout(500);
  await f.locator('#confirm').click();
  await f.click('#strength');await f.click('#construct');await f.click('#placeCenter');
@@ -359,7 +359,7 @@ async function embedded(p,snap){
  });
  assert.deepEqual(await f.evaluate(()=>[voyageTime(),attackPower(true),attackPower(),sites.get(capital.id)[0].level]),[3000,120,100,5]);
  await f.click('#closeBuild');await f.locator('#near').click();
- await f.locator('#frontier button:has-text("ลำพูน")').click();
+ await f.locator('#frontier button:has-text("Lamphun")').click();
  await p.waitForTimeout(500);await f.locator('#confirm').click();
  await finishMissions(f);
  await p.waitForTimeout(2200);

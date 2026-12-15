@@ -14,10 +14,10 @@ const support=window.MediaRecorder&&canvas.captureStream;
 const msg=s=>el('hint').textContent=s;
 function update(){
  el('play').innerHTML='<svg viewBox="0 0 16 16"><path d="'+(playing?'M2 1h4v14H2zM10 1h4v14h-4z':'M3 1h2v2h3v2h3v2h3v2h-3v2H8v2H5v2H3z')+'"/></svg>';
- el('play').setAttribute('aria-label',playing?'พักการเล่น':'เล่น');
+ el('play').setAttribute('aria-label',playing?'Pause':'Play');
  el('loop').setAttribute('aria-pressed',String(repeat));
  el('record').disabled=!buffer||!support||loading;
- el('record').querySelector('span').textContent=record?'หยุดและบันทึก':'บันทึกวิดีโอพร้อมเสียง';
+ el('record').querySelector('span').textContent=record?'Stop and save':'Record video with audio';
  el('remove').hidden=!buffer;
  for(const x of document.querySelectorAll('button:not(#record),input,textarea'))x.disabled=!!record||loading;
  for(const b of document.querySelectorAll('[data-bg],[data-mood],#cast button'))b.setAttribute('aria-pressed',String(b.classList.contains('on')));
@@ -40,8 +40,8 @@ function choose(i){
  el("groups").hidden=category!=="civilian";
  if(category==="civilian")recent[group]=i;
  el("cast").classList.toggle("nine",category==="marshal"||category==="player");
- el("nameLabel").textContent=category==="player"?"ชื่อผู้เล่น":"ชื่อในกรอบ";
- el("castLabel").textContent=category==="player"?"เลือกตัวผู้เล่น":"เลือกตัวละคร";
+ el("nameLabel").textContent=category==="player"?"Player name":"Display name";
+ el("castLabel").textContent=category==="player"?"Choose player":"Characters";
  for(const b of el("categories").children)b.setAttribute("aria-pressed",b.dataset.category===category);
  [...el("groups").children].forEach((button,k)=>button.setAttribute("aria-pressed",k===group));
  id=i;
@@ -79,7 +79,7 @@ function play(from=position){
  silence();if(from>=duration())from=0;
  position=from;playing=true;
  if(buffer){
-  audio.resume().catch(()=>msg('กดเล่นอีกครั้งเพื่อเปิดเสียง'));
+  audio.resume().catch(()=>msg('Press Play again to enable sound.'));
   source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
   if(record)source.connect(record.destination);
   baseline=clock();source.onended=finished;source.start(0,from);
@@ -100,7 +100,7 @@ function tick(){
 }
 async function useFile(file){
  if(!file||record||loading)return;
- const wasPlaying=playing;pause();loading=true;update();msg('กำลังวิเคราะห์เสียงในเครื่อง…');
+ const wasPlaying=playing;pause();loading=true;update();msg('Analyzing audio locally…');
  try{
   if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
   await audio.resume();
@@ -108,17 +108,17 @@ async function useFile(file){
   if(!decoded.length)throw Error();
   const cues=analyze(decoded);
   buffer=decoded;cue=cues;position=0;repeat=false;
-  el('filename').textContent=file.name;el('format').textContent=fmt(decoded.duration)+' · เลือกไฟล์ใหม่';
-  msg(support?'กดบันทึกเพื่อเล่นและเก็บคลิปตั้งแต่ต้น':'เบราว์เซอร์นี้แสดงตัวอย่างได้ แต่บันทึกวิดีโอไม่ได้');
+  el('filename').textContent=file.name;el('format').textContent=fmt(decoded.duration)+' · Choose another file';
+  msg(support?'Press Record to capture the clip from the start.':'This browser supports previews only. Recording is unavailable.');
   play();
  }catch(e){
-  msg('เปิดไฟล์ไม่ได้ ลองใช้ไฟล์เสียง MP3 หรือ WAV');if(wasPlaying)play();
+  msg('Could not open the file. Try an MP3 or WAV.');if(wasPlaying)play();
  }finally{loading=false;el('file').value='';update()}
 }
 function resetAudio(){
  pause();buffer=cue=null;position=0;repeat=true;
- el('filename').textContent='เลือกหรือลากไฟล์เสียงมาวาง';el('format').textContent='MP3 · WAV · M4A';
- msg('ตัวอย่างไม่มีเสียง • ใส่เสียง AI เพื่อขยับปากตามเสียง');play();
+ el('filename').textContent='Choose or drop an audio file';el('format').textContent='MP3 · WAV · M4A';
+ msg('Silent preview. Add a voice clip to sync lip movement.');play();
 }
 function finishVideo(){
  const run=record;
@@ -145,15 +145,15 @@ function video(){
   r.onerror=()=>{failed=true;finishVideo()};
   r.onstop=()=>{
    stream.getTracks().forEach(t=>t.stop());record=null;
-   if(failed||!parts.length){msg('บันทึกไม่ได้ ลองเปิดใน Chrome');update();return}
+   if(failed||!parts.length){msg('Recording failed. Try Chrome.');update();return}
    const a=document.createElement('a');a.download=characters[id].id+'-'+mode+(mime.startsWith('video/mp4')?'.mp4':'.webm');
    a.href=URL.createObjectURL(new Blob(parts,{type:r.mimeType||mime}));a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),60000);msg('บันทึกคลิปพร้อมเสียงแล้ว');update();
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000);msg('Video saved with audio.');update();
   };
   r.start(500);play(0);
-  msg('กำลังบันทึก · เปิดหน้านี้ค้างไว้จนเสียงจบ');
+  msg('Recording. Keep this page open until the audio ends.');
  }catch{
-  if(stream)stream.getTracks().forEach(t=>t.stop());record=null;update();msg('บันทึกไม่ได้ ลองเปิดใน Chrome');
+  if(stream)stream.getTracks().forEach(t=>t.stop());record=null;update();msg('Recording failed. Try Chrome.');
  }
 }
 function boot(){
@@ -171,7 +171,7 @@ function boot(){
    buttons.forEach(x=>x.classList.toggle('on',x===b));
    if(key==='bg'){
     mode=b.dataset.bg;stage.className='stage '+(mode==='dialogue'?'':'single ')+mode;
-    msg(mode==='clear'?'วิดีโอบางเบราว์เซอร์อาจแสดงพื้นใสเป็นสีดำ':buffer?'กดบันทึกเพื่อเล่นและเก็บคลิปตั้งแต่ต้น':'ตัวอย่างไม่มีเสียง • ใส่เสียง AI เพื่อขยับปากตามเสียง');
+    msg(mode==='clear'?'Some browsers show transparent video backgrounds in black.':buffer?'Press Record to capture the clip from the start.':'Silent preview. Add a voice clip to sync lip movement.');
     fit();
    }else mood=b.dataset.mood;
    update();frame(true);
@@ -193,11 +193,11 @@ function boot(){
  el('still').onclick=()=>{
   const a=document.createElement('a');a.download=characters[id].id+'-'+mode+'.png';
   try{a.href=canvas.toDataURL('image/png');a.click()}
-  catch{msg('เปิดไฟล์ pixel-atlas-town.html แบบรวมไฟล์เพื่อบันทึกภาพ')}
+  catch{msg('Open the standalone pixel-atlas-town.html file to save images.')}
  };
  document.addEventListener('dragover',e=>{e.preventDefault();el('pick').classList.add('drag')});
  document.addEventListener('dragleave',e=>{el('pick').classList.remove('drag')});
  document.addEventListener('drop',e=>{e.preventDefault();el('pick').classList.remove('drag');useFile(e.dataTransfer.files[0])});
  new ResizeObserver(fit).observe(stage);fit();choose(byCategory.player);resetAudio();tick();
 }
-preload(asset).then(result=>{media=result;boot()}).catch(()=>msg('เปิดภาพไม่สำเร็จ ลองแตก ZIP ก่อนเปิด index.html'));
+preload(asset).then(result=>{media=result;boot()}).catch(()=>msg('Images failed to load. Extract the ZIP before opening index.html.'));

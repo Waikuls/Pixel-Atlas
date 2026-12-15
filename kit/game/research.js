@@ -1,11 +1,11 @@
 'use strict';
 const tech={gun:0,armor:0,tank:0,nuclear:0,shipyard:0,equipped:0,tanks:0,stockpile:0,ships:0};
 const projects={
- gun:['ปืนทหาร',()=> 'เพิ่มพลังโจมตี '+(10+(skill.gun||0))+' ต่อขั้น · ขั้น 2–4 ใช้แร่','lab',[1,3,6,10]],
- armor:['เสื้อเกราะ','สวมให้ทหารอัตโนมัติ · กลับมา 40 นายเมื่อยึดสำเร็จ','camp',[3],'equipped','ผลิตเสื้อเกราะ'],
- tank:['รถถัง',()=> 'เพิ่มพลังโจมตี '+(25+(skill.tank||0))+' · ใช้ 1 คันต่อการยึด','factory',[6],'tanks','สร้างรถถัง'],
- shipyard:['อู่ต่อเรือ','ขนทหารข้ามทะเลระหว่างเขตชายฝั่ง','shipyard',[2],'ships','สร้างเรือ'],
- nuclear:['นิวเคลียร์','ปลดล็อกการผลิตเพื่อเก็บในคลัง','nuclear',[15],'stockpile','สร้างนิวเคลียร์']
+ gun:['Infantry',()=> 'Power '+(10+(skill.gun||0))+' per level · Levels 2–4 require minerals','lab',[1,3,6,10]],
+ armor:['Ballistic vest','Auto-equipped when produced. Returns 40 troops after capture.','camp',[3],'equipped','Produce vest'],
+ tank:['Tank',()=> 'Power '+(25+(skill.tank||0))+' · Cost 1 per capture','factory',[6],'tanks','Produce tank'],
+ shipyard:['Shipyard','Transport troops between coastal provinces.','shipyard',[2],'ships','Build ship'],
+ nuclear:['Nuclear','Unlock production for your stockpile.','nuclear',[15],'stockpile','Produce nuclear unit']
 };
 const lab=el('researchPanel');
 const researchCost=id=>projects[id][3][tech[id]]??0;
@@ -17,7 +17,7 @@ function mineralCost(id){
 let researchPoints=0,labCount=0,progress=0,measuredAt=0,project;
 function updateBadge(){
  text('rpBadge',formatCount(researchPoints));
- el('research').setAttribute('aria-label','ศูนย์วิจัยและการผลิต · '+researchPoints+' แต้มวิจัย');
+ el('research').setAttribute('aria-label','Research and production · '+researchPoints+' RP');
 }
 function remaining(points){
  const seconds=Math.ceil((points-progress)*60/Math.sqrt(labCount));
@@ -36,7 +36,7 @@ function accrueResearch(now,added=false){
 }
 function showFunding(){
  text('rpBalance',formatCount(researchPoints));
- text('rpSource',labCount+' แห่ง · แต้มถัดไป '+remaining(1));
+ text('rpSource',labCount+(labCount===1?' lab':' labs')+' · Next RP in '+remaining(1));
  el('rpProgress').value=progress;
  for(const b of lab.querySelectorAll('[data-project]')){
   const id=b.dataset.project,cost=researchCost(id);
@@ -50,7 +50,7 @@ function showFunding(){
   const lack=cost-researchPoints,active=project?.id===id;
   b.disabled=!!project||lack>0||short;
   const desc=b.parentElement.querySelector('small');
-  desc.textContent=active?'กำลังวิจัย · ใช้ '+cost+' แต้ม':cost+' แต้ม'+(lack>0?' · รออีก '+remaining(lack):short?' · แร่ไม่พอ':' · พร้อมวิจัย');
+  desc.textContent=active?'Researching · '+cost+' RP':cost+' RP'+(lack>0?' · Wait '+remaining(lack):short?' · Missing minerals':' · Ready');
   desc.classList.toggle('unlocked',active||lack<=0&&!short);
  }
 }
@@ -97,8 +97,8 @@ for(const [id,[name,,building]] of Object.entries(projects)){
  el('projects').append(row);
 }
 function showProjects(){
- text('power','พลังโจมตี '+attackPower());
- text('fleet','เรือพร้อมใช้ '+tech.ships);
+ text('power','Power '+attackPower());
+ text('fleet','Ships ready '+tech.ships);
  for(const b of lab.querySelectorAll('[data-project]')){
   const id=b.dataset.project;
   const [,description,building,levels,stock,produce]=projects[id],done=tech[id]===levels.length;
@@ -107,17 +107,17 @@ function showProjects(){
   const needs=done&&stock&&!hasBuilding(building);
   const desc=b.parentElement.querySelector('small');
   if(done){
-   desc.textContent=needs?'ต้องมี'+structures[building][0]:id==='gun'?'ขั้นสูงสุด 4 / 4':
-    id==='armor'?(tech.equipped?'สวมเสื้อเกราะแล้ว':'พร้อมผลิตที่ค่ายทหาร'):
-    'ปลดล็อกแล้ว · '+(id==='shipyard'?'เรือพร้อมใช้ ':'ในคลัง ')+tech[stock];
+   desc.textContent=needs?'Requires '+structures[building][0]:id==='gun'?'Max level 4 / 4':
+    id==='armor'?(tech.equipped?'Vest equipped':'Ready at barracks'):
+    'Unlocked · '+(id==='shipyard'?'Ships ready ':'In stock ')+tech[stock];
    desc.classList.add('unlocked');
   }
-  b.textContent=complete?'เสร็จแล้ว':needs?'สร้าง'+structures[building][0]:done?produce:id==='gun'?'วิจัยขั้น '+(tech.gun+1):'วิจัย';
+  b.textContent=complete?'Complete':needs?'Build '+structures[building][0]:done?produce:id==='gun'?'Research level '+(tech.gun+1):'Research';
   b.classList.toggle('gold',!done);
   b.disabled=!!complete||!!project;
  }
  showFunding();
- if(!project)text('labStatus','สะสมแต้มได้แม้ปิดหน้าต่าง · หาแร่จากเหมืองหรือการค้า');
+ if(!project)text('labStatus','Labs keep earning points while closed. Mine or trade for minerals.');
  el('labProgress').hidden=!project;
 }
 function startProject(id){
@@ -133,20 +133,20 @@ function startProject(id){
  for(const [k,n] of materials)inventory[k]-=n;
  researchPoints-=cost;updateBadge();
  const duration=make?2000:3000+(id==='gun'?tech.gun*1000:0);
- const label=make?produce:'วิจัย'+name+(id==='gun'?' ขั้น '+(tech.gun+1):'');
+ const label=make?produce:'Research '+name+(id==='gun'?' Level '+(tech.gun+1):'');
  const start=performance.now();
  project={id,timer:setInterval(tick,100)};
  showProjects();tick();
  function tick(){
   const elapsed=performance.now()-start;
   el('labProgress').value=Math.min(1,elapsed/duration);
-  text('labStatus',label+' · อีก '+Math.ceil((duration-elapsed)/1000)+' วิ');
+  text('labStatus',label+' · Remaining '+Math.ceil((duration-elapsed)/1000)+' s');
   if(elapsed<duration)return;
   clearInterval(project.timer);project=null;
   tech[make?stock:id]++;
   if(workshop.open&&kind==='shipyard')selectDesign(kind);
   showProjects();update();
-  if(lab.open)text('labStatus',label+' สำเร็จ');
-  else notice(label+' สำเร็จ');
+  if(lab.open)text('labStatus',label+' complete');
+  else notice(label+' complete');
  }
 }

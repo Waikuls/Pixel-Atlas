@@ -1,67 +1,67 @@
 'use strict';
 const leaders=[
  {
-  "name": "เซลีน",
+  "name": "Selene",
   "src": "assets/people/selene-uncommon.png"
  },
  {
-  "name": "อิดริส",
+  "name": "Idris",
   "src": "assets/people/idris-rare.png"
  },
  {
-  "name": "เมฟ",
+  "name": "Maeve",
   "src": "assets/people/maeve-epic.png"
  },
  {
-  "name": "ลีโอ",
+  "name": "Lio",
   "src": "assets/people/lio-legendary.png"
  },
  {
-  "name": "เนีย",
+  "name": "Nia",
   "src": "assets/people/nia-mythic.png"
  },
  {
-  "name": "โอเรน",
+  "name": "Oren",
   "src": "assets/people/oren-uncommon.png"
  },
  {
-  "name": "ไลลา",
+  "name": "Leila",
   "src": "assets/people/leila-rare.png"
  },
  {
-  "name": "เอลลิส",
+  "name": "Ellis",
   "src": "assets/people/ellis-epic.png"
  },
  {
-  "name": "อัลเดน",
+  "name": "Alden",
   "src": "assets/people/alden-uncommon.png"
  },
  {
-  "name": "เวกา",
+  "name": "Vega",
   "src": "assets/people/vega-rare.png"
  },
  {
-  "name": "โซเรน",
+  "name": "Soren",
   "src": "assets/people/soren-epic.png"
  },
  {
-  "name": "ชิออน",
+  "name": "Shion",
   "src": "assets/people/shion-legendary.png"
  },
  {
-  "name": "ดาริโอ",
+  "name": "Dario",
   "src": "assets/people/dario-mythic.png"
  },
  {
-  "name": "แอสตรา",
+  "name": "Astra",
   "src": "assets/people/astra-uncommon.png"
  },
  {
-  "name": "ทาเรก",
+  "name": "Tarek",
   "src": "assets/people/tarek-rare.png"
  },
  {
-  "name": "มิรา",
+  "name": "Mira",
   "src": "assets/people/mira-epic.png"
  }
 ];
@@ -91,7 +91,7 @@ function populateRivals(){
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
-  pin.setAttribute('aria-label','ดูผู้เล่น '+player.name+' · '+region.n);
+  pin.setAttribute('aria-label','View player '+player.name+' · '+region.n);
   pin.innerHTML=icon('flag')+'<span></span>';
   pin.querySelector('span').textContent=player.name;
   pin.onclick=()=>openDiplomacy(player);
@@ -118,7 +118,7 @@ function positionRivals(){
   pin.classList.toggle('friendly',p.ally);
   pin.classList.toggle('atWar',p.war);
   pin.style.left=Math.round(x)+'px';pin.style.top=Math.round(y-(near?15:0))+'px';
-  pin.title=p.name+' · '+p.region.n+(p.ally?' · พันธมิตร':p.war?' · คู่สงคราม':'');
+  pin.title=p.name+' · '+p.region.n+(p.ally?' · Allies':p.war?' · Enemy':'');
  }
 }
 function removeRival(r){

@@ -4,18 +4,18 @@ let troops=startingTroops;
 const sites=new Map();
 const workshop=el('construction');
 const structures={
- house:['บ้าน','ชุมชน','เพิ่มพลเรือน 250 คนและความพอใจ 10% ต่อระดับ','assets/buildings/house.png'],
- fort:['ป้อม','กองทัพ','ป้อมประจำจังหวัดและจุดสังเกตการณ์','assets/buildings/fort.png'],
- camp:['ค่ายทหาร','กองทัพ','ฝึกพลเรือนครั้งละไม่เกิน 500 คน ความจุเพิ่ม 500 นายต่อระดับ','assets/buildings/camp.png'],
- factory:['โรงงาน','อุตสาหกรรม','รายได้ +25 ต่อวินาทีต่อระดับ หยุดรับเงินเมื่อเกิดการประท้วง','assets/buildings/factory.png'],
- mine:['เหมือง','ทรัพยากร','ผลิตแร่ประจำประเทศ 1 หน่วยทุก 5 วินาทีต่อระดับ','assets/buildings/mine.png'],
- lab:['ศูนย์วิจัย','วิทยาศาสตร์','สะสมแต้มเพื่อวิจัยเทคโนโลยี 1 แห่งได้ 1 แต้มต่อนาที 4 แห่งได้ 2 แต้มต่อนาที','assets/buildings/lab.png'],
- nuclear:['โรงงานนิวเคลียร์','พลังงาน','ผลิตนิวเคลียร์เข้าคลังเมื่อวิจัยสำเร็จ','assets/buildings/nuclear.png'],
- shipyard:['อู่ต่อเรือ','คมนาคม','ผลิตเรือเพื่อส่งทหารระหว่างเขตชายฝั่ง','assets/buildings/shipyard.png'],
- airport:['สนามบิน','คมนาคม','ส่งออกทรัพยากรให้ประเทศอื่นผ่านหน้าการทูต','assets/buildings/airport.png']
+ house:['House','Community','Adds 250 civilians and 10 approval points per level.','assets/buildings/house.png'],
+ fort:['Fort','Military','A fortified lookout for the province.','assets/buildings/fort.png'],
+ camp:['Barracks','Military','Train up to 500 civilians at a time. Adds 500 troop slots per level','assets/buildings/camp.png'],
+ factory:['Factory','Industry','Earns 25 per second per level unless there is a protest.','assets/buildings/factory.png'],
+ mine:['Mine','Resources','Produces 1 local mineral every 5s per level.','assets/buildings/mine.png'],
+ lab:['Research Lab','Science','One lab earns 1 research point per minute. Four labs earn 2 per minute.','assets/buildings/lab.png'],
+ nuclear:['Nuclear Plant','Energy','Produces nuclear resources after research.','assets/buildings/nuclear.png'],
+ shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','assets/buildings/shipyard.png'],
+ airport:['Airport','Transport','Export resources to other countries through Diplomacy.','assets/buildings/airport.png']
 };
 const maxCamp=5;
-let commander='shion',commanderName='ชิออน',skill={};
+let commander='shion',commanderName='Shion',skill={};
 let site,kind,designBuilding;
 const upgradeCost=b=>100*b.level*b.level;
 const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
@@ -26,7 +26,7 @@ function upgradeBuilding(b){
  if(b.id==='house'){civilians+=250;changeApproval(10)}
  if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
   skill=marshalSkills[commander];
-  publish('กองทัพ','ค่ายทหารถึง LV 5 · พาสซีฟของจอมพล'+commanderName+' ทำงานแล้ว');
+  publish('Military','Barracks reached LV 5 · '+commanderName+'’s skill is active');
  }
  return true;
 }
@@ -34,20 +34,20 @@ function showCommander(camp){
  el('marshalCard').hidden=!camp;
  if(!camp)return;
  const enabled=skill===marshalSkills[commander];
- text('commanderName','จอมพล'+commanderName+' · ค่าย LV '+camp.level+' / '+maxCamp);
- text('commanderSkill',(enabled?'พาสซีฟทำงาน · ':'พาสซีฟเมื่อค่าย LV 5 · ')+marshalSkills[commander].text);
+ text('commanderName','Marshal '+commanderName+' · Barracks LV '+camp.level+' / '+maxCamp);
+ text('commanderSkill',(enabled?'Skill active · ':'Skill at barracks LV 5 · ')+marshalSkills[commander].text);
 }
 function showPrice(){
  const b=designBuilding;
- text('budget',site?'เงินคลัง '+formatCount(treasury):'');
+ text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(!b)return;
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
  button.disabled=maxLevel(b)||treasury<cost;
- button.textContent=maxLevel(b)?'ระดับสูงสุด':treasury<cost?'ราคา '+formatCount(cost)+' · ขาด '+formatCount(cost-treasury):
-    'อัปเกรด LV '+(b.level+1)+' · '+formatCount(cost);
- button.title='ค่าอัปเกรด '+formatCount(cost);
+ button.textContent=maxLevel(b)?'Max level':treasury<cost?'Price '+formatCount(cost)+' · Short by '+formatCount(cost-treasury):
+    'Upgrade LV '+(b.level+1)+' · '+formatCount(cost);
+ button.title='Upgrade cost '+formatCount(cost);
  if(maxLevel(b))button.removeAttribute('title');
 }
 el('upgradeSite').onclick=el('upgradeCamp').onclick=()=>{
@@ -82,15 +82,15 @@ el('soldier').src=iconBank.trooper;
 const lotSize=2;
 let inspected,placement,placePointer,trainingView;
 el('buildAction').insertAdjacentHTML('beforeend',`
- <button id="airportAccess" hidden>ส่งออกทรัพยากร</button>
- <button id="placeMove" hidden>ย้ายตำแหน่ง</button>
+ <button id="airportAccess" hidden>Export resources</button>
+ <button id="placeMove" hidden>Move</button>
 `);
 document.querySelector('#game footer').insertAdjacentHTML('beforeend',`
  <div id="placeToolbar" hidden>
   <img id="placeModel" alt="" width="56" height="49">
   <div class="placeInfo"><strong id="placeName"></strong><span id="placeHint" role="status"></span></div>
-  <button id="placeCancel">ยกเลิก</button>
-  <button id="placeCenter" class="gold">วางกลางเขต</button>
+  <button id="placeCancel">Cancel</button>
+  <button id="placeCenter" class="gold">Place at center</button>
  </div>`);
 
 function openBuildings(training=false,region,building){
@@ -115,29 +115,29 @@ function selectDesign(id){
  const [name,category,desc,src]=structures[id];
  const existing=inspected?.id===id?inspected:items.findLast(b=>b.id===id);
  designBuilding=existing;showPrice();
- text('siteName',site?site.n+' · '+site.country+' · '+items.length+' อาคาร':'เลือกชมอาคารก่อนปักธง');
+ text('siteName',site?site.n+' · '+site.country+' · '+items.length+' Buildings':'Preview buildings before planting your flag');
  for(const b of el('catalog').children){
   const has=items.some(item=>item.id===b.dataset.type);
   b.setAttribute('aria-pressed',b.dataset.type===id);
   b.classList.toggle('built',has);
-  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' สร้างแล้ว':''));
+  b.setAttribute('aria-label',structures[b.dataset.type][0]+(has?' Built':''));
  }
  el('model').src=src;
  text('sector',category);
  text('buildingName',name+(existing?' · LV '+existing.level:''));
- text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 ทุก 5 วินาทีต่อระดับ':desc);
- text('siteStatus',!site?'ปักธงก่อนสร้างอาคาร':id==='camp'?'กำลังพล '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' นาย':'วางซ้ำบนอาคารชนิดเดียวกันเพื่ออัปเกรด');
- text('construct',site?'เลือกจุดวาง'+name:'กลับไปเลือกจังหวัด');
+ text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 per 5s per level':desc);
+ text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
+ text('construct',site?'Place '+name:'Choose province');
  el('placeMove').hidden=!existing;
- text('placeMove',inspected===existing?'ย้ายอาคารนี้':'ย้ายหลังล่าสุดในเขต');
+ text('placeMove',inspected===existing?'Move this building':'Move last building');
  el('placeMove').onclick=()=>beginPlacement(existing);
  const locked=site&&id==='shipyard'&&!tech.shipyard;
  el('construct').disabled=!!locked;
- if(locked)text('siteStatus','ต้องวิจัยอู่ต่อเรือที่ศูนย์วิจัยก่อน');
+ if(locked)text('siteStatus','Research shipyards at the lab first.');
  el('airportAccess').hidden=id!=='airport'||!hasBuilding(id)||!rivals.length;
  el('labAccess').hidden=!hasBuilding('lab')||!['lab','shipyard','nuclear','factory','camp'].includes(id);
  showCommander(id==='camp'&&existing);
- if(id==='camp')text('purpose','ฝึกพลเรือนครั้งละไม่เกิน '+(skill.batch||reinforcements)+' คน · เพิ่มความจุ 500 นายต่อระดับ');
+ if(id==='camp')text('purpose','Train up to '+(skill.batch||reinforcements)+' civilians per batch. Each level adds 500 troop slots.');
  showTraining(id==='camp'&&!!existing);
 }
 el('airportAccess').onclick=()=>{
@@ -158,8 +158,8 @@ function beginPlacement(moving){
  el('game').classList.add('placeActive');
  el('placeToolbar').hidden=false;
  el('placeModel').src=structures[kind][3];
- text('placeName',(moving?'ย้าย':'วาง')+structures[kind][0]+(moving?' · LV '+moving.level:''));
- el('placeCenter').title='วางในจุดว่างใกล้กลางเขต '+site.n;
+ text('placeName',(moving?'Move ':'Place ')+structures[kind][0]+(moving?' · LV '+moving.level:''));
+ el('placeCenter').title='Place near the center in an empty spot in '+site.n;
  placeHint();
  el('placeCenter').focus({preventScroll:true});
  const {x,y}=moving||{x:site.x/4,y:site.y/4};
@@ -177,9 +177,9 @@ function cancelPlacement(){
 }
 function placeHint(result){
  const message=result?.error|| (result?.upgrade
-  ?'LV '+(result.upgrade.level+1)+' · ราคา '+formatCount(upgradeCost(result.upgrade))+' · มี '+formatCount(treasury)
-  :placement.id==='mine'?'แร่'+minerals[oreOf(result?.region||placement.origin)]+' · เลือกจุดว่างในเขตสีทอง'
-  :placement.moving?'แตะจุดว่างในเขตสีทองเพื่อย้ายอาคาร':'แตะเขตสีทองเพื่อสร้าง · วางทับชนิดเดิมเพื่ออัปเกรด');
+  ?'LV '+(result.upgrade.level+1)+' · Price '+formatCount(upgradeCost(result.upgrade))+' · Owned '+formatCount(treasury)
+  :placement.id==='mine'?minerals[oreOf(result?.region||placement.origin)]+' · Pick an empty spot in your territory'
+  :placement.moving?'Tap an empty spot in your territory to move the building.':'Tap a gold province to build. Place over the same type to upgrade.');
  const hint=el('placeHint');
  if(hint.textContent!==message)hint.textContent=message;
  hint.classList.toggle('placeError',!!result?.error);
@@ -192,18 +192,18 @@ function lotAt(point,distance,ignore){
 }
 function planBuilding(x,y){
  const point=cam.screenToWorld(x,y);
- if(cam.scale<=borderStart())return {error:'ซูมเข้าเพื่อเลือกตำแหน่ง'};
+ if(cam.scale<=borderStart())return {error:'Zoom in to choose a location.'};
  const region=regionAt(x,y);
- if(!region||!owned.has(region.id))return {error:'วางได้เฉพาะบนแผ่นดินในเขตสีทอง'};
+ if(!region||!owned.has(region.id))return {error:'Choose land in a gold province.'};
  const {id,moving}=placement;
  const target=lotAt(point,lotSize/2);
  if(!moving&&target?.building.id===id&&owned.has(target.region.id)){
-  if(maxLevel(target.building))return {error:'ค่ายทหารถึงระดับสูงสุดแล้ว'};
+  if(maxLevel(target.building))return {error:'Barracks at maximum level.'};
   const cost=upgradeCost(target.building);
-  if(treasury<cost)return {error:'ราคา '+formatCount(cost)+' · ขาดอีก '+formatCount(cost-treasury)};
+  if(treasury<cost)return {error:'Price '+formatCount(cost)+' · Need '+formatCount(cost-treasury)};
   return {region:target.region,point:target.building,upgrade:target.building};
  }
- if(lotAt(point,lotSize,moving))return {error:'ตำแหน่งทับอาคารอื่น · เลือกจุดว่าง'};
+ if(lotAt(point,lotSize,moving))return {error:'Another building is in the way. Choose an empty spot.'};
  return {region,point};
 }
 function buildingClick(x,y){
@@ -239,7 +239,7 @@ function commitBuilding({region,point,upgrade}){
  cancelPlacement();
  if(!selected||owned.has(selected.id))choose(region,false);
  else update();
- notice((upgrade?'อัปเกรด':moving?'ย้าย':'สร้าง')+structures[id][0]+' · LV '+building.level+' · '+region.n);
+ notice((upgrade?'Upgrade ':moving?'Move ':'Build ')+structures[id][0]+' · LV '+building.level+' · '+region.n);
  if(training&&id==='camp')openBuildings(true,region,building);
 }
 // The keyboard shortcut searches outward in boundary units. Never auto-upgrade.
@@ -262,7 +262,7 @@ function placeAtCenter(){
    }
   }
  }
- placeHint({error:'ไม่มีช่องว่างกลางเขตนี้ ลองแตะจุดอื่นหรือยกเลิก'});
+ placeHint({error:'No space at the center. Tap elsewhere or cancel.'});
 }
 el('map').addEventListener('pointermove',e=>{
  if(!placement||e.pointerType==='touch')return;

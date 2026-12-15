@@ -1,7 +1,7 @@
 'use strict';
 let civilians=0,treasury=0,approval=80,training,incomeClock,lastIncome;
 const formatCount=n=>n.toLocaleString('en-US');
-const minerals={amber:'อำพัน',sapphire:'ไพลิน',ruby:'ทับทิม'};
+const minerals={amber:'Amber',sapphire:'Sapphire',ruby:'Ruby'};
 const oreKeys=Object.keys(minerals);
 const emptyOre={amber:0,sapphire:0,ruby:0};
 const supplies={food:120,fuel:60,...emptyOre},inventory={...supplies},mineWork={...emptyOre};
@@ -17,8 +17,8 @@ const protesting=()=>approval<40;
 function changeApproval(delta){
  const before=protesting();
  approval=Math.max(0,Math.min(100,approval+delta));
- if(before!==protesting())publish(protesting()?'ประท้วง':'เศรษฐกิจ',capital.country+
-  (protesting()?' เกิดการประท้วง รายได้หยุดชั่วคราว · สร้างบ้านเพื่อเพิ่มความพอใจ':' ยุติการประท้วงแล้ว รายได้กลับมาเป็นปกติ'));
+ if(before!==protesting())publish(protesting()?'Protest':'Economy',capital.country+
+  (protesting()?' faces protests. Income paused. Build houses to restore approval.':' ends protests and resumes earning income.'));
 }
 function industry(){
  const levels={factory:0,...emptyOre};
@@ -46,19 +46,19 @@ function updateEconomy(){
  text('population',formatCount(civilians));
  text('treasury',formatCount(treasury));
  const levels=industry(),rate=income(levels);
- text('income','+'+formatCount(rate)+'/วิ');
- text('approval',(protesting()?'ประท้วง':'พอใจ')+' '+approval+'%');
+ text('income','+'+formatCount(rate)+'/s');
+ text('approval',(protesting()?'Protest':'Approval')+' '+approval+'%');
  el('economy').classList.toggle('protest',protesting());
  el('approvalBar').value=approval;
  if(economyPanel.open){
-  text('publicMood',(protesting()?'กำลังประท้วง':'ความพอใจรัฐบาล')+' · '+approval+'%');
-  text('revenue',protesting()?'หยุดรับรายได้':'+'+formatCount(rate)+' / วินาที');
+  text('publicMood',(protesting()?'Protesting':'Approval')+' · '+approval+'%');
+  text('revenue',protesting()?'Income paused':'+'+formatCount(rate)+' / sec');
   text('tax',protesting()?'0':'+'+formatCount(Math.floor(civilians/100)));
   text('output',protesting()?'0':'+'+formatCount(25*levels.factory));
   for(const key of oreKeys)text(key,formatCount(inventory[key])+' (+'+levels[key]+')');
  }
  el('trainees').hidden=!training;
- if(training)text('trainees','ฝึก '+training.count+' คน · '+Math.ceil((training.end-performance.now())/1000)+' วิ');
+ if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
 function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
@@ -77,7 +77,7 @@ function settleIncome(){
  }
  if(training&&now>=training.end){
   troops+=training.count;
-  notice('ฝึกสำเร็จ · กำลังพลเพิ่ม '+training.count+' นาย');
+  notice('Training complete · Gained '+training.count+' troops');
   training=null;
   if(workshop.open&&kind==='camp')selectDesign(kind);
   update();
@@ -108,8 +108,8 @@ function showTraining(visible){
 function updateBatch(){
  const n=batch.valueAsNumber;
  const valid=Number.isSafeInteger(n)&&n>0&&n<=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
- text('siteStatus','กำลังพล '+formatCount(troops)+' / '+formatCount(troopLimit())+' · พอใจ '+approval+'%'+(valid?' → '+Math.max(0,approval-Math.ceil(n/50))+'%':''));
- text('placeRecruit',training?'กำลังฝึก '+training.count+' คน':!civilians?'ไม่มีพลเรือน':troops>=troopLimit()?'ค่ายเต็มแล้ว':valid?'ฝึก '+n+' คน · '+(skill.seconds||4)+' วิ':'ระบุ 1 ถึง '+batch.max+' คน');
+ text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Approval '+approval+'%'+(valid?' → '+Math.max(0,approval-Math.ceil(n/50))+'%':''));
+ text('placeRecruit',training?'Training '+training.count+' people':!civilians?'No civilians':troops>=troopLimit()?'Barracks full':valid?'Train '+n+' people · '+(skill.seconds||4)+' s':'Enter 1 to '+batch.max+' people');
  el('placeRecruit').disabled=!!training||!valid;
 }
 batch.oninput=updateBatch;
@@ -122,5 +122,5 @@ el('placeRecruit').onclick=()=>{
  changeApproval(-Math.ceil(count/50));
  training={count,end:performance.now()+1000*(skill.seconds||4)};
  workshop.close();update();
- notice('ส่งพลเรือน '+count+' คนเข้าค่ายฝึก');
+ notice('Send '+count+' civilians to train.');
 };

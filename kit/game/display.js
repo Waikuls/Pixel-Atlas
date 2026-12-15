@@ -58,11 +58,13 @@ el('banner').src=iconBank.flag;
 const limit=(x,l,h)=>Math.max(l,Math.min(x,h));
 const all=Object.values(regions).sort((a,b)=>b.size-a.size);
 const hit=document.createElement('canvas').getContext('2d');
-for(const r of [...all,...countryEdges])r.path=new Path2D(r.path);
+const borders=makeBorders(all);
+for(const r of all)r.path=new Path2D(r.path);
 function regionAt(px,py){
  const p=cam.screenToWorld(px,py),x=p.x*4,y=p.y*4;
  if(!cam.isLand(p.x,p.y))return null;
- return all.find(r=>x>=r.box[0]&&x<r.box[2]&&y>=r.box[1]&&y<r.box[3]&&hit.isPointInPath(r.path,x,y,'evenodd'));
+ const cell=cam.scale>borderStart()&&borders.at(x,y,cam.scale);
+ return cell||all.find(r=>x>=r.box[0]&&x<r.box[2]&&y>=r.box[1]&&y<r.box[3]&&hit.isPointInPath(r.path,x,y,'evenodd'));
 }
 const borderStart=()=>Math.max(1,cam.fit*1.4);
 function paint(){
@@ -72,27 +74,19 @@ function paint(){
  const visible=({box:b})=>left+b[0]*k<vw && left+b[2]*k>0 && top+b[1]*k<vh && top+b[3]*k>0;
  const here=all.filter(visible);
  const borderAlpha=limit((s/borderStart()-1)/.6,0,1);
+ const step=borderAlpha?borders.draw(cam,borderAlpha):1;
  ctx.save();
  ctx.translate(left,top);
  ctx.scale(k,k);
- if(borderAlpha){
-  ctx.globalAlpha=borderAlpha;
-  ctx.lineWidth=.84/k;
-  ctx.strokeStyle='#25484977';
-  for(const r of here)ctx.stroke(r.path);
-  ctx.lineWidth=1.85/k;
-  ctx.strokeStyle='#213a46ad';
-  for(const r of countryEdges)if(visible(r))ctx.stroke(r.path);
-  ctx.globalAlpha=1;
- }
  function mark(r,fill,line,w){
-  if(fill){ctx.fillStyle=fill;ctx.fill(r.path,'evenodd')}
+  const shape=step>1?borders.shape(r,step):null;
+  if(fill){ctx.fillStyle=fill;ctx.fill(shape?.fill||r.path,'evenodd')}
   if(!borderAlpha)return;
   ctx.globalAlpha=borderAlpha;
-  ctx.lineWidth=w/k;ctx.strokeStyle=line;ctx.stroke(r.path);
+  ctx.lineWidth=w/k;ctx.strokeStyle=line;ctx.stroke(shape?.edge||r.path);
   ctx.globalAlpha=1;
  }
- ctx.lineJoin='round';
+ ctx.lineJoin='miter';ctx.lineCap='square';
  const w=limit(s*.45,1.15,2.6);
  for(const r of here)if(front.has(r.id)&&canTake(r))mark(r,'#35e3be66','#117062',w);
  for(const m of missions.values())if(visible(m.to))mark(m.to,'#ff976b99','#ad5633',w);
@@ -118,7 +112,7 @@ function paint(){
   const label=r.n,showFlag=r===capital||(!capital&&r===selected);
   const buildings=sites.has(r.id)&&s>borderStart();
   let textY=y+(showFlag||missions.has(r.id)?15:0);
-  ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px Thonburi, "Leelawadee UI", system-ui, sans-serif';
+  ctx.font=(key?'bold ':'600 ')+(key?16:13)+'px system-ui, sans-serif';
   const half=ctx.measureText(label).width/2+6;
   if(!showFlag&&r!==selected&&(Math.sqrt(r.size)*k<Math.max(52,half*1.3)||s<1.55))continue;
   if(showFlag)flag(ctx,x,buildings?y-s-5:y,3);

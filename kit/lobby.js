@@ -2,7 +2,7 @@
 const {characters:list,draw,faceAt,mouthAt}=PixelNPC;
 const {preload,load,render}=PixelPortrait;
 const palette=['#c5d8e5','#6ce8ae','#65befe','#d59aff','#ffd066','#ff7c8c'];
-const levels=['ง่าย','กลาง','ยาก'];
+const levels=['Easy','Medium','Hard'];
 const defaultState={
  version:1,profile:'',coins:1200,tickets:15,xp:0,player:54,marshal:18,owned:[],worn:{},scenes:{},difficulty:1,mode:'bot',
  draws:[],records:[],rounds:0,wins:0,best:0,missions:{},count:{},day:'',sound:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -46,20 +46,19 @@ function tone(n,length=.08,vol=.045,delay=0){
 }
 function chime(){[523,659,784,1046].forEach((n,j)=>tone(n,.4,.075,j*.09))}
 const scripts=[
- [1,()=>st.mode==='bot'?'ท่านนายกฯ วันนี้เราจะเจอบอตระดับ'+levels[st.difficulty]+'ค่ะ':'รอบนี้เราจะลงแผนที่เดียวกับผู้เล่นคนอื่นค่ะ'],
- [0,()=> 'รอบนี้เราจะเริ่มจากจังหวัดไหนดีนะ'],
- [1,()=> 'ลองค้นหาชื่อจังหวัด แล้วปักธงได้เลยค่ะ'],
- [0,()=> 'มีข่าวจากชาวเมืองบ้างไหม'],
- [1,()=> 'สะพานเปิดแล้วค่ะ เมื่อเช้าเห็นรถเที่ยวแรกข้ามไปพอดี'],
- [0,()=> 'ดีเลย คืนนี้ทุกคนจะได้กลับถึงบ้านเร็วขึ้น'],
- [1,()=> 'กาแฟบนโต๊ะจะเย็นแล้วนะคะ ท่านนายกฯ'],
- [0,()=> 'ขอบคุณนะ พอเห็นแผนที่แล้วลืมเวลาไปเลย']
+ [1,()=>st.mode==='bot'?'The bots are set to '+levels[st.difficulty]+' today.':'We’ll share the map with other players this round.'],
+ [0,()=> 'Which province should we start in?'],
+ [1,()=> 'Search for a province and plant your flag.'],
+ [0,()=> 'Any news from town?'],
+ [1,()=> 'The bridge is open! I saw the first car cross this morning.'],
+ [0,()=> 'Good. Everyone can get home a little earlier tonight.'],
+ [1,()=> 'Your coffee’s getting cold, Prime Minister.'],
+ [0,()=> 'Thanks! I lost track of time looking at the map.']
 ];
 let lineIndex=-1,talkSince=0,who=1,text='';
 function talk(msg){
  if(msg){lineIndex=-1;who=1;text=msg}
  else{lineIndex=(lineIndex+1)%scripts.length;who=scripts[lineIndex][0];text=scripts[lineIndex][1]()}
- if(![1,3,5,7].includes(Math.floor(st.marshal/6)))text=text.replaceAll('ค่ะ','ครับ').replaceAll('นะคะ','นะครับ').replaceAll('ไหมคะ','ไหมครับ');
  el('speaker').textContent=who?list[st.marshal].name:playerName();el('line').textContent=text;talkSince=roomClock
 }
 function pose(i,side,t){
@@ -72,8 +71,8 @@ function update(){
  el('money').textContent=coins(st.coins);el('tickets').textContent=st.tickets;
  el('pmName').textContent=playerName();el('marshalName').textContent=list[st.marshal].name;
  const bot=st.mode==='bot';
- el('modeTitle').textContent=bot?'เล่นกับบอต':'ผู้เล่นอื่น';
- el('place').textContent=bot?'ระดับ'+levels[st.difficulty]:'โหมดตัวอย่าง';
+ el('modeTitle').textContent=bot?'Vs. bots':'Multiplayer';
+ el('place').textContent=bot?levels[st.difficulty]:'Preview';
  el('modeIcon').innerHTML=icon(bot?'bot':'team');
  const ctx=el('avatar').getContext('2d');ctx.clearRect(0,0,112,104);draw(ctx,media.sheets[st.player],0,0);
  el('badge').hidden=!missionList.some(([k,,max])=>!st.missions[k]&&(st.count[k]||0)>=max);
@@ -108,14 +107,15 @@ async function boot(){
  new ResizeObserver(()=>{if(!root.hidden){room.resize();update()}}).observe(el('room'));
  el('load').hidden=true;el('fullscreen').hidden=!document.fullscreenEnabled;
  requestAnimationFrame(loop);save();
- if(!saved)toast('เบราว์เซอร์นี้เก็บความคืบหน้าได้จนกว่าจะปิดหน้าเท่านั้น')
+ if(location.hash==='#market'||document.documentElement.dataset.preview==='market')skinMarket.open();
+ if(!saved)toast('Progress will be lost when you close this page.')
 }
 const missionList=[
- ['visit','เข้าห้องบัญชาการ',0,3,'ticket','gift'],
- ['talk','คุยกับจอมพล',3,150,'coin','team'],
- ['draw','เปิดหีบสกิน',3,2,'ticket','chest'],
- ['play','เล่นเกมให้ครบ 30 วินาที',1,300,'coin','flag'],
- ['win','ยึดจังหวัดถึงเป้าหมาย',1,5,'ticket','trophy']
+ ['visit','Visit the command room',0,3,'ticket','gift'],
+ ['talk','Talk to the marshal',3,150,'coin','team'],
+ ['draw','Open skin chests',3,2,'ticket','chest'],
+ ['play','Play for 30 seconds',1,300,'coin','flag'],
+ ['win','Reach the province goal',1,5,'ticket','trophy']
 ];
 function action(tag,title,style='btn',off=false){return '<button class="'+style+'" data-act="'+tag+'" '+(off?'disabled':'')+'>'+title+'</button>'}
 const tabs=(rows,current)=>'<div class="tabs">'+rows.map(([key,name])=>'<button data-act="'+key+'" aria-pressed="'+(current===key)+'">'+name+'</button>').join('')+'</div>';
@@ -127,7 +127,7 @@ function show(id,title,body,extra=''){
  const focus=same&&document.activeElement?.dataset.act;
  el('toast').hidden=true;overlay=id;
  modal.className=id;
- inside.innerHTML='<div class="bar"><h1 id="title">'+title+'</h1>'+extra+'<button class="sq dismiss" aria-label="ปิด" data-act="close">'+sym('close')+'</button></div><div id="scroll">'+body+'</div>';
+ inside.innerHTML='<div class="bar"><h1 id="title">'+title+'</h1>'+extra+'<button class="sq dismiss" aria-label="Close" data-act="close">'+sym('close')+'</button></div><div id="scroll">'+body+'</div>';
  if(!modal.open)modal.showModal();
  if(focus)inside.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});
  const grid=el('scroll');grid.scrollTop=top;
@@ -162,7 +162,7 @@ function head(i){return '<canvas data-head="'+i+'" width="112" height="113"></ca
 function card(i,animated=false){return '<canvas width="320" height="372" data-'+(animated?'anim':'card')+'="'+i+'"></canvas>'}
 function rank(s){return '<b class="rank" style="color:'+palette[s.rank]+'">'+s.rarity+'</b>'}
 function profile(){
- show('profile','โปรไฟล์ผู้เล่น','<div class="profilecard">'+card(st.player,true)+'<div><h2>'+esc(playerName())+'</h2><p>เลเวล '+level()+' · '+st.xp%100+' / 100 XP</p><p>จอมพลประจำทีม · '+list[st.marshal].name+'</p></div></div><form id="rename"><label>ชื่อผู้เล่น<input maxlength="14" id="username" placeholder="'+list[st.player].name+'" autocomplete="off"></label><p>เว้นว่างเพื่อใช้ชื่อของนายกฯ ที่เลือก</p><button class="gold">บันทึกชื่อ</button></form>');
+ show('profile','Player profile','<div class="profilecard">'+card(st.player,true)+'<div><h2>'+esc(playerName())+'</h2><p>Level '+level()+' · '+st.xp%100+' / 100 XP</p><p>Marshal · '+list[st.marshal].name+'</p></div></div><form id="rename"><label>Player name<input maxlength="14" id="username" placeholder="'+list[st.player].name+'" autocomplete="off"></label><p>Leave blank to use the selected prime minister’s name.</p><button class="gold">Save name</button></form>');
  el('username').value=st.profile;el('rename').onsubmit=e=>{e.preventDefault();st.profile=el('username').value.trim();save();talk();dismiss()}
 }
 function character(index){
@@ -171,44 +171,44 @@ function character(index){
  const items=list.filter(s=>s.category===category&&!s.rank);
  const stages=list.slice(base,base+6);
  const s=focusSkin,has=unlocked(s),wearing=st[category]===index;
- const menu=tabs([['wardrobe:player','นายกฯ'],['wardrobe:marshal','จอมพล']], 'wardrobe:'+category);
+ const menu=tabs([['wardrobe:player','Prime Minister'],['wardrobe:marshal','Marshal']], 'wardrobe:'+category);
  const cast=items.map(a=>{
    const worn=st.worn[a.character];
    const i=list[worn]?.character===a.character?Number(worn):a.index;
    return '<button class="person '+(base===a.index?'selected':'')+'" data-act="view:'+i+'" aria-label="'+a.name+'" aria-pressed="'+(base===a.index)+'">'+head(i)+'<b>'+a.name+'</b>'+(st[category]-st[category]%6===a.index?'<i>'+sym('check')+'</i>':'')+'</button>'
  }).join('');
- const ability=category==='marshal'?'<p class="skillPreview">พาสซีฟเมื่อค่าย LV 5 · '+marshalSkills[s.character].text+'</p>':'';
- const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'ชุดเดิม')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="ยังไม่ได้รับ"></em>')+'</div>'+a.rarity+'</button>').join('');
- const op=has?action('wear:'+index,wearing?'กำลังใช้งาน':'เลือกใช้','gold',wearing):action('draw','ไปสุ่มสกิน','gold');
- show('wardrobe','ตัวละคร','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'ชุดดั้งเดิม')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','เปลี่ยนฉาก'):'')+op+'</div></div></div>','<small>สกิน '+st.owned.length+' / 90</small>')
+ const ability=category==='marshal'?'<p class="skillPreview">Barracks Lv. 5 · '+marshalSkills[s.character].text+'</p>':'';
+ const suits=stages.map(a=>'<button style="--tier:'+palette[a.rank]+'" class="suit '+(a.index===index?'selected':'')+'" data-act="view:'+a.index+'" title="'+(a.rank?a.title:'Default outfit')+'" aria-pressed="'+(a.index===index)+'"><div>'+head(a.index)+(unlocked(a)?'':'<em class="lock" aria-label="Locked"></em>')+'</div>'+a.rarity+'</button>').join('');
+ const op=has?action('wear:'+index,wearing?'Equipped':'Equip','gold',wearing):action('draw','Skin Draw','gold');
+ show('wardrobe','Characters','<div class="closet"><div>'+menu+'<div class="cast">'+cast+'</div></div><div class="dressing"><div class="heroCard">'+card(index,true)+'</div>'+rank(s)+'<h2>'+(s.rank?s.title:'Default outfit')+'</h2>'+ability+'<div class="suits">'+suits+'</div><div class="row center">'+(s.rank>=4?action('scenes','Change scene'):'')+op+'</div></div></div>','<small>Skins '+st.owned.length+' / 90</small>')
 }
 function chooseScene(){
  const s=focusSkin,cur=media.scenes[s.index];
  const tiles=list.filter(a=>a.rank===s.rank).map(a=>'<button data-act="switch:'+a.index+'" class="sceneOption '+(cur===a.index?'selected':'')+'"><canvas width="138" height="135" data-scene="'+a.index+'"></canvas>'+a.name+'</button>').join('');
- show('scenes','เปลี่ยนฉาก '+s.rarity,'<div class="scenelist">'+tiles+'</div><div class="center row">'+action('view:'+s.index,'กลับ')+action('switch:'+s.index,'ใช้ฉากเดิม')+'</div>')
+ show('scenes','Choose a scene · '+s.rarity,'<div class="scenelist">'+tiles+'</div><div class="center row">'+action('view:'+s.index,'Back')+action('switch:'+s.index,'Reset scene')+'</div>')
 }
 function equip(i){
  const s=list[i];if(!unlocked(s))return;
- st.worn[s.character]=i;st[s.category]=i;save();chime();dismiss();talk('ทีมเราพร้อมแล้วค่ะ ไปดูแผนที่กันเลย');toast('เลือก '+s.name+' · '+(s.rank?s.title:'ชุดดั้งเดิม'))
+ st.worn[s.character]=i;st[s.category]=i;save();chime();dismiss();talk('The team is ready. Let’s check the map!');toast('Equipped '+s.name+' · '+(s.rank?s.title:'Default outfit'))
 }
 const odds=[45,30,16,7,2],dupes=[30,60,120,300,600];
-const pullBtns=()=>'<div class="row center pulls">'+action('pull:1','สุ่ม 1 ครั้ง '+icon('ticket')+' 1')+action('pull:10','สุ่ม 10 ครั้ง '+icon('ticket')+' 10','gold')+'</div>';
+const pullBtns=()=>'<div class="row center pulls">'+action('pull:1','Draw 1 '+icon('ticket')+' 1')+action('pull:10','Draw 10 '+icon('ticket')+' 10','gold')+'</div>';
 function drawHall(){
  const showCase=[23,53,59];
  const features=showCase.map(i=>card(i,true)).join('');
- show('draw','สุ่มสกิน','<section class="banner"><div class="rotate"></div><div class="features">'+features+'</div><div class="featureChest">'+icon('chest')+'</div></section><div class="drawcopy"><h2>หีบผู้นำ</h2><p>สกินจอมพลและนายกฯ 90 แบบ · ได้รับแล้ว '+st.owned.length+' / 90</p></div>'+pullBtns()+'<div class="row minor">'+action('rates','โอกาสออก')+action('history','ประวัติการสุ่ม')+action('store','แลกตั๋ว')+'</div><p class="note">ตั๋วจำลองเท่านั้น · สกินซ้ำเปลี่ยนเป็นเหรียญ</p>',currency())
+ show('draw','Skin Draw','<section class="banner"><div class="rotate"></div><div class="features">'+features+'</div><div class="featureChest">'+icon('chest')+'</div></section><div class="drawcopy"><h2>Leader Chest</h2><p>90 marshal and PM skins · Collected '+st.owned.length+' / 90</p></div>'+pullBtns()+'<div class="row minor">'+action('rates','Odds')+action('history','History')+action('store','Get tickets')+'</div><p class="note">Demo tickets only · Duplicate skins turn into coins</p>',currency())
 }
 function rates(){
  const html=odds.map((n,i)=>'<tr><td>'+rank(list[i+1])+'</td><td>'+n+'%</td><td>'+dupes[i]+'</td></tr>').join('');
- show('info','โอกาสออกสกิน','<table><thead><tr><th>ระดับ</th><th>โอกาส</th><th>เหรียญเมื่อซ้ำ</th></tr></thead><tbody>'+html+'</tbody></table><p>ทุกครั้งสุ่มแยกกัน เมื่อได้ระดับแล้ว สกินทั้ง 18 แบบในระดับนั้นมีโอกาสเท่ากัน รวมถึงแบบที่เคยได้แล้ว</p><p>ชุดเดิมของทุกคนใช้ได้ฟรี สกินเปลี่ยนเฉพาะรูปลักษณ์</p>'+action('draw','กลับหน้าสุ่ม'))
+ show('info','Skin odds','<table><thead><tr><th>Tier</th><th>Chance</th><th>Coins per duplicate</th></tr></thead><tbody>'+html+'</tbody></table><p>Each draw is independent. Once a tier is chosen, all 18 skins in it have the same chance, including skins you own.</p><p>Default outfits are free. Skins only change how characters look.</p>'+action('draw','Back to draw'))
 }
 function drawHistory(){
- const lines=st.draws.map(r=>{const s=list[r.i];return '<div class="entry">'+head(s.index)+'<div><strong>'+s.title+'</strong><p>'+s.name+' · '+rank(s)+'</p></div><b>'+(r.dup?'+'+dupes[s.rank-1]+' เหรียญ':'ใหม่')+'</b></div>'}).join('');
- show('info','การสุ่ม 50 ครั้งล่าสุด',(lines||'<p>ยังไม่มีประวัติการสุ่ม</p>')+action('draw','กลับหน้าสุ่ม'))
+ const lines=st.draws.map(r=>{const s=list[r.i];return '<div class="entry">'+head(s.index)+'<div><strong>'+s.title+'</strong><p>'+s.name+' · '+rank(s)+'</p></div><b>'+(r.dup?'+'+dupes[s.rank-1]+' coins':'New')+'</b></div>'}).join('');
+ show('info','Last 50 draws',(lines||'<p>No draws yet.</p>')+action('draw','Back to draw'))
 }
 function pull(n){
  if(n!==10&&n!==1)return;
- if(st.tickets<n){storePage();toast('ตั๋วไม่พอสำหรับการสุ่ม '+n+' ครั้ง');return}
+ if(st.tickets<n){storePage();toast('You need '+n+(n===1?' ticket':' tickets')+' for this draw.');return}
  daily();st.tickets-=n;st.count.draw=(st.count.draw||0)+n;drawResults=[];
  for(let j=0;j<n;j++){
   let r=Math.random()*100,k=0;
@@ -219,7 +219,7 @@ function pull(n){
  }
  st.draws.length=Math.min(50,st.draws.length);save();update();
  if(!st.motion){reveal();return}
- show('spin','กำลังเปิดหีบ','<div class="banner"><div class="rotate"></div><div class="unbox">'+icon('chest')+'</div></div><div class="row center">'+action('reveal','ข้าม')+'</div>');
+ show('spin','Opening chest…','<div class="banner"><div class="rotate"></div><div class="unbox">'+icon('chest')+'</div></div><div class="row center">'+action('reveal','Skip')+'</div>');
  for(let n=0;n<5;n++)tone(196+n*80,.21,.066,n*.14);
  spinTimer=setTimeout(reveal,960)
 }
@@ -228,59 +228,60 @@ function reveal(){
  const ten=drawResults.length>1;
  const choices=drawResults.map(({i,dup},idx)=>{
   const s=list[i];
-  return '<button class="prize" data-act="view:'+i+'" style="--delay:'+(idx*.055)+'s;--tier:'+palette[s.rank]+'">'+card(i,!ten)+rank(s)+'<strong>'+s.title+'</strong><small>'+(dup?'ซ้ำ +'+dupes[s.rank-1]+' เหรียญ':'ใหม่')+'</small></button>'
+  return '<button class="prize" data-act="view:'+i+'" style="--delay:'+(idx*.055)+'s;--tier:'+palette[s.rank]+'">'+card(i,!ten)+rank(s)+'<strong>'+s.title+'</strong><small>'+(dup?'Duplicate +'+dupes[s.rank-1]+' coins':'New')+'</small></button>'
  }).join('');
  const prize=drawResults[0].i;
- show('results','ผลการสุ่ม','<div class="resultsGrid '+(ten?'multi':'')+'">'+choices+'</div><p class="note">เลือกการ์ดเพื่อดูชุดและสวมใส่</p><div class="row center">'+action('draw','กลับหน้าสุ่ม')+(ten?action('pull:10','สุ่มอีก 10 ครั้ง','gold'):action('wear:'+prize,'เลือกใช้','gold'))+'</div>',currency())
+ show('results','Draw results','<div class="resultsGrid '+(ten?'multi':'')+'">'+choices+'</div><p class="note">Select a card to preview or equip a skin.</p><div class="row center">'+action('draw','Back to draw')+(ten?action('pull:10','Draw 10 more','gold'):action('wear:'+prize,'Equip','gold'))+'</div>',currency())
 }
 function storePage(){
- show('store','แลกตั๋วสุ่มสกิน','<div class="exchange">'+icon('coin')+' 300 '+sym('next')+icon('ticket')+' 1</div><p>รับเหรียญจากการเล่น ภารกิจ และสกินซ้ำ</p><div class="row center">'+action('redeem:1','แลก 1 ใบ','gold',st.coins<300)+action('redeem:5','แลก 5 ใบ','btn',st.coins<1500)+'</div><div class="row minor">'+action('quests','ดูภารกิจ')+action('draw','สุ่มสกิน')+'</div><p class="note">ตั๋วและเหรียญเป็นของจำลอง ไม่มีค่าใช้จ่าย</p>',currency())
+ show('store','Get skin tickets','<div class="exchange">'+icon('coin')+' 300 '+sym('next')+icon('ticket')+' 1</div><p>Earn coins by playing, completing missions and drawing duplicates.</p><div class="row center">'+action('redeem:1','Get 1 ticket','gold',st.coins<300)+action('redeem:5','Get 5 tickets','btn',st.coins<1500)+'</div><div class="row minor">'+action('quests','View missions')+action('draw','Skin Draw')+'</div><p class="note">Demo tickets and coins are free.</p>',currency())
 }
 function quests(){
  daily();
  const body=missionList.map(([k,name,goal,n,pic,img])=>{
   let a=st.count[k]||0,done=!!st.missions[k];
-  return '<div class="entry">'+icon(img)+'<div><strong>'+name+'</strong><p class="prizeLine">'+icon(pic)+' '+n+(goal?' · '+Math.min(a,goal)+' / '+goal:'')+'</p></div>'+action('claim:'+k,done?'รับแล้ว':a>=goal?'รับรางวัล':'ยังไม่ครบ',!done&&a>=goal?'gold':'btn',done||a<goal)+'</div>'
+  return '<div class="entry">'+icon(img)+'<div><strong>'+name+'</strong><p class="prizeLine">'+icon(pic)+' '+n+(goal?' · '+Math.min(a,goal)+' / '+goal:'')+'</p></div>'+action('claim:'+k,done?'Claimed':a>=goal?'Claim':'Pending',!done&&a>=goal?'gold':'btn',done||a<goal)+'</div>'
  }).join('');
- show('quests','ภารกิจรายวัน',body+'<p class="note">เริ่มวันใหม่ตอนเที่ยงคืนตามเวลาในเครื่อง</p>',currency())
+ show('quests','Daily missions',body+'<p class="note">Missions reset at midnight on this device.</p>',currency())
 }
 function claim(key){
  daily();const [,name,goal,n,pic]=missionList.find(([k])=>k===key);
  if(st.missions[key]||(st.count[key]||0)<goal)return;
- st.missions[key]=true;st[pic==='coin'?'coins':'tickets']+=n;save();update();quests();chime();toast('ได้รับ '+n+(pic==='coin'?' เหรียญ':' ตั๋ว'))
+ st.missions[key]=true;st[pic==='coin'?'coins':'tickets']+=n;save();update();quests();chime();toast('Received '+n+(pic==='coin'?' coins':' tickets'))
 }
 function statsPage(){
- const lines=st.records.map(r=>'<div class="entry">'+icon(r.won?'trophy':'flag')+'<div><strong>'+(r.won?'ถึงเป้าหมาย':'จบรอบ')+'</strong><p>'+Math.floor(r.time/60)+' นาที '+r.time%60+' วินาที · ยึดได้ '+r.taken+' เขต</p></div><b>'+r.peak.toFixed(2)+'%</b></div>').join('');
- show('stats','สถิติของฉัน','<div class="figures"><div>เล่นแล้ว<b>'+st.rounds+'</b></div><div>ถึงเป้าหมาย<b>'+st.wins+'</b></div><div>สัดส่วนเขตสูงสุด<b>'+st.best.toFixed(2)+'%</b></div></div><h2>10 รอบล่าสุด</h2>'+(lines||'<p>เริ่มเกมแรกเพื่อบันทึกสถิติ</p>')+'<p class="note">เล่นครบ 30 วินาทีในเกม รับ 100 เหรียญและ 20 XP<br>ถึงเป้าหมายรับเพิ่ม 200 เหรียญและ 50 XP</p>')
+ const lines=st.records.map(r=>'<div class="entry">'+icon(r.won?'trophy':'flag')+'<div><strong>'+(r.won?'Goal reached':'Round over')+'</strong><p>'+Math.floor(r.time/60)+' min '+r.time%60+' sec · Provinces claimed '+r.taken+'</p></div><b>'+r.peak.toFixed(2)+'%</b></div>').join('');
+ show('stats','My stats','<div class="figures"><div>Rounds<b>'+st.rounds+'</b></div><div>Goal reached<b>'+st.wins+'</b></div><div>Best share<b>'+st.best.toFixed(2)+'%</b></div></div><h2>Last 10 rounds</h2>'+(lines||'<p>Play your first round to see your stats.</p>')+'<p class="note">Play for 30 seconds to earn 100 coins and 20 XP.<br>Reach the goal for an extra 200 coins and 50 XP.</p>')
 }
 function selectMode(){
  const bot=st.mode==='bot';
- const options=[['bot','bot','เล่นกับบอต'],['pvp','team','เล่นกับผู้เล่นอื่น']].map(([id,pic,title])=>
+ const options=[['bot','bot','Vs. bots'],['pvp','team','Multiplayer']].map(([id,pic,title])=>
   '<button data-act="type:'+id+'" aria-pressed="'+(st.mode===id)+'">'+icon(pic)+title+'</button>').join('');
  const tabs='<div class="gameTypes">'+options+'</div>';
- const desc=['ลองเลือกจังหวัดแรก แล้วค่อย ๆ ขยายเขต','ยึดทีละจังหวัดตามแนวเขตที่ติดกัน','วางเส้นทางยึดจังหวัดข้ามพรมแดน'];
+ const desc=['Choose a starting province and expand at your own pace.','Claim neighboring provinces one at a time.','Plan a route across national borders.'];
  const stages=levels.map((name,i)=>'<button class="stage" data-act="level:'+i+'" aria-pressed="'+(st.difficulty===i)+'"><i>'+'<b></b>'.repeat(i+1)+'</i>'+name+'</button>').join('');
- const cpu='<h2>ระดับความยาก</h2><div class="stages">'+stages+'</div><p>'+desc[st.difficulty]+'</p>';
+ const cpu='<h2>Difficulty</h2><div class="stages">'+stages+'</div><p>'+desc[st.difficulty]+'</p>';
  const others=[66,78,60,96,84].filter(i=>list[i].character!==list[st.player].character);
- const lineup=[others[0],others[1],st.player,others[2],others[3]].map((i,j)=>'<div>'+head(i)+(j===2?'<b>คุณ</b>':'')+'</div>').join('');
- const players='<div class="lineup">'+lineup+'</div><p>เลือกจังหวัดเริ่มต้นแล้วขยายเขตบนแผนที่เดียวกัน</p>';
- show('mode','เลือกโหมดการเล่น',tabs+(bot?cpu:players)+action('play',sym('arrow')+'ไปยังแผนที่','gold'),'<small class="sample">ตัวอย่าง</small>');
+ const lineup=[others[0],others[1],st.player,others[2],others[3]].map((i,j)=>'<div>'+head(i)+(j===2?'<b>You</b>':'')+'</div>').join('');
+ const players='<div class="lineup">'+lineup+'</div><p>Choose a starting province and expand on a shared map.</p>';
+ show('mode','Game mode',tabs+(bot?cpu:players)+action('play',sym('arrow')+'Open map','gold'),'<small class="sample">Preview</small>');
 }
 
 function settings(){
- const switches=[['sound','เสียงปุ่มและเสียงเปิดหีบ'],['motion','ภาพเคลื่อนไหวในล็อบบี้']].map(([key,title])=>'<div class="entry"><div>'+title+'</div><button class="btn" aria-pressed="'+st[key]+'" data-act="toggle:'+key+'">'+(st[key]?'เปิด':'ปิด')+'</button></div>').join('');
- show('settings','ตั้งค่า',switches+'<p>'+(saved?'บันทึกชุด ตั๋ว และสถิติในเบราว์เซอร์นี้อัตโนมัติ เมื่อปิดหน้าต่างระหว่างเล่นจะเสียความคืบหน้ารอบนั้น':'เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกข้อมูล ความคืบหน้าจะหายเมื่อปิดหน้า')+'</p><div class="entry"><div>โหมดทดลอง<p>เติมตั๋วฟรีได้ทุกเมื่อ</p></div>'+action('demo','+ 10 ตั๋ว','gold')+'</div>',currency())
+ const switches=[['sound','Button and chest sounds'],['motion','Lobby animations']].map(([key,title])=>'<div class="entry"><div>'+title+'</div><button class="btn" aria-pressed="'+st[key]+'" data-act="toggle:'+key+'">'+(st[key]?'On':'Off')+'</button></div>').join('');
+ show('settings','Settings',switches+'<p>'+(saved?'This browser saves your outfits, tickets and stats automatically. Closing the game mid-round loses that round’s progress.':'This browser blocks saving. Closing the page will erase your progress.')+'</p><div class="entry"><div>Demo mode<p>Add free tickets anytime.</p></div>'+action('demo','+ 10 tickets','gold')+'</div>',currency())
 }
 function help(){
- show('help','วิธีเล่น',[
- ['flag','เลือกจังหวัดเริ่มต้น','ค้นหาชื่อประเทศหรือจังหวัด หรือแตะแผนที่เพื่อดูขอบเขต กดปักธงเมื่อเลือกได้แล้ว'],
- ['task','ขยายเขตสีทอง','เลือกเขตสีเขียวมิ้นต์ที่ติดกับเขตของเรา ส่งทหาร 200 นายต่อเขต ยิ่งพื้นที่มากยิ่งใช้เวลานาน'],
- ['flag','สร้างเมืองและฝึกพลเรือน','วางอาคารในเขตสีทอง วางชนิดเดิมซ้ำเพื่ออัปเกรด พลเรือนและโรงงานสร้างรายได้ เมื่อความพอใจต่ำกว่า 40% จะเกิดการประท้วง สร้างบ้านเพื่อฟื้นความพอใจ'],
- ['task','วิจัยและเดินเรือ','วางศูนย์วิจัยเพื่อสะสมแต้ม ตั้งเหมืองหรือแลกแร่กับประเทศอื่น วิจัยอู่ต่อเรือแล้วสร้างอู่เพื่อผลิตเรือไปยังเขตชายฝั่ง'],
- ['team','การทูตและข่าว','แตะธงเพื่อดูผู้เล่น ขอเป็นพันธมิตร ประกาศสงคราม หรือแลกของ สนามบินใช้ส่งออกทรัพยากร แตะข่าวโลกเพื่อดูเหตุการณ์ย้อนหลัง'],
- ['trophy','ครองให้ได้ 1% ของจำนวนเขต','ยึดต่อได้หลังถึงเป้า หรือกลับล็อบบี้เพื่อบันทึกสถิติ'],
- ['team','เปลี่ยนตัวละคร','แตะนายกฯ หรือจอมพลเพื่อเลือกตัวละครและสกิน ชุด Legendary กับ Mythic เปลี่ยนฉากในการ์ดได้'],
- ['chest','สะสมสกิน','รับตั๋วจากภารกิจหรือแลกด้วยเหรียญ สกินเปลี่ยนรูปลักษณ์เท่านั้น เติมตั๋วทดลองได้ในหน้าตั้งค่า']
+ show('help','How to play',[
+ ['flag','Pick a starting province','Search for a country or province, or tap the map to see its borders. Plant your flag when you’re ready.'],
+ ['task','Expand your gold territory','Send 200 troops to a neighboring mint-green province. Larger provinces take longer.'],
+ ['flag','Build and train','Build on gold territory. Place the same building on top to upgrade it. Civilians and factories earn income. Build houses to keep approval at 40% or higher and end protests. Level 5 barracks activate your marshal’s skill.'],
+ ['task','Research and sail','Earn research points from labs. Mine or trade for minerals. Research shipyards in the lab. Build a shipyard and produce ships to reach coastal provinces.'],
+ ['team','Diplomacy and news','Tap a flag to negotiate, trade or declare war. Airports enable exports. Open World News for recent events.'],
+ ['trophy','Control 1% of all provinces','Keep expanding after reaching the goal or return to the lobby to save your stats.'],
+ ['team','Change characters','Tap the PM or marshal to choose a character and skin. Legendary and Mythic cards let you change the background.'],
+ ['market','Skin Market','Try a fixed-price sale or a one-for-one swap. Switch demo players in the market to try both sides. Demo skins and balances stay separate from the game.'],
+ ['chest','Collect skins','Earn tickets from missions or trade coins for them. Skins are cosmetic. Get free demo tickets in Settings.']
  ].map(([pic,name,line])=>'<div class="entry">'+icon(pic)+'<div><strong>'+name+'</strong><p>'+line+'</p></div></div>').join(''))
 }
 function play(){
@@ -288,7 +289,7 @@ function play(){
  if(modal.open)dismiss();
  root.hidden=true;el('toast').hidden=true;
  const frame=document.createElement('iframe');
- frame.id='match';frame.title='ศึกชิงจังหวัด';frame.allowFullscreen=true;
+ frame.id='match';frame.title='Province Conquest';frame.allowFullscreen=true;
  if(gameSource)frame.srcdoc=gameSource;else frame.src='game/index.html';
  document.body.append(frame);frame.focus()
 }
@@ -300,7 +301,7 @@ function record(round){
  if(time>=30)st.count.play=1;
  const earn=(time>=30?100:0)+(won?200:0),xp=(time>=30?20:0)+(won?50:0);
  st.coins+=earn;st.xp+=xp;st.records.unshift({time,peak,won,taken});st.records.length=Math.min(10,st.records.length);save();
- return earn?'ได้รับ '+earn+' เหรียญ · +'+xp+' XP':'บันทึกสถิติรอบนี้แล้ว'
+ return earn?'Received '+earn+' coins · +'+xp+' XP':'Round stats saved.'
 }
 window.addEventListener('message',e=>{
  const match=el('match');
@@ -312,10 +313,10 @@ window.addEventListener('message',e=>{
   const message=e.data.round&&record(e.data.round);
   if(!e.data.exit)return;
   match.remove();root.hidden=false;room.resize();update();el('start').focus({preventScroll:true});
-  if(message){talk('กลับมาแล้วค่ะ ดูผลงานรอบนี้ได้ที่เมนูสถิติ');toast(message)}
+  if(message){talk('Welcome back! Check Stats to see how we did.');toast(message)}
  }
 });
-modal.oncancel=e=>{e.preventDefault();dismiss()};
+modal.oncancel=e=>{e.preventDefault();if(overlay==='market'&&skinMarket.back())return;dismiss()};
 modal.addEventListener('click',e=>{if(e.target===modal)dismiss()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-act]');
@@ -325,11 +326,11 @@ document.addEventListener('click',async e=>{
  switch(a){
   case 'profile':profile();break;
   case 'full':
-   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')}break;
+   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Full screen is unavailable on this device.')}break;
   case 'settings':settings();break;
   case 'toggle':
    st[k]=!st[k];tone(544);save();update();settings();break;
-  case 'demo':st.tickets+=10;save();update();settings();chime();toast('เพิ่มตั๋วทดลอง 10 ใบแล้ว');break;
+  case 'demo':st.tickets+=10;save();update();settings();chime();toast('Added 10 demo tickets.');break;
   case 'close':dismiss();break;
   case 'talk':daily();st.count.talk=(st.count.talk||0)+1;talk();save();update();break;
   case 'wardrobe':character(st[k||category]);break;
@@ -344,7 +345,8 @@ document.addEventListener('click',async e=>{
   case 'history':drawHistory();break;
   case 'store':storePage();break;
   case 'redeem':
-   if((n===1||n===5)&&st.coins>=n*300){st.coins-=n*300;st.tickets+=n;save();update();storePage();chime();toast('ได้รับตั๋ว '+n+' ใบ')}break;
+   if((n===1||n===5)&&st.coins>=n*300){st.coins-=n*300;st.tickets+=n;save();update();storePage();chime();toast('Received '+n+(n===1?' ticket':' tickets'))}break;
+  case 'market':skinMarket.open();break;
   case 'quests':quests();break;
   case 'claim':claim(k);break;
   case 'stats':statsPage();break;
@@ -356,4 +358,4 @@ document.addEventListener('click',async e=>{
   case 'play':play();break
  }
 });
-boot().catch(err=>{console.error(err);el('load').textContent='เปิดห้องไม่ได้ ลองเปิดไฟล์ pixel-atlas-provinces.html อีกครั้งในเบราว์เซอร์'});
+boot().catch(err=>{console.error(err);el('load').textContent='Could not load the lobby. Reopen pixel-atlas-provinces.html in your browser.'});

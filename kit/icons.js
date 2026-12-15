@@ -78,3 +78,32 @@ art('bot',(r,p,s)=>{
  for(const x of [10,19]){r('62fbd7',x,15,3,5);r('ecffbf',x,15,3,2)}
  r(ink,8,26,16,5);r('65aecb',10,27,12,3);r(gold,14,27,4,2)
 });
+// A striped trading stall and a blue token for the market preview.
+art('market',(r,p,s)=>{
+ p(ink,3,10,26,20);r('975037',5,13,22,14);r('ffd479',6,14,20,12);
+ r('4a2641',8,14,16,9);r('271c36',8,16,16,3);
+ r(brown,3,23,26,6);r('b06139',4,24,24,4);
+ for(let x=5;x<28;x+=5)r('e69243',x,24,3,4);
+ r(ink,2,21,28,3);r('ffe286',3,21,26,2);
+ r(ink,5,3,22,3);r('e4943c',6,4,20,1);
+ for(let j=0;j<10;j++){
+  const pad=Math.floor(j/2),w=20+2*pad;
+  r(ink,5-pad,5+j,w+2);
+  for(let x=0;x<w;x++){
+   const alt=Math.floor(5*x/w)%2;
+   r(alt?(j<6?'fff3c5':'ffdc8a'):(j<6?'fb6358':'e6394f'),6-pad+x,5+j)
+  }
+ }
+ for(let i=0;i<5;i++){
+  const x=1+6*i;p(ink,x,12,6,5,1);
+  p(i%2?'edaf68':'b1254d',x+1,12,4,4,1);r(i%2?'fff4c2':'ff6862',x+1,12,4,2)
+ }
+ p('4dd9bd',9,18,5,3,1);r(ice,10,18,2);
+ p(gold,17,17,5,4,1);r(cream,18,18,3);s(26,6)
+});
+art('credit',(r,p,s)=>{
+ p(ink,2,1,28,30,8);p('1c6393',4,3,24,26,7);p('41d6d4',4,2,24,24,7);
+ p('bffff6',6,3,20,19,6);p('177f9d',7,6,18,17,5);
+ for(let i=-6;i<=6;i++){const d=Math.floor((6-Math.abs(i))*.8);r(i<0?'dbffff':'5dffdf',16-d,14+i,1+2*d)}
+ s(23,6)
+});

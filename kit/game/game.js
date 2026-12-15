@@ -2,7 +2,7 @@
 const board=el('map'),search=el('search'),dialog=el('question'),terrain=new Image();
 const owned=new Set(),front=new Set(),goal=Math.ceil(all.length/100);
 let cam,capital,selected,last,started,toastTimer,frame,trip;
-const words=new Intl.DisplayNames(['th'],{type:'region'});
+const words=new Intl.DisplayNames(['en'],{type:'region'});
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const countries=new Map();
 for(const r of all){
@@ -54,7 +54,7 @@ function update(){
  const allowed=canTake(r),near=available(),player=rivalAt(r);
  el('research').hidden=!hasBuilding('lab');
  el('inspect').hidden=!player;
- if(player)text('inspect',player.war?'คู่สงคราม · '+player.name:'ดูผู้เล่น · '+player.name);
+ if(player)text('inspect',player.war?'Enemy · '+player.name:'View player · '+player.name);
  el('players').hidden=!capital||!rivals.length;
  const sea=capital&&allowed&&!front.has(r.id);
  const cost=capital&&allowed?captureCost:0;
@@ -63,34 +63,34 @@ function update(){
  el('key').hidden=el('home').hidden=!capital;
  text('owned',owned.size);text('goal',owned.size>=goal?all.length.toLocaleString('en-US'):goal);
  el('fill').style.width=Math.min(100,100*owned.size/goal)+'%';
- text('title',info?info.n:'เลือกจังหวัดเริ่มต้น');
+ text('title',info?info.n:'Choose a starting province');
  el('country').hidden=el('deposit').hidden=!info;
- text('country',info?.country||'');
  text('deposit',info?minerals[oreOf(info)]:'');
- let detail='แตะจังหวัดบนแผนที่ หรือค้นหาชื่อประเทศและจังหวัด';
+ text('country',info?.country||'');
+ let detail='Tap the map or search for a country or province.';
  if(r){
-  if(!capital)detail=isolated?'ไม่มีเขตติดกันทางบก ขยายต่อทางเรือได้หากติดชายฝั่ง':'ปักธงที่นี่ หรือแตะจังหวัดอื่นเพื่อเปลี่ยนจุดเริ่มต้น';
-  else if(mine)detail=r===capital?'จังหวัดเริ่มต้นของเรา':'อยู่ในเขตของเราแล้ว';
-  else if(missions.has(r.id))detail='ส่งทหารแล้ว · ดูเวลาที่เหลือบนแผนที่';
-  else if(player?.ally)detail=player.name+' เป็นพันธมิตรของเรา';
-  else if(allowed)detail=(sea?'ทางเรือ · ':'')+r.km.toLocaleString('en-US')+' ตร.กม. · ใช้เวลา '+timeLabel(r)+' · พลังโจมตี '+attackPower(sea);
+  if(!capital)detail=isolated?'No land borders. Coastal provinces can expand by sea.':'Plant your flag here or choose another province.';
+  else if(mine)detail=r===capital?'Your starting province':'You already control this province.';
+  else if(missions.has(r.id))detail='Troops deployed. Check the map for the remaining time.';
+  else if(player?.ally)detail=player.name+' is an ally.';
+  else if(allowed)detail=(sea?'By sea · ':'')+r.km.toLocaleString('en-US')+' km² · Duration '+timeLabel(r)+' · Power '+attackPower(sea);
   else detail=seaBlock(r);
- }else if(last)detail=missions.size?'กำลังยึด '+missions.size+' เขต · แตะแถบเวลาเพื่อดูทหาร':tech.ships&&portOfDeparture()?'เลือกชายฝั่งปลายทางเพื่อส่งเรือ · เรือว่าง '+tech.ships+' ลำ':near.length?'ยึดได้แล้ว เลือกเขตสีเขียวมิ้นต์เพื่อขยายต่อ':'ไม่มีเขตที่ยึดต่อได้ทางบก · วิจัยอู่ต่อเรือเพื่อเดินทางข้ามทะเล';
- if(troops<cost)detail='กำลังพลไม่พอ กดปุ่มกำลังพลเพื่อเปิดค่ายทหาร';
- if(info?.merged.length&&!cost)detail=(info.merged.length>3?'รวมพื้นที่เล็กอีก '+info.merged.length+' เขต':'รวม '+info.merged.join(' · '))+'  ·  '+detail;
+ }else if(last)detail=missions.size?'Capturing '+provinceCount(missions.size)+' · Tap a timer to view the route.':tech.ships&&portOfDeparture()?'Choose a coastal destination. Ships available '+tech.ships:near.length?'Captured! Select a mint-green province to expand.':'No provinces available by land. Research shipyards to cross the sea.';
+ if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
+ if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
  text('detail',detail);
  el('cancel').hidden=!r;
  el('near').hidden=!near.length;
- text('neighborCount',(troops<captureCost?'ติดกัน ':'ยึดได้ ')+near.length+' เขต');
+ text('neighborCount',(troops<captureCost?'Adjacent ':'Available ')+near.length);
  const confirm=el('confirm');
  confirm.disabled=troops<cost;
  el('strength').hidden=!capital;
  el('strength').classList.toggle('low',troops<captureCost);
  text('troops',troops.toLocaleString('en-US'));
- text('keyAction',troops<captureCost?'เขตติดกัน':'ยึดได้');
+ text('keyAction',troops<captureCost?'Adjacent':'Available');
  confirm.hidden=!!capital&&!allowed&&!!(near.length||missions.size||r||tech.ships);
  el('near').classList.toggle('prominent',confirm.hidden);
- confirm.innerHTML=!info?icon('search')+'ค้นหาจังหวัด':allowed?(capital?icon('send')+(sea?'ส่งเรือ · ':'ส่งทหาร ')+cost+' นาย':icon('flag')+'ปักธงที่นี่'):icon('restart')+'เริ่มใหม่';
+ confirm.innerHTML=!info?icon('search')+'Find province':allowed?(capital?icon('send')+(sea?'Send ship · ':'Send troops · ')+cost:icon('flag')+'Plant flag'):icon('restart')+'Restart';
  hideLists();render();
 }
 function choose(r,locate=true){
@@ -105,7 +105,7 @@ function capture(){
   capital=r;started=performance.now();
   populateRivals();claim(r);return;
  }
- if(troops<captureCost){notice('กำลังพลไม่พอ');return}
+ if(troops<captureCost){notice('Not enough troops');return}
  if(!dispatch(r))return;
  troops-=captureCost;
  selected=null;update();
@@ -114,9 +114,9 @@ function claim(r){
  removeRival(r);
  owned.add(r.id);front.delete(r.id);settleProvince();
  for(const id of r.adj)if(!owned.has(id))front.add(id);
- publish(owned.size===1?'ตั้งเมือง':'ดินแดน',owned.size===1?capital.country+' ตั้งเมืองหลวงที่ '+r.n:capital.country+' ยึด '+r.n+' ได้แล้ว · ครอง '+owned.size+' เขต');
+ publish(owned.size===1?'Settlement':'Territory',owned.size===1?capital.country+' founded a capital in '+r.n:capital.country+' captured '+r.n+' · Controlled '+provinceCount(owned.size));
  last=r;if(selected===r)selected=null;update();
- notice(owned.size===goal?'ครบ '+goal+' เขตแล้ว! ยึดต่อได้เลย':(owned.size===1?'ปักธงที่':'ยึด')+r.n+(owned.size===1?'แล้ว':'สำเร็จ'));
+ notice(owned.size===goal?'Goal reached! You control '+goal+' provinces. Keep expanding!':(owned.size===1?'Flag planted in ':'Captured ')+r.n);
 }
 function report(exit){
  const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
@@ -132,10 +132,10 @@ function report(exit){
 }
 function ask(exit){
  if(!capital)return report(exit);
- text('heading',exit?'กลับล็อบบี้ไหม':'เริ่มรอบใหม่ไหม');
- text('explanation',(missions.size?'การยึดที่ยังไม่เสร็จจะถูกยกเลิก · ':'')+'รอบนี้ครองได้ '+owned.size+' เขต'+(parent!==window?' ระบบจะบันทึกผลรอบนี้ในล็อบบี้':' ความคืบหน้ารอบนี้จะถูกล้าง'));
+ text('heading',exit?'Return to the lobby?':'Start a new round?');
+ text('explanation',(missions.size?'Pending captures will be cancelled. ':'')+'You control '+provinceCount(owned.size)+'.'+(parent!==window?' Your results will be saved in the lobby.':' Your progress this round will be lost.'));
  el('yes').previousElementSibling.hidden=false;
- text('yes',exit?'กลับล็อบบี้':'เริ่มใหม่');
+ text('yes',exit?'Return to lobby':'Restart');
  el('yes').onclick=()=>{dialog.close();report(exit)};
  dialog.showModal();
 }
@@ -152,6 +152,7 @@ function listTitle(box,s){
  const h=document.createElement('h3');h.textContent=s;box.append(h);
  box.scrollTop=0;
 }
+function provinceCount(n){return n+(n===1?' province':' provinces')}
 function showCountry(country){
  const items=country.items;
  const bounds=items.map(r=>r.box);
@@ -159,8 +160,8 @@ function showCountry(country){
  const maxX=Math.max(...bounds.map(b=>b[2])),maxY=Math.max(...bounds.map(b=>b[3]));
  fly((minX+maxX)/8,(minY+maxY)/8,3.55*Math.min(cam.vw/(maxX-minX),cam.vh/(maxY-minY)));
  const list=el('results');
- listTitle(list,country.n+' · '+minerals[country.ore]+' · '+items.length+' เขต');
- for(const r of items.slice().sort((a,b)=>a.n.localeCompare(b.n,'th')))row(list,r,r.en||r.iso,()=>choose(r));
+ listTitle(list,country.n+' · '+minerals[country.ore]+' · '+provinceCount(items.length));
+ for(const r of items.slice().sort((a,b)=>a.n.localeCompare(b.n,'en')))row(list,r,r.iso||r.cc,()=>choose(r));
 }
 function suggestions(){
  const q=normalize(search.value),list=el('results');
@@ -168,9 +169,9 @@ function suggestions(){
  const score=r=>r.keys.includes(q)?0:r.keys.some(k=>k.startsWith(q))?1:2;
  const matches=q?[...countries.values(),...all].filter(r=>r.keys.some(k=>k.includes(q))).sort((a,b)=>score(a)-score(b)).slice(0,65)
   :['THA','JPN','USA','BRA','FRA','AUS'].map(cc=>countries.get(cc));
- listTitle(list,!q?'ตัวอย่างประเทศ · พิมพ์เพื่อค้นหาเพิ่มเติม':matches.length?'ผลการค้นหา':'ไม่พบเขตนี้ ลองค้นหาชื่อประเทศหรือชื่อภาษาอังกฤษ');
+ listTitle(list,!q?'Featured countries · Type to search':matches.length?'Search results':'No matches. Try a country or province name.');
  for(const r of matches){
-  if(r.items)row(list,r,r.items.length+' เขต · '+minerals[r.ore],()=>showCountry(r));
+  if(r.items)row(list,r,provinceCount(r.items.length)+' · '+minerals[r.ore],()=>showCountry(r));
   else row(list,r,r.country+' · '+minerals[oreOf(r)],()=>choose(r));
  }
 }
@@ -180,8 +181,8 @@ el('near').onclick=()=>{
  const list=el('frontier'),wasOpen=!list.hidden;
  hideLists();if(wasOpen)return;
  el('near').setAttribute('aria-expanded','true');
- const near=available().sort((a,b)=>a.n.localeCompare(b.n,'th'));
- listTitle(list,'เขตติดกัน · '+near.length+' เขต · ใช้ '+captureCost+' นายต่อเขต');
+ const near=available().sort((a,b)=>a.n.localeCompare(b.n,'en'));
+ listTitle(list,'Adjacent provinces · '+near.length+' · Cost '+captureCost+' troops each');
  for(const r of near)row(list,r,r.country+' · '+minerals[oreOf(r)]+' · '+timeLabel(r),()=>choose(r));
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder,#frontier,#near'))hideLists()});
@@ -195,27 +196,26 @@ el('cancel').onclick=()=>choose(null);
 el('restart').onclick=()=>ask(false);
 el('leave').onclick=()=>ask(true);
 el('help').onclick=()=>{
- text('heading','ศึกชิงจังหวัด');
+ text('heading','Province Conquest');
  text('explanation',[
-  '1. แตะจังหวัดหรือค้นหาชื่อ แล้วกดปักธงเพื่อเริ่ม',
-  '2. เขตสีทองเป็นของเรา แตะเขตสีมิ้นต์เพื่อส่งทหาร 200 นาย เขตใหญ่ใช้เวลานานขึ้น',
-  '3. วางอาคารในเขตสีทอง อัปเกรดผ่านเมนูหรือวางทับชนิดเดิม จ่าย 100 × เลเวลปัจจุบัน² จากเงินคลัง',
-  '4. พลเรือนและโรงงานสร้างรายได้ ความพอใจต่ำกว่า 40% จะหยุดรับเงิน สร้างบ้านเพื่อฟื้นความพอใจ',
-  '5. กดกำลังพลเพื่อส่งคนเข้าค่ายฝึก ค่าย LV 5 เปิดพาสซีฟจอมพลอัตโนมัติ',
-  '6. ศูนย์วิจัย 1 แห่งได้ 1 แต้มต่อนาที แร่สุ่มตามประเทศทุกรอบ เลือกเขตแล้วสร้างเหมือง หรือแลกแร่ผ่านการทูต',
-  '7. วิจัยอู่ต่อเรือ สร้างอู่แล้วผลิตเรือเพื่อยึดเขตชายฝั่ง',
-  '8. แตะธงผู้เล่นหรือรูปคนเพื่อเจรจาหรือประกาศสงคราม สนามบินใช้ส่งออกทรัพยากร แตะข่าวโลกเพื่อดูประวัติ',
-  '9. ยึดให้ครบ '+goal+' เขต หรือ 1% ของจำนวนเขต แล้วเล่นต่อได้',
-  '', 'ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือจีบสองนิ้วเพื่อซูม',
-  '', 'อิง Natural Earth Admin 1 รุ่น 5.1.1 ปรับเส้นเขตตามพิกเซล เขตเล็กกว่า 1,200 ตร.กม. รวมกับเขตข้างเคียงในประเทศเดียวกันเมื่อทำได้'
+  '1. Tap a province or search by name, then plant your flag.',
+  '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
+  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Cost 100 × current level² from your treasury.',
+  '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
+  '5. Tap Troops to train civilians. Level 5 barracks activate the marshal’s skill.',
+  '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
+  '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
+  '8. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
+  '', 'Drag to pan. Scroll or pinch to zoom.',
+  '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Provinces smaller than 1,200 km² merge into neighboring provinces in the same country where possible.'
  ].join('\n'));
  el('yes').previousElementSibling.hidden=true;
- el('yes').onclick=null;text('yes','เข้าใจแล้ว');dialog.showModal();
+ el('yes').onclick=null;text('yes','Got it');dialog.showModal();
 };
 el('full').hidden=!document.fullscreenEnabled;
 el('full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
- catch{notice('เบราว์เซอร์ไม่อนุญาตให้เปิดเต็มหน้าจอ')}
+ catch{notice('Your browser blocked full screen.')}
 };
 function initialView(){
  cam.resize();cam.home();
@@ -234,7 +234,7 @@ el('mini').onclick=e=>{
 function clickAt(x,y){
  if(buildingClick(x,y))return;
  const r=regionAt(x,y);
- if(!r){notice('ซูมเข้าแล้วแตะจังหวัดบนแผ่นดิน');return}
+ if(!r){notice('Zoom in and tap a province on land.');return}
  const size=Math.sqrt(r.size)*cam.scale/4;
  choose(r,size<70||cam.scale<=borderStart());
 }
@@ -246,7 +246,7 @@ function tooltip(p){
  if(!r)return;
  tip.innerHTML='<strong></strong><small></small>';
  tip.firstChild.textContent=r.n;
- tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'เขตของเรา':missions.has(r.id)?'กำลังยึด':rivalAt(r)?.ally?'พันธมิตร':front.has(r.id)?(troops<captureCost?'กำลังพลไม่พอ':captureCost+' นาย · '+timeLabel(r)):canTake(r)?'ส่งเรือ · '+timeLabel(r):r.port?'ชายฝั่ง':'ไม่ติดเขตของเรา'):'');
+ tip.lastChild.textContent=r.country+(capital?' · '+(owned.has(r.id)?'Owned':missions.has(r.id)?'Capturing':rivalAt(r)?.ally?'Allies':front.has(r.id)?(troops<captureCost?'Not enough troops':captureCost+' troops · '+timeLabel(r)):canTake(r)?'Send ship · '+timeLabel(r):r.port?'Coastal':'No shared border'):'');
  tip.style.left=limit(p.x+16,4,cam.vw-tip.offsetWidth-5)+'px';
  tip.style.top=(p.y>tip.offsetHeight+18?p.y-tip.offsetHeight-12:p.y+12)+'px';
 }
@@ -345,7 +345,7 @@ function connect(){
   }
   const portrait=new Image();portrait.src=face;portrait.alt='';
   el('face').replaceChildren(portrait);el('profile').hidden=false;
-  text('name',name.slice(0,14));text('mode',mode==='pvp'?'ผู้เล่นอื่น · ตัวอย่าง':'บอต · '+(['ง่าย','กลาง','ยาก'][difficulty]||'กลาง'));
+  text('name',name.slice(0,14));text('mode',mode==='pvp'?'Multiplayer · Demo':'Bot · '+(['Easy','Medium','Hard'][difficulty]||'Medium'));
  });
  parent.postMessage({type:'lobby-ready'},'*');
 }
@@ -355,5 +355,5 @@ terrain.onload=()=>{
  new ResizeObserver(()=>{trip=null;cam.resize();render()}).observe(board);
  el('load').hidden=true;
 };
-terrain.onerror=()=>text('load','เปิดแผนที่ไม่ได้');
+terrain.onerror=()=>text('load','Could not load the map.');
 terrain.src='assets/world.png';

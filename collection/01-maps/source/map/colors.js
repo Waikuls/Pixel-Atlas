@@ -9,7 +9,7 @@ function paletteControl(change) {
   const key='pixel-atlas-terrain-v2';
   const {terrain,tint}=AtlasColors;
   const choices=[terrain,...AtlasColors.choices];
-  const labels=['พืชพรรณ','ดินและทราย','หิมะ','ดินขั้วโลก'];
+  const labels=['Vegetation','Soil and sand','Snow','Polar soil'];
   let current=choices[0].colors.slice(), job=0, lastURL=null, ticket=0;
   try {
     const saved=JSON.parse(localStorage.getItem(key));
@@ -33,7 +33,7 @@ function paletteControl(change) {
       const color=row.querySelector('[type=color]'),hex=row.querySelector('.hex');
       row.querySelector('span').textContent=label;
       color.setAttribute('aria-label',label);
-      hex.setAttribute('aria-label','รหัสสี '+label);
+      hex.setAttribute('aria-label','Hex code for '+label);
       color.oninput=()=>select(current.map((ink,i)=>i===index?color.value.slice(1):ink));
       hex.onfocus=()=>hex.select();
       hex.oninput=()=>{
@@ -76,7 +76,7 @@ function paletteControl(change) {
     img.onerror=()=>{
       URL.revokeObjectURL(nextURL);
       if(token!==ticket)return;
-      find('status').textContent='เปิดแผนที่ไม่ได้ กรุณาโหลดหน้าใหม่';
+      find('status').textContent='Could not load the map. Please reload this page.';
       find('status').hidden=false;
     };
     img.src=nextURL;

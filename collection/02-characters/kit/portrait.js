@@ -3,63 +3,63 @@
 const {characters,draw}=root.PixelNPC;
 const sizes={dialogue:[408,186],portrait:[160,186],clear:[112,128],green:[112,128]};
 const words=[
-  "วันนี้เอาเหมือนเดิมไหมคะ\nลาเต้เย็นหวานน้อย\nแล้วก็เพิ่มช็อตนึงใช่ไหม",
-  "ได้กลิ่นข้าวใหม่ไหมล่ะ\nลุงเพิ่งไปสีมาเมื่อเช้า\nเอาไปลองหุงสักถุงสิ",
-  "วันนี้เด็ก ๆ วาดรูปชุมชนกัน\nเชื่อไหม มีร้านไอศกรีม\nอยู่ในรูปทุกคนเลย",
-  "แสงช่วงนี้สวยที่สุดแล้ว\nขยับมาทางซ้ายอีกนิดครับ\nนั่นแหละ มองกล้องเลย",
-  "มะม่วงหวานเจี๊ยบเลยลูก\nป้าปอกให้ชิมก่อนนะ\nชอบค่อยซื้อกลับไป",
-  "รถเสร็จแล้วครับ\nเสียงที่ดังตอนผ่านลูกระนาด\nก็หายแล้ว ลองขับดูนะ",
-  "รถสายแปดเพิ่งผ่านไปเหรอ\nโธ่ อุตส่าห์วิ่งมาแล้วนะ\nวันนี้มีสอบด้วยสิ",
-  "ผมมาถึงหน้าตึกแล้วครับ\nถุงที่ผูกโบสีฟ้าเป็นชานม\nอีกถุงเป็นข้าวนะครับ",
-  "ดอกไม้ช่อนี้มีคนฝากไว้ค่ะ\nเขาบอกว่าถ้าคุณผ่านมา\nให้ยื่นให้เลย",
-  "มาได้จังหวะเลย\nน้ำซุปเพิ่งได้ที่พอดี\nเอาไข่เพิ่มเหมือนเดิมไหม",
-  "จำเพลงที่ลานเมืองได้ไหม\nฉันเจอแผ่นเก่าเข้าแล้ว\nมาฟังด้วยกันสิ",
-  "เช้านี้หมอกลงหนาเชียว\nพอแดดออกเท่านั้นแหละ\nเห็นฝูงโลมาเต็มอ่าวเลย",
-  "เล่มที่คุณจองมีคนคืนแล้วค่ะ\nฉันเก็บไว้ให้ที่เคาน์เตอร์\nแวะรับตอนเย็นก็ได้นะ",
-  "เมื่อก่อนตรงนี้เป็นลานจอดรถ\nพวกเราช่วยกันซ่อมพื้น\nเดี๋ยวนี้คนมาเล่นทุกเย็นเลย",
-  "กระดุมแบบนี้หาซื้อยากนะ\nลองดูในกล่องของฉันก่อน\nน่าจะเหลืออยู่สักเม็ด",
-  "ขนมปังเพิ่งออกจากเตาครับ\nลองฟังเสียงตอนหักดูสิ\nกรอบนอกนุ่มในกำลังดีเลย",
-  "ลองดมใบชาดูสิคะ\nรุ่นนี้เก็บตอนหมอกลง\nหอมเหมือนดอกไม้เลย",
-  "เห็นเจ้าตัวเล็กนี่ไหม\nมันชอบเดินตามฉันเข้าครัว\nนึกว่าตัวเองเป็นหมาละมั้ง",
-  "น้ำผึ้งรอบนี้สีอ่อนจัง\nช่วงนี้ดอกส้มบานเต็มสวน\nลองชิมดูสักช้อนสิ",
-  "เห็นรอยเล็ก ๆ ตรงนี้ไหม\nแมวผมเหยียบตอนดินยังนิ่ม\nผมเลยเก็บไว้เป็นลายเซ็น",
-  "วันนี้อยากลองทรงใหม่ไหม\nถ้ายังลังเลอยู่\nลองแสกข้างดูก่อนก็ได้",
-  "ผมว่าผมลืมอะไรสักอย่าง\nอ้อ กาแฟผมนี่เอง\nยังวางอยู่หน้าลิฟต์เลย",
-  "เพลงต่อไปมีคนขอมาค่ะ\nเขาฝากให้ทุกคนที่ยัง\nนั่งรถกลับบ้านอยู่ตอนนี้",
-  "ถ้าจะไปตลาดเย็น\nลงป้ายหลังสะพานนะครับ\nเดี๋ยวผมเรียกให้",
-  "ผมเพิ่งมาประจำที่นี่ครับ\nตอนเช้ามองออกไปจากค่าย\nเห็นหมอกเต็มหุบเขาเลย",
-  "ได้ยินเสียงฉันไหมคะ\nที่นี่ฝนตกทั้งคืน\nเพิ่งซาเมื่อเช้านี้เอง",
-  "สะพานซ่อมเสร็จแล้วครับ\nเด็ก ๆ จะได้เดินไปโรงเรียน\nไม่ต้องนั่งเรืออ้อมแล้ว",
-  "หิมะตกตั้งแต่เมื่อคืน\nโชคดีที่แม่ส่งผ้าพันคอมา\nอุ่นกว่าที่คิดเยอะเลย",
-  "ของจากในเมืองมาถึงแล้ว\nนอกจากข้าวกับน้ำดื่ม\nยังมีจดหมายถึงคุณด้วย",
-  "วันนี้คนไข้คนสุดท้าย\nได้กลับบ้านแล้วค่ะ\nญาติเขามารอแต่เช้าเลย",
-  "ลูกหมาตัวนี้ตามผมมา\nตั้งแต่หน้าค่าย\nตอนนี้หลับทับเป้ผมอยู่",
-  "เห็นไฟที่หน้าต่างไหมคะ\nเมื่อวานยังมืดทั้งตึกอยู่เลย\nคนเริ่มกลับบ้านกันแล้ว",
-  "ผมยังจำวันแรกที่มาที่นี่ได้\nตอนนั้นมีแค่ธงผืนเดียว\nดูสิ วันนี้เรามากันกี่คนแล้ว",
-  "พักให้เต็มที่เถอะค่ะ\nคนที่มารับช่วงต่อ\nรออยู่ที่ลานแล้ว",
-  "ยังมีที่ว่างอีกเยอะเลย\nถ้าไม่เชื่อผม ลองเปิดดู\nสมุดเล่มสีน้ำเงินนั่นสิ",
-  "บนแผนที่ตรงนี้ยังว่างอยู่\nถ้าคุณเป็นคนตั้งเมืองแรก\nจะตั้งชื่อว่าอะไรคะ",
-  "เมื่อวานผมยืนอยู่ที่นี่\nยังมองเห็นสุดเขตเราเลย\nวันนี้ต้องยืมกล้องคุณแล้ว",
-  "ฉันสัญญากับคนที่นี่ไว้\nว่าหน้าหนาวปีนี้\nทุกคนจะได้อยู่บ้านตัวเอง",
-  "ธงบนหอเปลี่ยนไปแล้ว\nแต่ชื่อเมืองยังเหมือนเดิม\nให้คนที่นี่เป็นคนเลือกเถอะ",
-  "คืนนี้ฉันจะไปรับพวกเขา\nที่สถานีด้วยตัวเอง\nคุณไปด้วยกันไหม",
-  "เห็นแสงที่ปลายแหลมไหม\nพอเห็นไฟดวงนั้นทีไร\nผมรู้ว่ากลับถึงบ้านแล้ว",
-  "ก่อนเริ่มประชุมวันนี้\nผมอยากฟังเสียงจากทุกเมือง\nใครจะเริ่มก่อนครับ",
-  "ฉันขอเดินไปเองค่ะ\nระหว่างทางจะได้แวะคุย\nกับคนที่ตลาดเช้าด้วย",
-  "ในสมุดเล่มนี้มีชื่อทุกคน\nที่เขียนจดหมายถึงผม\nวันนี้เราตอบถึงไหนแล้ว",
-  "ขอเวลาอีกห้านาทีค่ะ\nคนที่นั่งแถวหลังสุด\nยังไม่ได้พูดเลยสักคำ",
-  "เมื่อก่อนผมข้ามแม่น้ำสายนี้\nด้วยเรือเที่ยวแรกทุกเช้า\nวันนี้เราได้เดินข้ามแล้ว",
-  "พร้อมแล้วค่ะ เปิดไมค์เลย\nขอเริ่มจากคำถามที่ทุกคน\nส่งเข้ามาเมื่อคืนก่อนนะคะ",
-  "อากาศข้างนอกหนาวมาก\nเปิดโถงใหญ่ให้คนเข้ามานั่ง\nแล้วเอาชาร้อนไปด้วยนะ",
-  "ได้ยินเสียงหวูดเรือไหมคะ\nท่าเรือเปิดแล้ววันนี้\nฉันอยากไปต้อนรับพวกเขา",
-  "เห็นเส้นสีฟ้าเส้นนี้ไหมครับ\nถ้ารถไฟสายนี้เปิดเมื่อไหร่\nเราจะไปถึงกันในครึ่งชั่วโมง"
+  "The usual today?\nAn iced latte, less sugar,\nand an extra shot, right?",
+  "Smell that fresh rice?\nI milled it this morning.\nTake a bag home to try!",
+  "Today the children drew our town.\nGuess what? An ice cream shop\nwas in every picture!",
+  "The light is perfect now.\nA little to the left, please.\nThat’s it. Look at the lens!",
+  "These mangoes are sweet!\nLet me cut you a slice.\nTry before you buy.",
+  "Your car is ready.\nThat rattle over bumps\nis gone. Take it for a spin!",
+  "Did the number 8 just go by?\nOh no! I ran all this way.\nI have an exam today!",
+  "I’m outside your building.\nBlue ribbon for the milk tea,\nthe other bag for the rice.",
+  "Someone left you flowers.\nThey said if you came by,\nI should give them to you.",
+  "Perfect timing!\nThe broth is ready.\nExtra egg as usual?",
+  "Remember that song in the square?\nI found an old record.\nCome listen with me.",
+  "Thick fog this morning.\nThen the sun came out,\nand the bay was full of dolphins!",
+  "Your book is back.\nIt’s behind the desk.\nPick it up this evening.",
+  "This was a parking lot.\nWe fixed the pavement.\nNow we skate here every night.",
+  "Those buttons are rare.\nCheck my sewing box.\nI might have one left.",
+  "Fresh out of the oven!\nHear that crackle?\nCrisp crust, soft center.",
+  "Smell these tea leaves.\nWe picked them in the mist.\nSuch a floral scent!",
+  "See this little lamb?\nIt follows me into the kitchen.\nIt thinks it’s a dog!",
+  "This honey is so pale.\nThe orange trees are in bloom.\nTry a spoonful.",
+  "See that little print right here?\nMy cat stepped in the wet clay.\nI kept it as my signature.",
+  "Fancy a new haircut?\nIf you’re unsure,\ntry a side part first.",
+  "I’m forgetting something.\nOh! My coffee!\nIt’s still by the elevator.",
+  "This next song goes out\nto everyone still\non the ride home.",
+  "For the night market,\nget off past the bridge.\nI’ll call your stop.",
+  "I just got posted here.\nEvery morning from camp,\nI see fog fill the valley.",
+  "Can you hear me?\nIt rained all night.\nIt only let up this morning.",
+  "The bridge is fixed!\nThe children can walk to school\ninstead of taking the boat.",
+  "It’s been snowing all night.\nGood thing Mom sent a scarf.\nIt’s warmer than I expected.",
+  "Supplies came from town.\nAlong with rice and water,\nthere’s a letter for you.",
+  "Our last patient\nwent home today.\nThe family came at dawn.",
+  "This puppy followed me\nfrom the camp gate.\nNow it’s asleep on my pack.",
+  "See that light in the window?\nYesterday it was all dark.\nPeople are coming home.",
+  "I remember my first day.\nJust one flag stood here.\nLook how many of us there are now!",
+  "Get some rest.\nThe next shift\nis waiting in the square.",
+  "There’s plenty of room.\nDon’t believe me? Take a look\nin that blue book.",
+  "This spot is still blank.\nIf you founded the first city,\nwhat would you name it?",
+  "Yesterday, from here,\nI could see our entire border.\nToday I need binoculars!",
+  "I gave my word\nthat this winter\neveryone would be home.",
+  "The tower has a new flag.\nThe city still has its name.\nLet the people decide.",
+  "I’ll meet them tonight\nat the station myself.\nWill you come along?",
+  "See the light on the cape?\nWhenever I see it,\nI know I’m home.",
+  "Before we begin,\nlet’s hear from every city.\nWho wants to go first?",
+  "I’ll walk today.\nThat way I can chat\nwith people at the market.",
+  "This book lists everyone\nwho wrote to me.\nHow many have we answered?",
+  "Five more minutes, please.\nThe people in the back\nhaven’t had a chance to speak.",
+  "I used to cross this river\non the first ferry every day.\nToday we walk across.",
+  "Ready. Mic on, please.\nLet’s start with the questions\nyou sent in last night.",
+  "It’s freezing outside.\nOpen the hall for everyone.\nBring some hot tea, too.",
+  "Hear that ship’s horn?\nThe port reopened today.\nI want to welcome them back.",
+  "See that blue line?\nWhen the railway opens,\nwe’ll be half an hour apart."
 ];
 const textLayer=document.createElement('canvas'),pen=textLayer.getContext('2d',{willReadFrequently:true});
 let memo='';
-const split=new Intl.Segmenter('th',{granularity:'word'});
-const chars=new Intl.Segmenter('th',{granularity:'grapheme'});
+const split=new Intl.Segmenter('en',{granularity:'word'});
+const chars=new Intl.Segmenter('en',{granularity:'grapheme'});
 function typeset(text,x,y,w,h,size,center=false){
- const font=px=>'bold '+px+'px Thonburi, "Leelawadee UI", "Noto Sans Thai", sans-serif';
+ const font=px=>'bold '+px+'px Arial, sans-serif';
  let lines=[];
  do{
   pen.font=font(size);lines=[];
@@ -103,7 +103,7 @@ function render(canvas,media,id,face,mouth,mode='portrait',name=characters[id].n
   memo=key;textLayer.width=w*2;textLayer.height=h*2;
   typeset(name,(offset+80)*2,307,198,52,30,true);
   if(offset){typeset(characters[id].role,75,32,300,44,24);typeset(text,43,99,415,212,28)}
-  // The lettering uses a half-size pixel grid to retain Thai tone marks.
+  // The lettering uses a half-size pixel grid for crisp text.
   const pixels=pen.getImageData(0,0,w*2,h*2),data=pixels.data;
   for(let i=3;i<data.length;i+=4)data[i]=data[i]>=109?255:0;
   pen.putImageData(pixels,0,0);

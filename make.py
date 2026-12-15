@@ -2,13 +2,13 @@ from base import *
 from collections import defaultdict
 TH={}
 for start,names in [
- (10,'กรุงเทพมหานคร สมุทรปราการ นนทบุรี ปทุมธานี พระนครศรีอยุธยา อ่างทอง ลพบุรี สิงห์บุรี ชัยนาท สระบุรี ชลบุรี ระยอง จันทบุรี ตราด ฉะเชิงเทรา ปราจีนบุรี นครนายก สระแก้ว'),
- (30,'นครราชสีมา บุรีรัมย์ สุรินทร์ ศรีสะเกษ อุบลราชธานี ยโสธร ชัยภูมิ อำนาจเจริญ บึงกาฬ หนองบัวลำภู ขอนแก่น อุดรธานี เลย หนองคาย มหาสารคาม ร้อยเอ็ด กาฬสินธุ์ สกลนคร นครพนม มุกดาหาร เชียงใหม่ ลำพูน ลำปาง อุตรดิตถ์ แพร่ น่าน พะเยา เชียงราย แม่ฮ่องสอน'),
- (60,'นครสวรรค์ อุทัยธานี กำแพงเพชร ตาก สุโขทัย พิษณุโลก พิจิตร เพชรบูรณ์'),
- (70,'ราชบุรี กาญจนบุรี สุพรรณบุรี นครปฐม สมุทรสาคร สมุทรสงคราม เพชรบุรี ประจวบคีรีขันธ์'),
- (80,'นครศรีธรรมราช กระบี่ พังงา ภูเก็ต สุราษฎร์ธานี ระนอง ชุมพร'),
- (90,'สงขลา สตูล ตรัง พัทลุง ปัตตานี ยะลา นราธิวาส')]:
- for j,n in enumerate(names.split()):TH['TH-'+str(start+j)]=n
+ (10,'Bangkok|Samut Prakan|Nonthaburi|Pathum Thani|Phra Nakhon Si Ayutthaya|Ang Thong|Lopburi|Sing Buri|Chai Nat|Saraburi|Chonburi|Rayong|Chanthaburi|Trat|Chachoengsao|Prachinburi|Nakhon Nayok|Sa Kaeo'),
+ (30,'Nakhon Ratchasima|Buriram|Surin|Si Sa Ket|Ubon Ratchathani|Yasothon|Chaiyaphum|Amnat Charoen|Bueng Kan|Nong Bua Lamphu|Khon Kaen|Udon Thani|Loei|Nong Khai|Maha Sarakham|Roi Et|Kalasin|Sakon Nakhon|Nakhon Phanom|Mukdahan|Chiang Mai|Lamphun|Lampang|Uttaradit|Phrae|Nan|Phayao|Chiang Rai|Mae Hong Son'),
+ (60,'Nakhon Sawan|Uthai Thani|Kamphaeng Phet|Tak|Sukhothai|Phitsanulok|Phichit|Phetchabun'),
+ (70,'Ratchaburi|Kanchanaburi|Suphan Buri|Nakhon Pathom|Samut Sakhon|Samut Songkhram|Phetchaburi|Prachuap Khiri Khan'),
+ (80,'Nakhon Si Thammarat|Krabi|Phang Nga|Phuket|Surat Thani|Ranong|Chumphon'),
+ (90,'Songkhla|Satun|Trang|Phatthalung|Pattani|Yala|Narathiwat')]:
+ for j,n in enumerate(names.split('|')):TH['TH-'+str(start+j)]=n
 def title(i):
  r=rec[i]
  return TH.get(r['iso'],r['n']) if r['cc']=='THA' else r['n']
@@ -125,4 +125,4 @@ def dump(obj):return json.dumps(obj,ensure_ascii=False,separators=(',',':')).rep
 Path('kit/game/regions.js').write_text('// Natural Earth Admin 1, v5.1.1. Four boundary units per map pixel.\nconst regions='+dump(areas)+', countryEdges='+dump(outlines)+';\n')
 print('total',len(areas),'countries/territories',len(countries),'merged',sum(len(r['merged']) for r in areas.values()),'isolated',sum(not r['adj'] for r in areas.values()))
 print('Thai',sum(r['cc']=='THA' for r in areas.values()),[(r['n'],r['merged']) for r in areas.values() if r['cc']=='THA' and r['merged']])
-print('bounds',[(r['n'],r['box'],r['size']) for r in areas.values() if r['n'] in ('เชียงใหม่','กรุงเทพมหานคร','California','Shan State','Tokyo')])
+print('bounds',[(r['n'],r['box'],r['size']) for r in areas.values() if r['n'] in ('Chiang Mai','Bangkok','California','Shan State','Tokyo')])

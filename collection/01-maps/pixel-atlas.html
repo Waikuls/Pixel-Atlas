@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102639">
-<title>Pixel Atlas · แผนที่โลกพิกเซล</title>
+<title>Pixel Atlas · Pixel World Map</title>
 <link rel="icon" href="data:,">
 <style>:root{color-scheme:dark;--ink:#102639;--ink2:#17344a;--line:#34546a;--white:#f5f3df;--muted:#adc5d2;--gold:#f8d178;--blue:#3a678f;--mint:#ace0c0;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--ink);font-family:"Thonburi","Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;color:var(--white);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{margin:0;background:var(--ink);font-family:system-ui,sans-serif;color:var(--white);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 .app{height:100vh;height:100dvh;min-height:190px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;-webkit-user-select:none;user-select:none}
 header,footer{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;padding-inline:max(22px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-right));z-index:1;background:var(--ink)}
 header{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:12px;border-bottom:2px solid #27475f}
@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #status{position:absolute;top:50%;left:50%;translate:-50% -50%;padding:10px 20px;background:var(--ink);border-radius:8px;font-size:14px;margin:0;white-space:nowrap}
 .readout{font:500 13px/24px var(--mono);letter-spacing:.15px;gap:10px;color:#d4e2e7;white-space:pre}
 .readout svg{color:var(--gold)}
-#terrain{font:600 13px/24px "Thonburi",system-ui,sans-serif;color:var(--mint);white-space:nowrap}
+#terrain{font:600 13px/24px system-ui,sans-serif;color:var(--mint);white-space:nowrap}
 #terrain[data-kind=water]{color:#92cff7}
 .hints{color:var(--muted);font-size:13px;gap:9px}
 .hints i{margin-inline:4px;width:3px;height:3px;background:#7190a5}
@@ -162,45 +162,45 @@ header{position:relative;z-index:3}
    <svg id="globe" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg>
    <svg id="wordmark" viewBox="0 0 66 7" aria-hidden="true" shape-rendering="crispEdges"></svg>
   </div>
-  <nav aria-label="ไปยังพื้นที่">
-   <button data-view="world" aria-pressed="true">ทั้งโลก</button>
-   <button data-view="europe">ยุโรป</button>
-   <button data-view="greenland">กรีนแลนด์</button>
-   <button data-view="antarctica">แอนตาร์กติกา</button>
-   <button data-view="thailand">ไทย</button>
+  <nav aria-label="Jump to">
+   <button data-view="world" aria-pressed="true">World</button>
+   <button data-view="europe">Europe</button>
+   <button data-view="greenland">Greenland</button>
+   <button data-view="antarctica">Antarctica</button>
+   <button data-view="thailand">Thailand</button>
   </nav>
   <div class="tools">
-   <button id="colors" class="tool" aria-label="สีแผนที่" title="เปลี่ยนสีแผนที่" aria-expanded="false" aria-controls="color-panel">
+   <button id="colors" class="tool" aria-label="Colors" title="Change map colors" aria-expanded="false" aria-controls="color-panel">
      <span class="color-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-     <span class="color-title">สีแผนที่</span>
+     <span class="color-title">Colors</span>
    </button>
    <section id="color-panel" aria-labelledby="pal-title" hidden>
      <div class="panel-top">
-       <h2 id="pal-title">สีแผนที่</h2>
-       <button id="close-colors" aria-label="ปิดเมนูสี"><svg viewBox="0 0 16 16" fill="none"><path d="m3 3 10 10M3 13 13 3" stroke="currentColor" stroke-width="2"/></svg></button>
+       <h2 id="pal-title">Colors</h2>
+       <button id="close-colors" aria-label="Close colors"><svg viewBox="0 0 16 16" fill="none"><path d="m3 3 10 10M3 13 13 3" stroke="currentColor" stroke-width="2"/></svg></button>
      </div>
-     <div id="styles" role="group" aria-label="ชุดสี"></div>
+     <div id="styles" role="group" aria-label="Palettes"></div>
      <div class="panel-top edit-title">
-       <h3>ปรับสีภูมิประเทศ</h3>
-       <button id="reset-colors">คืนค่าเริ่มต้น</button>
+       <h3>Terrain colors</h3>
+       <button id="reset-colors">Reset</button>
      </div>
      <div id="inks"></div>
    </section>
-   <a href="assets/world.png" download="world-pixel-2000.png" class="tool" id="download" title="บันทึกแผนที่ตามสีที่เลือก" aria-label="ดาวน์โหลดแผนที่ PNG">
+   <a href="assets/world.png" download="world-pixel-2000.png" class="tool" id="download" title="Save map with these colors" aria-label="Download map PNG">
     <svg viewBox="0 0 20 20"><path d="M9 2h2v9h2V9h2V7h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V7h2v2h2v2h2zM2 14h2v3h12v-3h2v5H2z"/></svg><span>PNG</span>
    </a>
-   <button class="tool" id="full" aria-label="เต็มหน้าจอ" title="เต็มหน้าจอ (F)">
+   <button class="tool" id="full" aria-label="Full screen" title="Full screen (F)">
     <svg viewBox="0 0 20 20"><path d="M1 1h7v2H3v5H1zM12 1h7v7h-2V3h-5zM1 12h2v5h5v2H1zM17 12h2v7h-7v-2h5z"/></svg>
    </button>
   </div>
  </header>
  <main id="stage">
-  <canvas id="map" tabindex="0" aria-label="แผนที่โลกแบบพิกเซล ใช้ปุ่มลูกศรเพื่อเลื่อน เครื่องหมายบวกหรือลบเพื่อซูม และเลขศูนย์เพื่อดูทั้งโลก"></canvas>
+  <canvas id="map" tabindex="0" aria-label="Pixel world map. Pan with the arrow keys, zoom with plus or minus, and press zero for the world view."></canvas>
   <div id="mini" hidden>
-   <canvas id="overview" width="480" height="239" aria-label="แผนที่ย่อ แตะเพื่อเลื่อนตำแหน่ง"></canvas>
+   <canvas id="overview" width="480" height="239" aria-label="Minimap. Tap to pan."></canvas>
    <div id="window"></div>
   </div>
-  <p id="status" role="status">กำลังเปิดแผนที่…</p>
+  <p id="status" role="status">Loading map…</p>
  </main>
  <footer>
   <div class="readout">
@@ -209,13 +209,13 @@ header{position:relative;z-index:3}
   </div>
   <div class="hints" aria-hidden="true">
    <svg viewBox="0 0 20 20"><path d="M7 1h6v2H7zM5 3h2v2H5zm8 0h2v2h-2zM3 5h2v10H3zm12 0h2v10h-2zM5 15h2v2H5zm8 0h2v2h-2zM7 17h6v2H7zM9 5h2v5H9z"/></svg>
-   <span>เลื่อนล้อเพื่อซูม</span><i></i><span>ลากเพื่อเลื่อนแผนที่</span>
+   <span>Scroll to zoom</span><i></i><span>Drag to pan</span>
   </div>
   <div class="zoom">
-   <button id="out" aria-label="ซูมออก" title="ซูมออก (−)"><svg viewBox="0 0 16 16"><path d="M1 7h14v2H1z"/></svg></button>
-   <button id="level" title="ดูที่ขนาดพิกเซลจริง (1)" aria-label="ดูที่ขนาดพิกเซลจริง">พอดี</button>
-   <button id="in" aria-label="ซูมเข้า" title="ซูมเข้า (+)"><svg viewBox="0 0 16 16"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z"/></svg></button>
-   <button id="fit" title="ดูทั้งโลก (0)" aria-label="ดูทั้งโลก"><svg viewBox="0 0 20 20"><path d="M1 1h6v2H3v4H1zm12 0h6v6h-2V3h-4zM1 13h2v4h4v2H1zm16 0h2v6h-6v-2h4zM6 6h8v8H6z"/></svg></button>
+   <button id="out" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 16 16"><path d="M1 7h14v2H1z"/></svg></button>
+   <button id="level" title="Actual size (1)" aria-label="Actual size">Fit</button>
+   <button id="in" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 16 16"><path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z"/></svg></button>
+   <button id="fit" title="World view (0)" aria-label="World view"><svg viewBox="0 0 20 20"><path d="M1 1h6v2H3v4H1zm12 0h6v6h-2V3h-4zM1 13h2v4h4v2H1zm16 0h2v6h-6v-2h4zM6 6h8v8H6z"/></svg></button>
   </div>
  </footer>
 </div>
@@ -321,10 +321,10 @@ const AtlasColors = (() => {
   ];
   // Vegetation, dry ground, snow, exposed polar soil.
   const choices = [
-    {id:'spring',title:'ใบไม้ผลิ',colors:['a8dba7','f5dfb6','f5f8f9','c9cac8']},
-    {id:'mint',title:'มิ้นต์',colors:['a0dcca','f7d6b9','f4f9fb','c8cdd0']},
-    {id:'sun',title:'แดดอ่อน',colors:['c3dfa3','f6d5a6','fbfaf5','d2cec7']},
-    {id:'classic',title:'สีเดิม',colors:[original[0],original[9],original[20],original[21]]}
+    {id:'spring',title:'Spring',colors:['a8dba7','f5dfb6','f5f8f9','c9cac8']},
+    {id:'mint',title:'Mint',colors:['a0dcca','f7d6b9','f4f9fb','c8cdd0']},
+    {id:'sun',title:'Sunlight',colors:['c3dfa3','f6d5a6','fbfaf5','d2cec7']},
+    {id:'classic',title:'Classic',colors:[original[0],original[9],original[20],original[21]]}
   ];
   const hex = n => Math.min(255,Math.max(0,Math.round(n))).toString(16).padStart(2,'0');
   const rgb = ink => ink.match(/../g).map(part=>parseInt(part,16));
@@ -337,8 +337,8 @@ const AtlasColors = (() => {
   }
   // Each entry is one native palette index, with separate bands for ice and exposed rock.
   const terrain = {
-    id:'terrain',title:'ภูมิประเทศ',
-    labels:['ป่าเขตร้อน','ทุ่งหญ้า','ป่าเขตหนาว','ทุ่งหญ้าแห้ง','ทะเลทราย','ดินแดง','ที่สูง','หิมะ','ดินขั้วโลก'],
+    id:'terrain',title:'Terrain',
+    labels:['Rainforest','Grassland','Boreal forest','Steppe','Desert','Red soil','Highlands','Snow','Polar soil'],
     colors:['70c79c','b0dc91','96cfb7','e2dc96','f8d18b','f1ac7d','dec4a8','f7fbff','bec1c3']
   };
   function regionInks(colors) {
@@ -425,7 +425,7 @@ function paletteControl(change) {
   const key='pixel-atlas-terrain-v2';
   const {terrain,tint}=AtlasColors;
   const choices=[terrain,...AtlasColors.choices];
-  const labels=['พืชพรรณ','ดินและทราย','หิมะ','ดินขั้วโลก'];
+  const labels=['Vegetation','Soil and sand','Snow','Polar soil'];
   let current=choices[0].colors.slice(), job=0, lastURL=null, ticket=0;
   try {
     const saved=JSON.parse(localStorage.getItem(key));
@@ -449,7 +449,7 @@ function paletteControl(change) {
       const color=row.querySelector('[type=color]'),hex=row.querySelector('.hex');
       row.querySelector('span').textContent=label;
       color.setAttribute('aria-label',label);
-      hex.setAttribute('aria-label','รหัสสี '+label);
+      hex.setAttribute('aria-label','Hex code for '+label);
       color.oninput=()=>select(current.map((ink,i)=>i===index?color.value.slice(1):ink));
       hex.onfocus=()=>hex.select();
       hex.oninput=()=>{
@@ -492,7 +492,7 @@ function paletteControl(change) {
     img.onerror=()=>{
       URL.revokeObjectURL(nextURL);
       if(token!==ticket)return;
-      find('status').textContent='เปิดแผนที่ไม่ได้ กรุณาโหลดหน้าใหม่';
+      find('status').textContent='Could not load the map. Please reload this page.';
       find('status').hidden=false;
     };
     img.src=nextURL;
@@ -571,17 +571,17 @@ const pinch = () => {
 function updatePoint(){
   const p=pointer && camera.screenToWorld(pointer.x,pointer.y);
   const ok=p&&camera.contains(p.x,p.y);
-  el('coords').textContent=ok ? 'X '+String(Math.floor(p.x)).padStart(4,'0')+'  Y '+String(Math.floor(p.y)).padStart(3,'0') : p ? 'นอกแผนที่' : camera.width+' × '+camera.height+' px';
+  el('coords').textContent=ok ? 'X '+String(Math.floor(p.x)).padStart(4,'0')+'  Y '+String(Math.floor(p.y)).padStart(3,'0') : p ? 'Off map' : camera.width+' × '+camera.height+' px';
   const kind=ok ? (camera.isLand(p.x,p.y)?'land':'water') : '';
   el('terrain').dataset.kind=kind;
-  el('terrain').textContent=kind==='land'?'แผ่นดิน':kind==='water'?'น้ำ':'';
+  el('terrain').textContent=kind==='land'?'Land':kind==='water'?'Water':'';
 }
 function draw(){
   frame=0;
   camera.draw();
   const c=camera, fit=c.scale<=c.fit+.00001;
   board.classList.toggle('grab',!fit);
-  el('level').textContent=fit?'พอดี':Number(c.scale.toFixed(2))+'×';
+  el('level').textContent=fit?'Fit':Number(c.scale.toFixed(2))+'×';
   el('in').disabled=c.scale>=c.max-.00001;
   el('out').disabled=fit;
   if(fit) preset='world';
@@ -646,7 +646,7 @@ function start(){
     } catch { el('full').style.display='none'; }
   };
   document.addEventListener('fullscreenchange',()=>{
-    const name=document.fullscreenElement?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ';
+    const name=document.fullscreenElement?'Exit full screen':'Full screen';
     el('full').title=name+' (F)';el('full').setAttribute('aria-label',name);
   });
   overview.onpointerdown=e=>{overview.setPointerCapture(e.pointerId);trackMini(e)};

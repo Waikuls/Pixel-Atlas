@@ -17,9 +17,9 @@ art('treaty',(r,p,s)=>{
  r('ac3437',17,23,4,7);r('ac3437',23,23,4,7);p('c3742b',15,13,14,13,4);p(gold,16,14,12,10,3);s(21,18);
 });
 const newsTypes={
- ตั้งเมือง:[structures.house[3],'#ffd37d'],ดินแดน:[iconBank.flag,'#97d7ff'],กองทัพ:[iconBank.trooper,'#c2b6ff'],
- สงคราม:[iconBank.alarm,'#ff9e91'],ประท้วง:[iconBank.alarm,'#ffb17a'],พันธมิตร:[iconBank.treaty,'#77ebc1'],
- การค้า:[iconBank.coins,'#ffdc87'],เศรษฐกิจ:[structures.factory[3],'#92e9cc']
+ Settlement:[structures.house[3],'#ffd37d'],Territory:[iconBank.flag,'#97d7ff'],Military:[iconBank.trooper,'#c2b6ff'],
+ War:[iconBank.alarm,'#ff9e91'],Protest:[iconBank.alarm,'#ffb17a'],Allies:[iconBank.treaty,'#77ebc1'],
+ Trade:[iconBank.coins,'#ffdc87'],Economy:[structures.factory[3],'#92e9cc']
 };
 const newsGlobe=el('globe').cloneNode(true);
 newsGlobe.removeAttribute('id');
@@ -36,7 +36,7 @@ function publish(category,headline){
  item.lastChild.textContent=headline;
  feed.prepend(item);
  if(feed.children.length>50)feed.lastChild.remove();
- text('newsCount',feed.children.length+' เหตุการณ์ล่าสุดในรอบนี้');
+ text('newsCount',feed.children.length+(feed.children.length===1?' event':' events')+' this round · Newest first');
  bar.hidden=false;bar.style.setProperty('--accent',color);
  el('newsIcon').src=src;
  text('headline',headline);
