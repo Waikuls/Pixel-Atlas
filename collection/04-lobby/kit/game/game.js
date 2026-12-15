@@ -1,0 +1,392 @@
+'use strict';
+const board=el('map'),terrain=new Image(),rates=[10,25,35,50,75];
+let camera,g,view,phase='setup',origin=null,rate=1,share=25;
+let hover=null,needsDraw=true,previous=0,simTime=0,dialogMode='',zoomTrip=null,lastHUD=0;
+const handles=new Map(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pct=n=>(n/g.total*100).toFixed(2)+'%';
+const count=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+const label=(id,s)=>{if(el(id).textContent!==s)el(id).textContent=s};
+function notice(text,type='',duration=2450){
+  const b=el('notice');b.hidden=!text;b.className='hud center '+type;b.textContent=text;
+  clearTimeout(notice.timer);notice.timer=setTimeout(()=>b.hidden=true,duration);
+}
+function swatch(color){
+  const d=document.createElement('span');d.className='dot';d.style.background=color;return d;
+}
+function fraction(q){
+  share=q;
+  for(const b of el('ratios').children){
+    const on=Number(b.value)===q;b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',String(on));
+  }
+  hud();
+}
+function setPhase(s){
+  phase=s;hover=null;el('tip').hidden=true;el('leaders').hidden=true;
+  const setup=!g.started;
+  el('summary').hidden=setup;el('guide').hidden=!setup;
+  el('setup').hidden=!setup;el('playing').hidden=setup;
+  el('pause').disabled=setup;el('start').disabled=!origin;
+  el('home').disabled=!origin;
+  label('heading',origin?'ปักธงแล้ว':'เลือกจุดเริ่มต้น');
+  label('subtitle',origin?'แตะจุดใหม่เพื่อย้ายธง หรือกดเริ่มเกม':'คลิกพื้นที่ว่างบนบกเพื่อตั้งเมืองหลวง');
+  el('pause').innerHTML=icon('pause');
+  needsDraw=true;hud();
+}
+function getHomeScale(){
+  return limit(Math.round(Math.min(camera.vw/162,camera.vh/97)),5,12);
+}
+function fly(x,y,s,ms=500){
+  if(reduce||!ms){camera.set(x,y,s);zoomTrip=null;needsDraw=true;return}
+  zoomTrip={x,y,s,mx:camera.cx,my:camera.cy,ms,start:performance.now(),a:camera.scale};
+}
+function home(){
+  const c=camera;
+  const p=g.started?{x:g.me.ax,y:g.me.ay}:origin;
+  if(!p)return;
+  const s=g.started?getHomeScale():limit(Math.min(c.vw/305,c.vh/255),2,5.25);
+  fly(p.x,p.y-(g.started?0:6),s,450);
+}
+function fitSetup(){
+  // Keep the poles clear of both control bars while choosing a start.
+  const margin=Math.max(el('top').getBoundingClientRect().bottom,camera.vh-el('dock').getBoundingClientRect().top)+6;
+  camera.fit=Math.min(camera.vw/W,Math.max(camera.vh*.5,camera.vh-2*margin)/H);
+  camera.home();
+}
+function setup(){
+  origin=null;zoomTrip=null;
+  setPhase('setup');fraction(25);fitSetup();
+}
+let peak=0;
+function report(exit){
+ if(parent===window)return;
+ const round=g.started?{time:Math.floor(g.time),peak,won:g.trophy,taken:g.taken}:null;
+ parent.postMessage({type:'lobby-result',exit,round},'*')
+}
+function reset(){
+  if(g.started)report(false);
+  peak=0;
+  g.reset();view.effects=[];view.lastMap=-1;
+  simTime=0;rate=1;el('speed').textContent='1×';
+  el('fronts').replaceChildren();notice('');
+  setup();
+}
+function start(){
+  if(g.started||!origin)return;
+  if(!g.begin(origin.x,origin.y,el('name').value)){
+    notice('เลือกพื้นที่ว่างบนบกอีกครั้ง');return;
+  }
+  el('yourName').textContent=g.me.name;
+  label('objective',g.island?'เป้าทั้งเกาะ':'เป้า 1%');
+  el('name').blur();simTime=0;setPhase('playing');camera.resize();
+  home();notice('คลิกพื้นว่างเพื่อขยายเขต • คลิกเขตที่ติดกันเพื่อยึด', '',4500);
+}
+function target(x,y){
+  const a=camera.screenToWorld(x,y);
+  const id=camera.contains(a.x,a.y)?g.tiles[Math.floor(a.y)*W+Math.floor(a.x)]:-1;
+  return {id,x:a.x,y:a.y};
+}
+function clickAt(x,y){
+  if(dialogMode||phase==='over')return;
+  const a=target(x,y);
+  if(a.id<0){notice('เลือกพื้นที่บนบก');return}
+  if(!g.started){
+    const p=g.location(a.x,a.y);
+    if(!p){notice('ตั้งเมืองตรงนี้ไม่ได้ ลองเลือกพื้นที่ว่างใกล้ ๆ');return}
+    origin=p;zoomTrip=null;setPhase('setup');
+    view.effect(p.x,p.y,'#fff6bb');notice('');needsDraw=true;return;
+  }
+  if(a.id===1){notice('คลิกนอกเขตสีทองเพื่อขยายพื้นที่');return}
+  if(!g.borders(g.me,a.id)){
+    notice(a.id?'ต้องมีชายแดนติดกันก่อน ลองขยายเข้าไปใกล้':'ไม่มีที่ว่างติดเขตแล้ว ลองคลิกเขตข้างเคียง');return;
+  }
+  const order=g.send(g.me,a.id,share,a.x,a.y);
+  if(!order){notice('กำลังไม่พอ รอให้กำลังเพิ่มอีกนิด');return}
+  notice('');view.effect(a.x,a.y,a.id?'#ffefae':'#ffffff');
+  hud();needsDraw=true;
+}
+function tooltip(){
+  const tip=el('tip');
+  if(!hover||hover.x<7||hover.y<7||handles.size||dialogMode||zoomTrip){tip.hidden=true;return}
+  const a=target(hover.x,hover.y);
+  if(a.id<0){tip.hidden=true;return}
+  const f=g.factions[a.id],you=g.me;
+  const who=el('who'),stats=el('stats'),action=el('action');
+  const name=f?(f.name+(f.human?' · คุณ':f.quiet?' · บอต':'')):'พื้นที่ว่าง';
+  if(who.textContent!==name){
+    who.replaceChildren(swatch(f?f.c:'#c5e7ae'),document.createTextNode(name));
+  }
+  const send=compact(Math.floor(you.troops*share/100));
+  stats.hidden=!f||!g.started;
+  if(f)stats.textContent='กำลัง '+compact(f.troops)+'  ·  พื้นที่ '+pct(f.size);
+  let text,type='';
+  if(!g.started){text=f?'พื้นที่นี้มีเจ้าของแล้ว':'คลิกเพื่อตั้งเมืองหลวง';type=f?'danger':''}
+  else if(a.id===1)text='เขตของคุณ';
+  else if(!g.borders(you,a.id)){
+    type='danger';text=a.id?'ต้องมีเขตแดนติดกันก่อน':'ไม่มีพื้นที่ว่างติดเขต';
+  }
+  else {text=(a.id?'คลิกเพื่อยึด · ':'คลิกเพื่อขยาย · ')+send;type=a.id?'attack':''}
+  action.textContent=text;action.className=type;tip.hidden=false;
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=(hover.x+w+25>camera.vw?hover.x-w-16:hover.x+17)+'px';
+  tip.style.top=(hover.y+h+28>camera.vh?hover.y-h-14:hover.y+17)+'px';
+}
+function leaderboard(){
+  const panel=el('leaders');if(panel.hidden)return;
+  const list=g.factions.slice(1).filter(f=>f.size).sort((a,b)=>b.size-a.size);
+  const title=document.createElement('header');title.textContent='อันดับพื้นที่ · เหลือ '+list.length+' ฝ่าย';
+  panel.replaceChildren(title);
+  const top=list.slice(0,6);if(!top.includes(g.me)&&g.me.size)top.push(g.me);
+  for(const f of top){
+    const row=document.createElement('div'),rank=document.createElement('b'),score=document.createElement('em');
+    rank.textContent='#'+(list.indexOf(f)+1);score.textContent=pct(f.size);
+    if(f.human)row.className='me';
+    row.append(rank,swatch(f.c),document.createTextNode(f.name),score);panel.append(row);
+  }
+}
+function orders(){
+  const panel=el('fronts'),show=new Set();
+  for(const o of g.orders){
+    if((o.who!==1&&o.to!==1)||o.left<=0)continue;
+    const incoming=o.who!==1,f=g.factions[incoming?o.who:o.to];
+    if(!o.box){
+      const row=o.box=document.createElement('div');row.className='front'+(incoming?' incoming':'');
+      const title=document.createElement('strong');
+      title.append(swatch(f?f.c:'#8fedbd'),document.createTextNode(!f?'ขยายเขต':(incoming?'รับมือ ':'ยึด ')+f.name));
+      row.append(title,document.createElement('b'));
+      if(!incoming){
+        const back=document.createElement('button');back.innerHTML=icon('undo');
+        back.title='ถอนกำลังที่เหลือ';back.setAttribute('aria-label',back.title);
+        back.onclick=()=>{if(o.left>0){g.cancel(o);hud();notice('ถอนกำลังที่เหลือกลับแล้ว')}};
+        row.append(back);
+      }
+      const bar=document.createElement('div');bar.className='bar';bar.append(document.createElement('div'));row.append(bar);
+      panel.append(row);
+    }
+    if(!o.box.isConnected)panel.append(o.box);
+    show.add(o.box);
+    o.box.querySelector('b').textContent=compact(o.left);
+    o.box.querySelector('.bar>div').style.width=(100*o.left/o.original)+'%';
+  }
+  for(const row of [...panel.children])if(!show.has(row))row.remove();
+}
+function hud(){
+  if(!g.started)return;
+  const m=g.me;peak=Math.max(peak,m.size/g.total*100);
+  label('troops',compact(m.troops));label('cap','/ '+compact(g.cap(m)));
+  label('gain','+'+Math.round(g.income(m))+'/วิ');
+  el('supply').style.width=Math.min(100,100*m.troops/g.cap(m))+'%';
+  label('amount',compact(Math.floor(m.troops*share/100)));
+  label('area',m.size.toLocaleString('en-US')+' ช่อง');
+  label('percent',pct(m.size));label('clock',count(g.time));label('rank','#'+g.rank());
+  el('fill').style.width=Math.min(100,m.size*100/g.goal)+'%';
+  orders();leaderboard();
+}
+function closeDialog(){
+  el('backdrop').hidden=true;dialogMode='';
+  el('pause').innerHTML=icon('pause');previous=performance.now();needsDraw=true;
+  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
+}
+function modal(mode){
+  if(dialogMode)return;
+  dialogMode=mode;hover=null;el('tip').hidden=true;el('leaders').hidden=true;
+  const over=mode==='over',win=mode==='win',restart=mode==='restart';
+  const leave=mode==='leave';
+  const names={leave:'กลับล็อบบี้?',help:'วิธีเล่น',pause:'พักเกม',restart:'เริ่มเกมใหม่?',win:g.island?'ครองทั้งเกาะแล้ว!':'ครองพื้นที่ได้ 1% แล้ว!',over:'เสียเขตทั้งหมดแล้ว'};
+  el('symbol').innerHTML=icon(win?'cup':restart?'restart':mode==='pause'?'pause':mode==='help'?'help':'flag');
+  label('title',names[mode]);
+  const help='<p><b>1. ตั้งเมืองหลวง</b> คลิกพื้นที่ว่างบนบกเพื่อปักธง ย้ายธงได้จนกว่าจะกดเริ่มเกม</p><p><b>2. ขยายเขต</b> คลิกพื้นที่ว่าง สีทองจะค่อย ๆ แผ่จากชายแดนไปทางที่เลือก คลิกซ้ำเพื่อส่งกำลังเพิ่ม</p><p><b>3. ยึดพื้นที่</b> เมื่อชายแดนติดกัน คลิกเขตสีอื่นหรือเขตบอตสีเทา เลือกเปอร์เซ็นต์ด้านล่างเพื่อแบ่งกำลัง กดลูกศรในรายการเพื่อถอนกำลังที่เหลือ</p><p><b>เป้าหมาย</b> ครองแผ่นดินให้ถึง 1% หรือยึดทั้งเกาะหากเกาะเล็กกว่าเป้า จากนั้นเล่นต่อได้</p><p>ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือสองนิ้วเพื่อซูม กด C กลับเขตตัวเอง และ Space เพื่อพักเกม</p>';
+  const stats='เวลา '+count(g.time)+' · ครองพื้นที่ '+pct(g.me.size)+'<br>ยึดเขตสำเร็จ '+g.taken+' ฝ่าย';
+  el('message').innerHTML=leave?'จบรอบและบันทึกสถิติทันที จะกลับมาเล่นรอบนี้ต่อไม่ได้<br><br>'+stats:mode==='help'?help:restart?'พื้นที่และกำลังรอบนี้จะถูกล้าง คุณจะกลับไปเลือกจุดเริ่มต้นอีกครั้ง':stats;
+  el('backLobby').hidden=parent===window||!(win||over||mode==='pause');
+  el('backLobby').onclick=()=>{if(win||over)report(true);else{closeDialog();modal('leave')}};
+  el('ok').textContent=leave?'จบรอบ':over||restart?'เริ่มใหม่':mode==='help'?'เข้าใจแล้ว':'เล่นต่อ';
+  el('other').hidden=mode==='help'||over;el('other').textContent=restart||leave?'ยกเลิก':'เริ่มใหม่';
+  el('ok').onclick=()=>{if(leave){report(true);return}closeDialog();if(over||restart)reset()};
+  el('other').onclick=()=>{closeDialog();if(!restart&&!leave)modal('restart')};
+  if(mode==='pause')el('pause').innerHTML=icon('play');
+  el('backdrop').hidden=false;el('ok').focus({preventScroll:true});
+}
+function pause(){
+  if(dialogMode==='pause')closeDialog();
+  else if(g.started&&!dialogMode)modal('pause');
+}
+function loop(now){
+  requestAnimationFrame(loop);
+  const delta=Math.min(.25,Math.max(0,(now-previous)/1000));previous=now;
+  if(dialogMode||document.hidden)return;
+  if(phase==='playing'){
+    simTime+=delta*rate;
+    while(simTime>=STEP){
+      simTime-=STEP;g.tick();needsDraw=true;
+      if(!g.me.size){phase='over';modal('over');break}
+      if(!g.trophy&&g.me.size>=g.goal){g.trophy=true;modal('win');break}
+    }
+  }
+  if(zoomTrip){
+    const z=zoomTrip,t=limit((now-z.start)/z.ms,0,1),k=1-(1-t)**3;
+    camera.set(z.mx+(z.x-z.mx)*k,z.my+(z.y-z.my)*k,z.a*(z.s/z.a)**k);
+    if(t===1)zoomTrip=null;
+    needsDraw=true;
+  }
+  if(needsDraw||view.effects.length||(!g.started&&origin&&!reduce&&now-lastHUD>65)){
+    view.draw(now);tooltip();hud();
+    needsDraw=false;lastHUD=now;
+  }
+}
+function changeZoom(dir){
+  const c=camera;
+  const levels=[c.fit,.5,.75,1,1.5,2,3,4,5,6,8,10,12,16,20,24,32];
+  const s=dir>0?levels.find(z=>z>c.scale+.001):levels.reverse().find(z=>z<c.scale-.001);
+  if(s){zoomTrip=null;c.set(c.cx,c.cy,s);needsDraw=true}
+}
+function controls(){
+  const c=camera;
+  for(const q of rates){
+    const b=document.createElement('button');
+    b.textContent=q+'%';b.value=q;b.onclick=()=>fraction(q);
+    el('ratios').append(b);
+  }
+  el('name').oninput=()=>needsDraw=true;
+  el('name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)start()};
+  el('home').onclick=()=>home();el('world').onclick=()=>fly(W/2,H/2,c.fit);
+  el('level').onclick=()=>fly(c.cx,c.cy,Math.max(c.fit,1),200);
+  el('out').onclick=()=>changeZoom(-1);el('in').onclick=()=>changeZoom(1);
+  el('help').onclick=()=>modal('help');
+  el('start').onclick=start;
+  el('speed').onclick=()=>{rate=rate===4?1:rate*2;label('speed',rate+'×')};
+  el('restart').onclick=()=>g.started?modal('restart'):reset();
+  el('pause').onclick=pause;
+  el('ranking').onclick=()=>{el('leaders').hidden=!el('leaders').hidden;leaderboard()};
+  if(!document.fullscreenEnabled)el('full').hidden=true;
+  el('full').onclick=async()=>{
+    try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+    catch{notice('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มหน้าจอ')}
+  };
+  const overview=el('overview');
+  const relocate=e=>{
+    const r=overview.getBoundingClientRect();
+    zoomTrip=null;c.set((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H,Math.max(c.scale,c.fit*3.5));needsDraw=true;
+  };
+  overview.onpointerdown=e=>{overview.setPointerCapture(e.pointerId);relocate(e)};
+  overview.onpointermove=e=>{if(overview.hasPointerCapture(e.pointerId))relocate(e)};
+  const loc=e=>{const r=board.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  const pinch=()=>{
+    const [a,b]=[...handles.values()];
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+  };
+  let gesture,moved=false;
+  board.onpointerdown=e=>{
+    if(e.button!==0||handles.size>=2||dialogMode)return;
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    el('leaders').hidden=true;el('tip').hidden=true;
+    const p=loc(e);handles.set(e.pointerId,p);hover=null;
+    board.setPointerCapture(e.pointerId);
+    if(handles.size===1){gesture={at:p,prev:p};moved=false}
+    else{
+      moved=true;zoomTrip=null;const mid=pinch();
+      gesture={anchor:c.screenToWorld(mid.x,mid.y),s:c.scale,d:mid.d};
+    }
+  };
+  board.onpointermove=e=>{
+    const p=loc(e);
+    if(!handles.has(e.pointerId)){
+      if(e.pointerType!=='touch'){hover=p;tooltip()}return;
+    }
+    handles.set(e.pointerId,p);
+    if(handles.size===2){
+      const mid=pinch();c.zoomAt(mid.x,mid.y,gesture.s*mid.d/gesture.d,gesture.anchor);
+    }else{
+      if(!moved&&Math.hypot(p.x-gesture.at.x,p.y-gesture.at.y)<(e.pointerType==='touch'?7:4))return;
+      moved=true;zoomTrip=null;board.classList.add('drag');
+      c.pan(p.x-gesture.prev.x,p.y-gesture.prev.y);gesture.prev=p;
+    }
+    needsDraw=true;
+  };
+  board.onpointerup=board.onpointercancel=board.onlostpointercapture=e=>{
+    if(!handles.has(e.pointerId))return;
+    const p=handles.get(e.pointerId);handles.delete(e.pointerId);
+    if(handles.size===1){const q=[...handles.values()][0];gesture={at:q,prev:q};moved=true;return}
+    board.classList.remove('drag');
+    if(!moved&&e.type==='pointerup')clickAt(p.x,p.y);
+  };
+  board.onpointerleave=()=>{hover=null;el('tip').hidden=true};
+  board.addEventListener('wheel',e=>{
+    e.preventDefault();zoomTrip=null;
+    const p=loc(e),v=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?240:1);
+    c.zoomAt(p.x,p.y,c.scale*Math.exp(limit(-v*(e.ctrlKey?.009:.0037),-.8,.8)));
+    needsDraw=true;
+  },{passive:false});
+  board.oncontextmenu=e=>e.preventDefault();
+  window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLInputElement)return;
+    if(dialogMode){
+      if(e.key==='Escape'&&dialogMode!=='over'||e.key===' '&&dialogMode==='pause'){
+        e.preventDefault();closeDialog();
+      }else if(e.key==='Tab'){
+        e.preventDefault();
+        const buttons=[...el('dialog').querySelectorAll('button:not([hidden])')];
+        buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
+      }
+      return;
+    }
+    if(e.key===' '&&e.target instanceof HTMLButtonElement&&!g.started)return;
+    const key=e.key.toLowerCase();
+    switch(key){
+      case ' ':case 'p':pause();break;
+      case 'escape':if(!el('leaders').hidden)el('leaders').hidden=true;else pause();break;
+      case 'f':el('full').click();break;
+      case 'r':el('restart').click();break;
+      case 'c':home();break;
+      case '0':el('world').click();break;
+      case '1':el('level').click();break;
+      case '+':case '=':changeZoom(1);break;
+      case '-':case '_':changeZoom(-1);break;
+      case '?':modal('help');break;
+      case 'q':fraction(rates[Math.max(0,rates.indexOf(share)-1)]);break;
+      case 'e':fraction(rates[Math.min(rates.length-1,rates.indexOf(share)+1)]);break;
+      case 'arrowleft':case 'arrowright':case 'arrowup':case 'arrowdown':
+        zoomTrip=null;c.pan(key==='arrowleft'?64:key==='arrowright'?-64:0,key==='arrowup'?64:key==='arrowdown'?-64:0);needsDraw=true;break;
+      default:return;
+    }
+    e.preventDefault();
+  });
+  new ResizeObserver(()=>{
+    if(c.vw===board.clientWidth&&c.vh===board.clientHeight)return;
+    const fitted=c.scale<=c.fit+.001;
+    zoomTrip=null;c.resize();
+    if(!g.started&&fitted)fitSetup();
+    needsDraw=true;
+    if(dialogMode)view.draw(performance.now());
+  }).observe(board);
+  document.addEventListener('visibilitychange',()=>{
+    previous=performance.now();if(document.hidden&&phase==='playing'&&!dialogMode)modal('pause');
+  });
+}
+terrain.onload=()=>{
+  camera=new PixelMap(board,terrain,landRuns);
+  g=new Realm(camera.land,initialRoster);
+  view=new Display(camera,g);g.note=notice;
+  controls();setup();
+  if(parent!==window){
+    el('leave').hidden=false;el('wordmark').style.display='none';
+    el('leave').onclick=()=>g.started?modal('leave'):report(true);
+    window.addEventListener('message',e=>{
+      if(e.source!==parent||e.data?.type!=='lobby-init'||g.started)return;
+      const {name,mode,difficulty,face}=e.data;
+      if(typeof name==='string')el('name').value=name.slice(0,14);
+      const level=Number.isInteger(difficulty)&&['ง่าย','กลาง','ยาก'][difficulty];
+      label('modeName',mode==='pvp'?'ผู้เล่นอื่น · ตัวอย่าง':'บอต · '+(level||'กลาง'));
+      if(typeof face==='string'&&(face.startsWith('data:image/png;base64,')||face.startsWith(new URL('../sheets/',document.baseURI).href))){
+        for(const badge of document.querySelectorAll('.personal>i')){
+          const portrait=new Image();portrait.src=face;portrait.alt='';
+          badge.replaceChildren(portrait);badge.classList.add('face')
+        }
+      }
+    });
+    parent.postMessage({type:'lobby-ready'},'*')
+  }
+  el('loading').hidden=true;requestAnimationFrame(loop);
+};
+terrain.onerror=()=>label('loading','เปิดแผนที่ไม่ได้');
+terrain.src='assets/world.png';
