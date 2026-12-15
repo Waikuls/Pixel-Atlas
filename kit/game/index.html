@@ -36,12 +36,13 @@
   <canvas id="map" aria-label="แผนที่จังหวัด ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือสองนิ้วซูม หรือเลือกจังหวัดผ่านช่องค้นหา"></canvas>
   <div id="rivalMarks"></div>
   <canvas id="army" aria-hidden="true"></canvas>
-  <button class="hud" id="newsBar" aria-haspopup="dialog" hidden><b>ข่าวโลก</b><span id="headline" aria-live="polite"></span><i data-i="list"></i></button>
+  <button class="hud" id="newsBar" aria-haspopup="dialog" hidden><img id="newsIcon" alt=""><b>ข่าวโลก</b><span id="headline" aria-live="polite"></span><i data-i="list"></i></button>
   <section id="operations" aria-label="กำลังยึดจังหวัด"></section>
   <div class="hud" id="key" hidden><span></span>เขตของเรา<span></span><b id="keyAction">ยึดได้</b></div>
   <div class="hud" id="economy" hidden>
    <div>พลเรือน<b id="population"></b></div>
    <div><span>เงินคลัง <small id="income"></small></span><b id="treasury"></b></div>
+   <button id="openEconomy" aria-haspopup="dialog" title="เศรษฐกิจและคลังแร่"><span id="approval"></span><progress id="approvalBar" aria-label="ความพอใจรัฐบาล" max="100"></progress>›</button>
    <span id="trainees" hidden></span>
   </div>
   <div class="hud" id="tip" hidden></div>
@@ -51,7 +52,7 @@
    <button id="strength" aria-haspopup="dialog" title="เปิดค่ายทหารเพื่อฝึกพลเรือน" hidden>
     <img id="soldier" alt="" width="36" height="36"><span>กำลังพล<b id="troops"></b></span><i data-i="plus"></i>
    </button>
-   <button id="research" title="ศูนย์วิจัยและการผลิต" aria-label="ศูนย์วิจัยและการผลิต" aria-haspopup="dialog" hidden><img src="assets/buildings/lab.png" alt=""><span>วิจัย</span></button>
+   <button id="research" title="แต้มวิจัย · ศูนย์วิจัยและการผลิต" aria-label="ศูนย์วิจัยและการผลิต" aria-haspopup="dialog" hidden><img src="assets/buildings/lab.png" alt=""><span>วิจัย</span><b id="rpBadge">0</b></button>
   </div>
   <div class="hud" id="navigation">
    <button id="players" aria-label="ผู้เล่นอื่นและการทูต" title="ผู้เล่นอื่นและการทูต" aria-haspopup="dialog" hidden><i data-i="units"></i></button>
@@ -65,7 +66,7 @@
   <button id="mini" title="เลื่อนไปยังจุดบนแผนที่ย่อ" aria-label="เลื่อนไปยังจุดบนแผนที่ย่อ"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>ดูผู้เล่น</button></div><p id="detail"></p></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><span id="deposit" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>ดูผู้เล่น</button></div><p id="detail"></p></div>
   </div>
   <div class="actions">
    <button id="cancel" hidden>ยกเลิก</button>
@@ -74,6 +75,25 @@
   </div>
   <section id="frontier" class="list" hidden></section>
  </footer>
+ <dialog id="economyPanel" aria-labelledby="economyTitle">
+  <div class="workTop"><h2 id="economyTitle">เศรษฐกิจและคลังแร่</h2><button id="closeEconomy" aria-label="ปิดเศรษฐกิจ"><i data-i="close"></i></button></div>
+  <section>
+   <h3>รายได้ <b id="revenue"></b></h3>
+   <div><img src="assets/buildings/house.png" alt="">รายได้จากพลเรือน <b id="tax"></b></div>
+   <div><img src="assets/buildings/factory.png" alt="">รายได้จากโรงงาน <b id="output"></b></div>
+  </section>
+  <section>
+   <h3 id="publicMood"></h3>
+   <p>ต่ำกว่า 40% ประชาชนจะประท้วง รายได้ทั้งสองทางหยุดจนกว่าจะกลับถึง 40%</p>
+   <p>ประกาศสงคราม −20% · เข้าค่าย 50 คน −1%</p>
+   <button id="housing">สร้างหรืออัปเกรดบ้าน +10%</button>
+  </section>
+  <section>
+   <h3>คลังแร่ <small>ผลผลิตต่อ 5 วินาทีในวงเล็บ</small></h3>
+   <div class="ores"><span>อำพัน<b id="amber"></b></span><span>ไพลิน<b id="sapphire"></b></span><span>ทับทิม<b id="ruby"></b></span></div>
+   <p>ดูชนิดแร่ที่ชื่อประเทศ ตั้งเหมืองในเขตของเรา หรือแลกแร่ผ่านการทูต</p>
+  </section>
+ </dialog>
  <dialog id="construction" aria-labelledby="buildTitle">
   <div class="workTop">
    <div><h2 id="buildTitle">สิ่งปลูกสร้าง</h2><p id="siteName"></p></div><b id="budget"></b>
@@ -110,11 +130,15 @@
    <div><h2 id="labTitle">ศูนย์วิจัยและการผลิต</h2><span id="power"></span><span id="fleet"></span></div>
    <button id="closeLab" aria-label="ปิดศูนย์วิจัย"><i data-i="close"></i></button>
   </div>
+  <div class="funding">
+   <div><strong id="rpBalance">0</strong> แต้มวิจัย</div>
+   <div><span id="rpSource"></span><progress id="rpProgress" max="1" value="0" aria-label="ความคืบหน้าแต้มวิจัยถัดไป"></progress></div>
+  </div>
   <div id="projects"></div>
   <div class="labState"><span id="labStatus" role="status"></span><progress id="labProgress" aria-label="ความคืบหน้า" max="1" hidden></progress></div>
  </dialog>
  <dialog id="newsPanel" aria-labelledby="newsTitle">
-  <div class="workTop"><div><h2 id="newsTitle">ข่าวโลก</h2>เหตุการณ์ในรอบนี้ · ล่าสุดก่อน</div>
+  <div class="workTop"><div><h2 id="newsTitle">ข่าวโลก</h2><span id="newsCount"></span></div>
    <button id="closeNews" aria-label="ปิดข่าว"><i data-i="close"></i></button>
   </div>
   <ol id="headlines"></ol>

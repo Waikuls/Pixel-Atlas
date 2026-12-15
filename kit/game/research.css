@@ -30,3 +30,20 @@
  #projects section{grid-template-columns:1fr 82px}
  #projects img,#game:has(#research:not([hidden])) #build span{display:none}
 }
+#research{position:relative}
+#rpBadge{background:#183749;color:#9dffdf;border:1px solid #519c99;border-radius:4px;padding:3px 5px;font:700 14px var(--mono)}
+.funding{display:flex;align-items:center;gap:20px;background:#103642;color:#d9fcff;padding:9px 18px;border-bottom:1px solid #347176}
+.funding>div:first-child{display:flex;align-items:center;gap:8px}
+#rpBalance{font:700 24px var(--mono);color:var(--mint)}
+.funding>div+div{flex:1;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#rpProgress{display:block;width:100%;accent-color:var(--mint);height:10px;margin-top:2px}
+#projects button.gold:disabled{background:#203f54;color:#b2cadd;border:1px solid #42627d;text-shadow:none;opacity:1;box-shadow:0 2px #0a1d2e}
+#projects small{font-variant-numeric:tabular-nums}
+@media(max-width:610px){
+ #rpBadge{position:absolute;right:-5px;top:-7px;font-size:12px;padding:2px 4px}
+ .funding{gap:8px;padding:7px 11px;font-size:12px}
+ .funding>div+div{font-size:11px}
+ #rpBalance{font-size:19px}
+}
+.materials{display:block;font-size:12px;color:var(--mint)}
+.materials.missing{color:#ffac90}

@@ -89,3 +89,7 @@
 #warChoice button{white-space:normal}
 #rivalMarks .atWar{--nation:#ff9b94!important;background:#682439}
 .nation.atWar span:before{content:"× "}
+#diplomacy th:first-child{width:17%}
+#diplomacy th:nth-child(3){width:22%}
+#diplomacy td{overflow-wrap:anywhere}
+@media(max-width:430px){#diplomacy td{font-size:12px}#diplomacy th svg{display:block;margin:auto}}

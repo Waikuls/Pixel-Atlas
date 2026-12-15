@@ -67,11 +67,12 @@ footer{min-height:88px;gap:22px;padding-block:10px max(10px,env(safe-area-inset-
 #mini{overflow:hidden;border:2px solid #59839c;background:#365f84;flex-shrink:0;width:128px;height:64px;border-radius:5px}
 #overview{width:100%;height:100%;cursor:crosshair}
 .info{gap:15px;flex:1;min-width:0}
-.info>div{min-width:0}
+.info>div{min-width:0;flex:1}
 #banner{width:40px}
 .heading{gap:10px;line-height:1.5}
 #title{font-size:21px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-#country{color:#bce7f6;background:#213e56;font-size:13px;padding:2px 9px;border-radius:4px;white-space:nowrap;max-width:45%;text-overflow:ellipsis;overflow:hidden}
+#country,#deposit{color:#bce7f6;background:#213e56;font-size:13px;padding:2px 9px;border-radius:4px;white-space:nowrap;max-width:45%;text-overflow:ellipsis;overflow:hidden}
+#deposit{color:var(--gold);flex:none;font-size:12px;padding-inline:6px}
 #detail{font-weight:500;color:var(--muted);margin:2px 0 0;font-size:14px;line-height:1.5}
 .actions button,form button{padding:0 20px;font-size:16px;height:44px}
 #near{color:var(--mint);border-color:#377172;background:#183e49}
@@ -109,7 +110,7 @@ form{justify-content:flex-end;margin-top:22px}
  header{min-height:56px}#face,#globe{width:34px;height:34px}
  .brand{gap:6px}#leave{font-size:13px;padding:0 6px}#leave i{display:none}
  #search{font-size:16px}#search::placeholder{font-size:13px}
- #detail{font-size:13px}#country{font-size:12px}
+ #detail{font-size:13px}#country{font-size:12px;max-width:31%}.heading{gap:5px}
  #key{top:9px;left:9px;padding:6px 9px;font-size:12px}
  #toast{top:auto;bottom:10px;max-width:calc(100% - 110px);font-size:13px}
  #navigation{right:9px;bottom:10px}
@@ -193,25 +194,34 @@ dialog::backdrop{overflow:hidden}
  #catalog img{width:45%}#plate{display:none}.description{padding:10px}
  #buildAction{padding:6px 10px 12px}#buildingName{font-size:18px}
 }
-#newsBar{top:16px;left:50%;translate:-50% 0;width:min(465px,calc(100% - 500px));min-height:38px;gap:10px;border-radius:6px;padding:4px 12px;justify-content:flex-start}
-#newsBar b,#headlines b{color:var(--gold)}
-#newsBar.urgent b,#headlines .urgent b{color:#ff9c90}
-#newsBar span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left;font-size:13px}
+#newsBar{top:16px;left:50%;translate:-50% 0;width:min(510px,calc(100% - 480px));gap:9px;border-radius:6px;padding:5px 12px 5px 8px;justify-content:flex-start;border-left:4px solid var(--accent)}
+#newsIcon{width:26px;height:26px;object-fit:contain}
+#newsBar b,#headlines b{color:var(--accent)}
+#newsBar span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left;font-size:13px;padding-left:10px;border-left:1px solid #436079}
 #newsBar i{color:var(--muted)}
-#newsPanel{width:min(550px,94vw);padding:0}
-#newsPanel .workTop{font-size:13px;color:var(--muted)}
-#headlines{list-style:none;padding:0 16px;max-height:61dvh;overflow:auto;margin:0}
-#headlines li{display:grid;grid-template-columns:46px 82px 1fr;align-items:baseline;gap:8px;padding:14px 0}
-#headlines li+li{border-top:1px solid var(--line)}
+#newsPanel{width:min(536px,94vw);padding:0;background:#0c2033}
+#newsPanel .workTop{font-size:13px;color:var(--muted);background:linear-gradient(110deg,#235067,#172e49);justify-content:start}
+#newsPanel .workTop>svg{width:46px;height:46px;filter:drop-shadow(0 3px #091f36)}
+#closeNews{margin-left:auto}
+#headlines{list-style:none;padding:14px 16px;max-height:64dvh;overflow:auto;margin:0;scrollbar-color:#44637e #0c2033}
+#headlines li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:3px 12px;padding:13px 12px;position:relative}
+#headlines li+li:before{content:"";position:absolute;left:31px;top:-50%;height:100%;width:2px;background:#364e65}
+#headlines li:first-child{background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 14%,#122a42),#142b43);border-radius:6px;box-shadow:inset 3px 0 var(--accent);z-index:1;margin-bottom:4px;font-size:16px}
+#headlines li:first-child b:after{content:"ล่าสุด";color:#0c2239;background:var(--accent);padding:1px 6px;border-radius:3px;margin-left:9px;font-size:11px}
+#headlines img{position:relative;z-index:1;grid-row:1/3;width:40px;height:40px;padding:4px;object-fit:contain;background:#18334c;border:1px solid #46657a;border-radius:6px}
+#headlines b{font-size:13px}
 #headlines time{font:13px var(--mono);color:var(--muted)}
-#headlines span{overflow-wrap:anywhere}
+#headlines span{grid-column:2/-1;overflow-wrap:anywhere}
 @media(min-width:781px) and (min-height:501px){#newsBar:not([hidden])~#toast{top:68px}}
 @media(max-width:780px),(max-height:500px){
- #newsBar{top:7px;width:calc(100% - 18px);min-height:32px;padding:4px 9px;font-size:12px}
- #newsBar span{font-size:12px}
+ #newsBar{top:7px;width:calc(100% - 18px);min-height:32px;padding:3px 8px 3px 5px;font-size:12px;gap:6px}
+ #newsIcon{width:21px;height:21px}
+ #newsBar span{font-size:12px;padding-left:7px}
  #view #operations,#view #economy{top:46px}
- #headlines li{grid-template-columns:40px 1fr;gap:5px}
- #headlines span{grid-column:1/-1}
+ #headlines{padding:10px}
+ #headlines li{padding:11px 8px;column-gap:9px;font-size:13px}
+ #headlines li+li:before{left:27px}
+ #headlines li:first-child{font-size:14px}
 }
 @media(max-height:500px){#newsBar{max-width:calc(100% - 120px)}}
 </style>
@@ -328,6 +338,26 @@ dialog::backdrop{overflow:hidden}
 }
 
 #upgradeSite{white-space:normal;padding:4px 6px}
+#openEconomy{grid-column:1/-1;pointer-events:auto;background:#193d4b;min-height:26px;justify-content:space-between;color:var(--mint);padding:2px 6px;border:1px solid #306569;border-radius:4px;margin-top:2px}
+#approvalBar{accent-color:var(--mint);width:44px;height:9px}
+#economy.protest #openEconomy{color:#ffd1b8;border-color:#b16958;background:#693537}
+.protest #approvalBar{accent-color:#ff805f}
+.protest #income,#game:has(.protest) :is(#publicMood,#revenue){color:#ffac90}
+#economyPanel{padding:0}
+#economyPanel section{padding:14px 19px;border-top:1px solid #36526a}
+#economyPanel section>div,#economyPanel h3{display:flex;align-items:center;gap:10px;margin:0}
+#economyPanel section>div{margin-top:6px}
+#economyPanel img{width:32px;height:28px;object-fit:contain}
+#economyPanel b,#economyPanel small{margin-left:auto;color:var(--gold)}
+#economyPanel small{font-size:11px;color:var(--muted)}
+#economyPanel p{font-size:13px;font-weight:500;color:#c0d9e8;margin:6px 0}
+#housing{width:100%;margin-top:10px;color:var(--mint);border-color:#42766b;background-color:#123f45}
+.ores span{flex:1;padding:6px 0;text-align:center;border-radius:4px;background:#0c2032}
+.ores b{display:block;font:700 14px var(--mono);padding-top:4px}
+.ores span:first-child,#diplomacy th.amber{color:#ffcf69}
+.ores span:nth-child(2),#diplomacy th.sapphire{color:#8eccff}
+.ores span:last-child,#diplomacy th.ruby{color:#ff9f9f}
+@media(max-width:365px){#approvalBar{width:32px}#economyPanel section{padding:12px}}
 </style>
 <style>#researchPanel{width:min(625px,96vw);max-width:96vw;max-height:94dvh;padding:0;overflow:auto}
 #researchPanel .workTop{position:sticky;top:0;z-index:1;padding:12px 16px}
@@ -361,6 +391,23 @@ dialog::backdrop{overflow:hidden}
  #projects section{grid-template-columns:1fr 82px}
  #projects img,#game:has(#research:not([hidden])) #build span{display:none}
 }
+#research{position:relative}
+#rpBadge{background:#183749;color:#9dffdf;border:1px solid #519c99;border-radius:4px;padding:3px 5px;font:700 14px var(--mono)}
+.funding{display:flex;align-items:center;gap:20px;background:#103642;color:#d9fcff;padding:9px 18px;border-bottom:1px solid #347176}
+.funding>div:first-child{display:flex;align-items:center;gap:8px}
+#rpBalance{font:700 24px var(--mono);color:var(--mint)}
+.funding>div+div{flex:1;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#rpProgress{display:block;width:100%;accent-color:var(--mint);height:10px;margin-top:2px}
+#projects button.gold:disabled{background:#203f54;color:#b2cadd;border:1px solid #42627d;text-shadow:none;opacity:1;box-shadow:0 2px #0a1d2e}
+#projects small{font-variant-numeric:tabular-nums}
+@media(max-width:610px){
+ #rpBadge{position:absolute;right:-5px;top:-7px;font-size:12px;padding:2px 4px}
+ .funding{gap:8px;padding:7px 11px;font-size:12px}
+ .funding>div+div{font-size:11px}
+ #rpBalance{font-size:19px}
+}
+.materials{display:block;font-size:12px;color:var(--mint)}
+.materials.missing{color:#ffac90}
 </style>
 <style>#diplomacy{width:min(732px,96vw);max-width:96vw;max-height:94dvh;padding:0;background:#13293f;overflow:auto;box-shadow:0 5px #091829,0 16px 58px #020f1f88}
 #diplomacy .workTop{position:sticky;top:0;z-index:1;padding:11px 18px}
@@ -453,6 +500,10 @@ dialog::backdrop{overflow:hidden}
 #warChoice button{white-space:normal}
 #rivalMarks .atWar{--nation:#ff9b94!important;background:#682439}
 .nation.atWar span:before{content:"× "}
+#diplomacy th:first-child{width:17%}
+#diplomacy th:nth-child(3){width:22%}
+#diplomacy td{overflow-wrap:anywhere}
+@media(max-width:430px){#diplomacy td{font-size:12px}#diplomacy th svg{display:block;margin:auto}}
 </style>
 </head>
 <body>
@@ -479,12 +530,13 @@ dialog::backdrop{overflow:hidden}
   <canvas id="map" aria-label="แผนที่จังหวัด ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือสองนิ้วซูม หรือเลือกจังหวัดผ่านช่องค้นหา"></canvas>
   <div id="rivalMarks"></div>
   <canvas id="army" aria-hidden="true"></canvas>
-  <button class="hud" id="newsBar" aria-haspopup="dialog" hidden><b>ข่าวโลก</b><span id="headline" aria-live="polite"></span><i data-i="list"></i></button>
+  <button class="hud" id="newsBar" aria-haspopup="dialog" hidden><img id="newsIcon" alt=""><b>ข่าวโลก</b><span id="headline" aria-live="polite"></span><i data-i="list"></i></button>
   <section id="operations" aria-label="กำลังยึดจังหวัด"></section>
   <div class="hud" id="key" hidden><span></span>เขตของเรา<span></span><b id="keyAction">ยึดได้</b></div>
   <div class="hud" id="economy" hidden>
    <div>พลเรือน<b id="population"></b></div>
    <div><span>เงินคลัง <small id="income"></small></span><b id="treasury"></b></div>
+   <button id="openEconomy" aria-haspopup="dialog" title="เศรษฐกิจและคลังแร่"><span id="approval"></span><progress id="approvalBar" aria-label="ความพอใจรัฐบาล" max="100"></progress>›</button>
    <span id="trainees" hidden></span>
   </div>
   <div class="hud" id="tip" hidden></div>
@@ -494,7 +546,7 @@ dialog::backdrop{overflow:hidden}
    <button id="strength" aria-haspopup="dialog" title="เปิดค่ายทหารเพื่อฝึกพลเรือน" hidden>
     <img id="soldier" alt="" width="36" height="36"><span>กำลังพล<b id="troops"></b></span><i data-i="plus"></i>
    </button>
-   <button id="research" title="ศูนย์วิจัยและการผลิต" aria-label="ศูนย์วิจัยและการผลิต" aria-haspopup="dialog" hidden><img src="data:image/png;base64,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" alt=""><span>วิจัย</span></button>
+   <button id="research" title="แต้มวิจัย · ศูนย์วิจัยและการผลิต" aria-label="ศูนย์วิจัยและการผลิต" aria-haspopup="dialog" hidden><img src="data:image/png;base64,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" alt=""><span>วิจัย</span><b id="rpBadge">0</b></button>
   </div>
   <div class="hud" id="navigation">
    <button id="players" aria-label="ผู้เล่นอื่นและการทูต" title="ผู้เล่นอื่นและการทูต" aria-haspopup="dialog" hidden><i data-i="units"></i></button>
@@ -508,7 +560,7 @@ dialog::backdrop{overflow:hidden}
   <button id="mini" title="เลื่อนไปยังจุดบนแผนที่ย่อ" aria-label="เลื่อนไปยังจุดบนแผนที่ย่อ"><canvas id="overview" width="400" height="200"></canvas></button>
   <div class="info" aria-live="polite">
    <img id="banner" alt="">
-   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>ดูผู้เล่น</button></div><p id="detail"></p></div>
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span><span id="deposit" hidden></span><button id="inspect" aria-haspopup="dialog" hidden>ดูผู้เล่น</button></div><p id="detail"></p></div>
   </div>
   <div class="actions">
    <button id="cancel" hidden>ยกเลิก</button>
@@ -517,6 +569,25 @@ dialog::backdrop{overflow:hidden}
   </div>
   <section id="frontier" class="list" hidden></section>
  </footer>
+ <dialog id="economyPanel" aria-labelledby="economyTitle">
+  <div class="workTop"><h2 id="economyTitle">เศรษฐกิจและคลังแร่</h2><button id="closeEconomy" aria-label="ปิดเศรษฐกิจ"><i data-i="close"></i></button></div>
+  <section>
+   <h3>รายได้ <b id="revenue"></b></h3>
+   <div><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAMWklEQVR4Ae3Bf3Cb9WHA4Y9ev04aR1i2UkWRpszWTa5znUyGtvQ2EWEQzVpSh3S5sqFxbs9hfzjEjNuVkDBdm3g9CjkYvfVKk7saiWKKdoNLCKjm10UXUOLdLUfaYBVIo1ZO8vpVjBqfEY4SJ0KavoGXvdNJ8o8kLVx5Hj7zmT9uBj7BbG5/kVlIJ2IG5knmE8Tm9hfRUZ/3IthvHUb9wZ9R7vRTI3jeaOByyPyB2dz+Ih9Rn/eil7zrJT7UyOmnRrgaZH7PbG5/ER31eS+a8O2v4DMXEFw+By6fg2RcQfC80cDVYOAqs7n9Rcqoz3vRhG9/BZ+5gODyOdAk4wp6NyiNqN93ITwz8DbCPb+tJ52IGbgMMleJze0v8hH1eS96ybteQuMzg8vnQEjGFcopkzJXk8xVYHP7i5SofSb42z8nfPsr+MwF9Fw+B5pkXEEYyUh0WAookzIaR1Mel88BkSxXg8wVZnP7i5SofSZobyZ510v4zFzi8jnQ7N2j0mEpoNdcLzGSgQ5LHpfPgSYZV4BG/vOJYwh1XDkGriCb21+kRO0zEQ6N0bPWDp1mGJ5ASMYV9EYyEs31EhpHUx6Xz4GQjCtoRjISm6eNqN93ITwz8DbCPb+tR5NOxAzMg8QVYnP7i5SofSbCoTGE8JAKr02A10wyrqBRJmWUSZnmeglHU54b1y3jxnXLcPkc7N2jkowraJRJmeZ6iWped2QRbG5/kXkwcAXY3P4iJWqfiXBoDE0wZ+SBhil61tqh08yB+99CcDTlcfkcaJJxBb2RjERzvYTgaMrj8jmwR7JU8roji3CD0oiQTsQMzIGBy2Rz+4uUqH0mwqExNMGcEc0DDVP0rLVDpxmGJxCScYWRjESHpYBGmZTROJryuHwOhGRcoZwyKSM4mvJoblAaEdKJmIFZquMy2Nz+IiVqn4lwaAxNMGdEiAasPJ04S+ziAsyjZ7hugQw+M8mnjyNYFxcZyUhcvFhH9ryEoymPZ42d1nYj5pZGknGFiZNZRjIS1sVFlEmZ7HmJ7HkJR1Mezxo75pZGJk5mEXoapwlnF3LNUueOqXdT/cxCHfNkc/uLlKh9JsKhMTTBnBEhGrDi6e3mpunf8HTiLLGLCzCPnuG6BTLmO1p58+dnyJ6XaFvyAZ41dlrbjZhbGtm7R6X+d+8xcTKL5uLFOk68D21LPsCzxk5ruxFzSyPJuMLEySx6PY3ThLMLuWapc8fUu6l+ZmBgnmxuf1HtMxEOjaEJ5owI0YAVT283miO7B+mKjKNRv9EInWYYnkBIxhX0RjISzfUSGkdTHpfPgZCMK2hGMhIdlgLKpIzgaMqjuUFpREgnYgZqqGMebG5/kZJvf+lz/PIX7yMEc0aEaMCKp7cbPdtfreSm6d/wdOIswr+/Nc23FxfAZ4bli5g4NI6gTMpkz0ssqjPgaMrjWWOntd2IuaWRvXtU6n/3HhplUmZRnYET70Pbkg/wrLFjbmlk4mQWoadxmnB2Idcsde6YejfVTxUG5sjm9hcpUftMhENjCMGcESEasOLp7aaaI7sHEboi4wjqNxq5pNPMgfvfwtGUx+VzoEnGFfRGMhLN9RKCoymPy+dAk4wrVHKD0oiQTsQMVGBgDmxuf5EStc9EODSGJpgzEg1Y8fR2M5MjuwcRuiLjCA80TNGz1g6dZhieIBlXGMlIdFgKaJRJGY2jKY/L50BIxhXKKZMyQqpQQBPMGUknYgYqkJklm9tfpETtMxEOjaEJ5oxEA1Y8vd1o7J2PUIn62r14ers5snuQaMBKV2ScYM4IQyo9lHSaIa7QYSkwkpForpcQHE15XD4HmmRcQRjJSHRYCiiTMppUoYAmlW9gJjKzYHP7i5SofSbCoTE0wZyRaMCKp7ebcs8c+i+E6xed4NC5Fm67/u/ReHq7ObJ7kGjASldknGDOCEMqPYBr67UcuP8tOix5XD47mr17VDosBfSa6yVGMjBZV0AvlW9AGLggMROZGdjc/iIlap+JcGgMTTBnJBqwMl+e3m6EKIN0RcYJ5owwpNID3PjgF2F4gmRcQdNhgZGMRHO9hCZVKEAdl6TyDWgGLkho0omYgRpkarC5/UVK1D4T4dAYmmDOSDRgRfD0dlNJ+MAJhOtvgfCBE1Tj6e0myiBdkXGCOSPBZ7OolHSaIa4gKJMyQnM9pAoFNKl8A5qBCxJ66UTMwCxIVGFz+4uUqH0mwqExNMGckWjAiuDp7eZK8PR2Ew1Y0difzcJrE7i2XosyKeNoypMqFEgVCgipfAOpfAMDFyQGLkgMXJAQ9m9uZf/mVuZCpgKb21+kRO0zEQ6NoQnmjEQDVgRPbze1DAW3INiDzIqnt5sogwhdkXHsz2ZRgRsf/CLhrQlS+QY0Axck9PZvbmW+DFRgc/uLlDzQMIUmmDMSDVgRPL3dVHP8x2Fqaburh1qO7B5E6IqMI/zTggLCwAWJcvs3t/KzPSn07tjg5ObHRkknYgZmQWYWgjkj0YAVwXPvd6il7b5+Loent5sjuweJBqx0RcYZuCCht39zK3qhtAG9O5gbmRqCOSOarsg46mv3MqOD/8aMVn+XWjy93RzZPciPfI30xbMIG21FhJ/tSSHcscGJZsdzIYQdX9/IXMlUkE7EDJTY3P7iz+N/g/A1339zydQotUR+PMpMAn8xymzt39yKcPNjo+jdwZUhU4HN7S9S8pVwC5qvhFuwdz7CTJ7sauWb0Xc5urEevZdj49w3aubJrqXYOx+hmie7lvLlLd+kkh3PhRB2fH0jek89d5D5kqnCtGEJwg+TKhrThiW8t+cMwq74PoT1DafYl1uOsMm3Hk3/M9Po/fUS/p9d8X0I6xtOsS+3HGGTbz2/bzJVbL/TAJxFePndxczHF0I/Rfj1xm9xJTz13EGuNBkdm9tfpOS6R5cD56hlk289u+L7+CRIPhFivmTKfG+vk1oaumwIuWia9Q2nENY3nELYxOytbziFZn3DKYRNzE27tw3F24beseHjzIVMFYPHFvF/ClRy56vneHzNIu589RyV/Hrjt6jmzlfPITy+ZhF3vnqO2Ug+EULv2PBxqrnpvn8svjN0mnQiZqAGmTIPPn6edr/M5dp+20L0Xo4xb+3eNhRvG3rHho9T7u03J+iLZxHeGTqNYHP7i5SkEzEDFciUyUXT/CIKpg1LqCQXTaN5cdsW7NuYlxe3bUGwb2NGx4aPU8vbb06geeiFFvS2rTvBirXLAH+RknQiZkBH5iM2t7+Iznt7zlCN+saPqCnah55l0waI7UL4cv93UfupbWqUWm5+bJRqVt5qQm/lw8s5uuUUGpvbX6QknYgZKJHReeaFv2Q4lUHzg38+yX9czyX3HAL1tXu5ZGqUucjs2sPHpkaZja7IOJfEs2j2b27l7TcneOiFFvS2rTuBcPfgUmCa108vRG9xwMbZSJoVa5fxvU1/wm3r3kAjMwfxR3/C5Yo/+hNm46EXWtDbtu4ENz82irDyVhPCi+98DiHy8HKObjlFaKiOD+Wp5ju7xtCT+YT5h33vIaxc3YjeyoeXc3TLKe4eXApM8/rphZQ7G0lTyy1fXYDXaeG2odNoZObg6K+mmK2XY+NUcvRXU8zk7sGlwDT3f2E9t7z+EnqhoTo+lKeNKS45AosDNs5G0qxYuww9l3OKtnYz1cjMgXfV55mV5Dj3jZqpxLvq89SUHCc0VIcQGopS7mwkzUxczimEtnYzYKYWmRncc4iPdUXG0aj/sw7B/qUX0HQvr2dnZAvqZmraGniYwVMXqeZsJE0tK9Yuo5zLOcWHpmhrNzNbMmW8TgvCcCrDv/zwT3nxpQtU4t9xGGHF2mV8bOQMWwMPMxsr1i7jcrmcU+i1tZupxuu0UImMTv/Owwjbt67C67RwyVczCF6nBeF6q51D4yrDqQx6PYuuhb9jVv71lwdwMcWV0tZuphqv04Kmf+dhPiShkamgf+dhhO1bV+F1WhCGUxmE4VSGy9XWbuZq8zotaPp3HqYaGZ3EQQnBvbqA0L/zMML2ravwOi0Iw6kMlYTPvcnxYxPotbWbuRq8TguVDKcyeJ0WNP07D6OXOChRTqaCxEEJwb26gNC/8zDC9q2r8DotVON1WvhD8jotCP07D6OXOChRjYEyNre/SBn36gKfRomDEuXSiZgBHQNV2Nz+ImXcqwt8GiQOSpRLJ2IGKjAwA5vbX+RTLJ2IGajBwCzZ3P4inyLpRMzAZ2b2v3zlZTqtMoxHAAAAAElFTkSuQmCC" alt="">รายได้จากพลเรือน <b id="tax"></b></div>
+   <div><img src="data:image/png;base64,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" alt="">รายได้จากโรงงาน <b id="output"></b></div>
+  </section>
+  <section>
+   <h3 id="publicMood"></h3>
+   <p>ต่ำกว่า 40% ประชาชนจะประท้วง รายได้ทั้งสองทางหยุดจนกว่าจะกลับถึง 40%</p>
+   <p>ประกาศสงคราม −20% · เข้าค่าย 50 คน −1%</p>
+   <button id="housing">สร้างหรืออัปเกรดบ้าน +10%</button>
+  </section>
+  <section>
+   <h3>คลังแร่ <small>ผลผลิตต่อ 5 วินาทีในวงเล็บ</small></h3>
+   <div class="ores"><span>อำพัน<b id="amber"></b></span><span>ไพลิน<b id="sapphire"></b></span><span>ทับทิม<b id="ruby"></b></span></div>
+   <p>ดูชนิดแร่ที่ชื่อประเทศ ตั้งเหมืองในเขตของเรา หรือแลกแร่ผ่านการทูต</p>
+  </section>
+ </dialog>
  <dialog id="construction" aria-labelledby="buildTitle">
   <div class="workTop">
    <div><h2 id="buildTitle">สิ่งปลูกสร้าง</h2><p id="siteName"></p></div><b id="budget"></b>
@@ -553,11 +624,15 @@ dialog::backdrop{overflow:hidden}
    <div><h2 id="labTitle">ศูนย์วิจัยและการผลิต</h2><span id="power"></span><span id="fleet"></span></div>
    <button id="closeLab" aria-label="ปิดศูนย์วิจัย"><i data-i="close"></i></button>
   </div>
+  <div class="funding">
+   <div><strong id="rpBalance">0</strong> แต้มวิจัย</div>
+   <div><span id="rpSource"></span><progress id="rpProgress" max="1" value="0" aria-label="ความคืบหน้าแต้มวิจัยถัดไป"></progress></div>
+  </div>
   <div id="projects"></div>
   <div class="labState"><span id="labStatus" role="status"></span><progress id="labProgress" aria-label="ความคืบหน้า" max="1" hidden></progress></div>
  </dialog>
  <dialog id="newsPanel" aria-labelledby="newsTitle">
-  <div class="workTop"><div><h2 id="newsTitle">ข่าวโลก</h2>เหตุการณ์ในรอบนี้ · ล่าสุดก่อน</div>
+  <div class="workTop"><div><h2 id="newsTitle">ข่าวโลก</h2><span id="newsCount"></span></div>
    <button id="closeNews" aria-label="ปิดข่าว"><i data-i="close"></i></button>
   </div>
   <ol id="headlines"></ol>
@@ -875,12 +950,12 @@ let troops=startingTroops;
 const sites=new Map();
 const workshop=el('construction');
 const structures={
- house:['บ้าน','ชุมชน','เพิ่มพลเรือน 250 คนต่อระดับ','data:image/png;base64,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'],
+ house:['บ้าน','ชุมชน','เพิ่มพลเรือน 250 คนและความพอใจ 10% ต่อระดับ','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAMWklEQVR4Ae3Bf3Cb9WHA4Y9ev04aR1i2UkWRpszWTa5znUyGtvQ2EWEQzVpSh3S5sqFxbs9hfzjEjNuVkDBdm3g9CjkYvfVKk7saiWKKdoNLCKjm10UXUOLdLUfaYBVIo1ZO8vpVjBqfEY4SJ0KavoGXvdNJ8o8kLVx5Hj7zmT9uBj7BbG5/kVlIJ2IG5knmE8Tm9hfRUZ/3IthvHUb9wZ9R7vRTI3jeaOByyPyB2dz+Ih9Rn/eil7zrJT7UyOmnRrgaZH7PbG5/ER31eS+a8O2v4DMXEFw+By6fg2RcQfC80cDVYOAqs7n9Rcqoz3vRhG9/BZ+5gODyOdAk4wp6NyiNqN93ITwz8DbCPb+tJ52IGbgMMleJze0v8hH1eS96ybteQuMzg8vnQEjGFcopkzJXk8xVYHP7i5SofSb42z8nfPsr+MwF9Fw+B5pkXEEYyUh0WAookzIaR1Mel88BkSxXg8wVZnP7i5SofSZobyZ510v4zFzi8jnQ7N2j0mEpoNdcLzGSgQ5LHpfPgSYZV4BG/vOJYwh1XDkGriCb21+kRO0zEQ6N0bPWDp1mGJ5ASMYV9EYyEs31EhpHUx6Xz4GQjCtoRjISm6eNqN93ITwz8DbCPb+tR5NOxAzMg8QVYnP7i5SofSbCoTGE8JAKr02A10wyrqBRJmWUSZnmeglHU54b1y3jxnXLcPkc7N2jkowraJRJmeZ6iWped2QRbG5/kXkwcAXY3P4iJWqfiXBoDE0wZ+SBhil61tqh08yB+99CcDTlcfkcaJJxBb2RjERzvYTgaMrj8jmwR7JU8roji3CD0oiQTsQMzIGBy2Rz+4uUqH0mwqExNMGcEc0DDVP0rLVDpxmGJxCScYWRjESHpYBGmZTROJryuHwOhGRcoZwyKSM4mvJoblAaEdKJmIFZquMy2Nz+IiVqn4lwaAxNMGdEiAasPJ04S+ziAsyjZ7hugQw+M8mnjyNYFxcZyUhcvFhH9ryEoymPZ42d1nYj5pZGknGFiZNZRjIS1sVFlEmZ7HmJ7HkJR1Mezxo75pZGJk5mEXoapwlnF3LNUueOqXdT/cxCHfNkc/uLlKh9JsKhMTTBnBEhGrDi6e3mpunf8HTiLLGLCzCPnuG6BTLmO1p58+dnyJ6XaFvyAZ41dlrbjZhbGtm7R6X+d+8xcTKL5uLFOk68D21LPsCzxk5ruxFzSyPJuMLEySx6PY3ThLMLuWapc8fUu6l+ZmBgnmxuf1HtMxEOjaEJ5owI0YAVT283miO7B+mKjKNRv9EInWYYnkBIxhX0RjISzfUSGkdTHpfPgZCMK2hGMhIdlgLKpIzgaMqjuUFpREgnYgZqqGMebG5/kZJvf+lz/PIX7yMEc0aEaMCKp7cbPdtfreSm6d/wdOIswr+/Nc23FxfAZ4bli5g4NI6gTMpkz0ssqjPgaMrjWWOntd2IuaWRvXtU6n/3HhplUmZRnYET70Pbkg/wrLFjbmlk4mQWoadxmnB2Idcsde6YejfVTxUG5sjm9hcpUftMhENjCMGcESEasOLp7aaaI7sHEboi4wjqNxq5pNPMgfvfwtGUx+VzoEnGFfRGMhLN9RKCoymPy+dAk4wrVHKD0oiQTsQMVGBgDmxuf5EStc9EODSGJpgzEg1Y8fR2M5MjuwcRuiLjCA80TNGz1g6dZhieIBlXGMlIdFgKaJRJGY2jKY/L50BIxhXKKZMyQqpQQBPMGUknYgYqkJklm9tfpETtMxEOjaEJ5oxEA1Y8vd1o7J2PUIn62r14ers5snuQaMBKV2ScYM4IQyo9lHSaIa7QYSkwkpForpcQHE15XD4HmmRcQRjJSHRYCiiTMppUoYAmlW9gJjKzYHP7i5SofSbCoTE0wZyRaMCKp7ebcs8c+i+E6xed4NC5Fm67/u/ReHq7ObJ7kGjASldknGDOCEMqPYBr67UcuP8tOix5XD47mr17VDosBfSa6yVGMjBZV0AvlW9AGLggMROZGdjc/iIlap+JcGgMTTBnJBqwMl+e3m6EKIN0RcYJ5owwpNID3PjgF2F4gmRcQdNhgZGMRHO9hCZVKEAdl6TyDWgGLkho0omYgRpkarC5/UVK1D4T4dAYmmDOSDRgRfD0dlNJ+MAJhOtvgfCBE1Tj6e0myiBdkXGCOSPBZ7OolHSaIa4gKJMyQnM9pAoFNKl8A5qBCxJ66UTMwCxIVGFz+4uUqH0mwqExNMGckWjAiuDp7eZK8PR2Ew1Y0difzcJrE7i2XosyKeNoypMqFEgVCgipfAOpfAMDFyQGLkgMXJAQ9m9uZf/mVuZCpgKb21+kRO0zEQ6NoQnmjEQDVgRPbze1DAW3INiDzIqnt5sogwhdkXHsz2ZRgRsf/CLhrQlS+QY0Axck9PZvbmW+DFRgc/uLlDzQMIUmmDMSDVgRPL3dVHP8x2Fqaburh1qO7B5E6IqMI/zTggLCwAWJcvs3t/KzPSn07tjg5ObHRkknYgZmQWYWgjkj0YAVwXPvd6il7b5+Loent5sjuweJBqx0RcYZuCCht39zK3qhtAG9O5gbmRqCOSOarsg46mv3MqOD/8aMVn+XWjy93RzZPciPfI30xbMIG21FhJ/tSSHcscGJZsdzIYQdX9/IXMlUkE7EDJTY3P7iz+N/g/A1339zydQotUR+PMpMAn8xymzt39yKcPNjo+jdwZUhU4HN7S9S8pVwC5qvhFuwdz7CTJ7sauWb0Xc5urEevZdj49w3aubJrqXYOx+hmie7lvLlLd+kkh3PhRB2fH0jek89d5D5kqnCtGEJwg+TKhrThiW8t+cMwq74PoT1DafYl1uOsMm3Hk3/M9Po/fUS/p9d8X0I6xtOsS+3HGGTbz2/bzJVbL/TAJxFePndxczHF0I/Rfj1xm9xJTz13EGuNBkdm9tfpOS6R5cD56hlk289u+L7+CRIPhFivmTKfG+vk1oaumwIuWia9Q2nENY3nELYxOytbziFZn3DKYRNzE27tw3F24beseHjzIVMFYPHFvF/ClRy56vneHzNIu589RyV/Hrjt6jmzlfPITy+ZhF3vnqO2Ug+EULv2PBxqrnpvn8svjN0mnQiZqAGmTIPPn6edr/M5dp+20L0Xo4xb+3eNhRvG3rHho9T7u03J+iLZxHeGTqNYHP7i5SkEzEDFciUyUXT/CIKpg1LqCQXTaN5cdsW7NuYlxe3bUGwb2NGx4aPU8vbb06geeiFFvS2rTvBirXLAH+RknQiZkBH5iM2t7+Iznt7zlCN+saPqCnah55l0waI7UL4cv93UfupbWqUWm5+bJRqVt5qQm/lw8s5uuUUGpvbX6QknYgZKJHReeaFv2Q4lUHzg38+yX9czyX3HAL1tXu5ZGqUucjs2sPHpkaZja7IOJfEs2j2b27l7TcneOiFFvS2rTuBcPfgUmCa108vRG9xwMbZSJoVa5fxvU1/wm3r3kAjMwfxR3/C5Yo/+hNm46EXWtDbtu4ENz82irDyVhPCi+98DiHy8HKObjlFaKiOD+Wp5ju7xtCT+YT5h33vIaxc3YjeyoeXc3TLKe4eXApM8/rphZQ7G0lTyy1fXYDXaeG2odNoZObg6K+mmK2XY+NUcvRXU8zk7sGlwDT3f2E9t7z+EnqhoTo+lKeNKS45AosDNs5G0qxYuww9l3OKtnYz1cjMgXfV55mV5Dj3jZqpxLvq89SUHCc0VIcQGopS7mwkzUxczimEtnYzYKYWmRncc4iPdUXG0aj/sw7B/qUX0HQvr2dnZAvqZmraGniYwVMXqeZsJE0tK9Yuo5zLOcWHpmhrNzNbMmW8TgvCcCrDv/zwT3nxpQtU4t9xGGHF2mV8bOQMWwMPMxsr1i7jcrmcU+i1tZupxuu0UImMTv/Owwjbt67C67RwyVczCF6nBeF6q51D4yrDqQx6PYuuhb9jVv71lwdwMcWV0tZuphqv04Kmf+dhPiShkamgf+dhhO1bV+F1WhCGUxmE4VSGy9XWbuZq8zotaPp3HqYaGZ3EQQnBvbqA0L/zMML2ravwOi0Iw6kMlYTPvcnxYxPotbWbuRq8TguVDKcyeJ0WNP07D6OXOChRTqaCxEEJwb26gNC/8zDC9q2r8DotVON1WvhD8jotCP07D6OXOChRjYEyNre/SBn36gKfRomDEuXSiZgBHQNV2Nz+ImXcqwt8GiQOSpRLJ2IGKjAwA5vbX+RTLJ2IGajBwCzZ3P4inyLpRMzAZ2b2v3zlZTqtMoxHAAAAAElFTkSuQmCC'],
  fort:['ป้อม','กองทัพ','ป้อมประจำจังหวัดและจุดสังเกตการณ์','data:image/png;base64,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'],
  camp:['ค่ายทหาร','กองทัพ','ฝึกพลเรือนครั้งละไม่เกิน 500 คน ความจุเพิ่ม 500 นายต่อระดับ','data:image/png;base64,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'],
- factory:['โรงงาน','อุตสาหกรรม','แหล่งผลิตสินค้าของจังหวัด','data:image/png;base64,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'],
- mine:['เหมือง','ทรัพยากร','แหล่งแร่และวัตถุดิบสำหรับโรงงาน','data:image/png;base64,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'],
- lab:['ศูนย์วิจัย','วิทยาศาสตร์','วิจัยปืน เกราะ รถถัง อู่ต่อเรือ และนิวเคลียร์','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAItElEQVR4Ae3Bf0hUCQLA8e/Tl1F3epxH0YtNlAHl4I1u1I5rGuVbvD26Nqg/DBYn8hIy4TAI3NyoHKUzgoXmDsI5hAFnuD/8o2CVa/e8nopGO5aU4wMZwXNZNh8Mh7LqJnle7+YtzTE7zG/Nrb39fPjJT/6/CbzhJFkxiKJrqkCKsnjNSLJikKa5idvMVR9mrvow6criNSTJiiHJikGqzv+JTIm8huYmbuO4OYzLjUGIrqmCJCsGceweHCJTIq8RSVYMQmbmc7h6/hAutxOTJCsGIbqmCkR5/+0W4/MnNwRCJFkxdE0VSIPIBpFkxSBFuqYKJDEzn8PIYD+W/FVMjpvDuNwYhOiaKhDy/tstxudPbgisg8A6SbJiVHX3UleeSzxe3xJfT32LaX5cxbQ45EHXVIEIkqwYZ+ubqTtVQzRL/iomx81hXG4npeJ+Pn9yQyCKJCuGrqkCKRLJkCQrRlV3L3XlucTT8oe/cuPPH2J669c/4+upbzHl71Mw5R22G4tDHnRNFUhiZj4H09Xzh3jguU+FvRL/mmIQomuqQIayyYAkK0ZVdy915bmEHXuxQomxRomxRomxRkDYwsDdSWqOWPE/XcW0+K9/s213EfPjKmFbC8vIebbUthycdSwHZx2BuWDb709/SDwLK9n87tRhjlfv4cK5kyw/30VgLtiWu7OobTk461gOzjokWTGWg7MOUpBNmiRZMaq6e6krzyXs2IsVogWELQzcnaTmiBX/01VMTUd/RdXbP2c8uIMVfZawrYVl5DxbalsOzjpydxa15WTtoLTMQiILK9ksrGRzvHoPF86dZPn5LgJzwbbcnUVthCwHZx2kIJs0SLJiVHX3UleeS9ixFyuYPs3aRkDYQkDYQkDYgmng7iQ1R6z4n65iKn1rK6bRJ8ts213Eij5L2NbCMnKeLbXpmioE5oJtOVk7KC2zkMzCSjYLK9kcr97DhXMnWX6+i/EnPnJ3FrUtB2cdJJFNiiRZMaq6e6krzyXs2IsVTJ9mbSOWgbuT1Byx4n+6isn/dJW//WOBsBV9lkhbC8vIebbURsj+ve/in/gnpWUWUrGwks3CSjbHq/dw4dxJlp/vIjAXbMvdWdS2HJx1EIdImry+JUy974iYah+uAUvE4/UtEU/+PoX5cZVouqYKLjfG2fpmvD0DmOpO1ZCMt2eAMJfbiUnXVIEEBFIgyYpR1d1LWO87Iqbah2sk4vf2UVr3AZG+nvqWaPPjKpEWhzzomipIsmKcrW8mUt2pGsK8PQNEc7mdhOmaKpCESAZqH66xGXRNFVxuDELO1jdj8vYMEIvL7SSSrqkCKRBJU+87Iqbah2tsBl1TBUlWDJfbSSp0TRVIQxZJSLJiVHX3spnyDtuRZMXgJV1TBULmJm4TTddUQddUQddUQddUgTQJJCHJilF4wU0m5sdV8vcpJDM/rhJtcchDJnRNFUiDSBq+/KSedC0OeUhH3mE7kUYG+0nVweqjSLJiEKJrqkAKRFL05Sf1mOwl13iVPEOXyDtsxzQy2E86Rgb7CTtYfdQgRNdUgQQEkpBkxSDEXnKNDxrexVT1m29Yj9G//4JY+rq/wOQJXMI0MtjPeh2sPopJ11SBGAQSkGTFsJdcI+yDhnd5lfq6vyCSJ3CJkcF+MuXtGcDkcjvRNVUgBoE4JFkx7CXX+KF5ApcYGewnHd6eASK53E50TRWIQSQBT+AS9pJr/BC2HwjynQAp8/YMkC6RJDyBS9hLrrFZth8IEs2Sv0osM/M5mLw9A2RKJIGRwX5MlvxVXpWZ+RxM3p4B4vmodopYth8Isl5Z/Eg98Nzngec+yYgkcbD6KJvhbH0z6/XAcx9Thb2SvK4W/N4+KkhMJAVdk3cJu7X3Mk2POwi7tfcyTY87SOTW3ss0Pe4g7NbeyzQ97sDrW8I02lBLIhMzd4il4kAlDzz3MVXYK8nrasHv7aOC1ImkwOtbIpLXt0Qkr2+JZLy+JSJ5fUusx2fjH+O4OUxeVwt+bx8VZCaLN0jT4w42msg6LDbewLTYeINkFhtvkNfVwmbxe/tIhUgKRhtqCSsV9zPaUIupVNxPmeU4qZiYucNoQy2mUnE/ow21bDS/t4+wwtEpvlNUSSJZpMm/9oj18q89Il1NjzswNT3uIJLf20dY4egUhaNTpEMkiZHBfiz5q8Ty231/ZGLmDv61RyRSKu7HNDdxm2gz8zmYvD0DZKJwdIrvFFUSqcJeSSpEokiyYpCBqu5ewjot22mdeYZptKGWjXBr72WSqbBXEo8kKwYhuqYKRBB5SZIVg5fu3Xbz3ol6XhefjX9MPBX2SlJx77ab907UI8mKQYiuqQIhIhHu3XYzNjnN2OQ0PwYut5OwsclpOh2t2KzFvHeinjCRDeL39vE/V0/i9/axXi63k3S53E4idTpaSUQkib80TrBRPqqdIp7tB/gel9tJ2O6yE8Rytr4Zk8vtJFrDmdOYZr7SsRRIxCOSwMHqo9hLrrGZXG4nqXK5nURqOHOadInE0elopfVqJxMzd0jF4pCHsINDHmKZmLlDPBUHKnG5nWSi4cxpYrEUSCQjkoR/7RGxnK1v5ur5Q6TDcXMYl9tJLH73I0wNZ06zXpYCiVSJRLFZizGNTU7T6Wil9Won8ThuDrORGs6cZj0sBRLx2KzFxCISof16F6YrFxuxWYsxdTpaMdmsxUTK+eUOMvGfrG/YaJYCiXhs1mLC2q93EU0khvbrXZiuXGzEZi3GNDY5zfdNkwlLgcRmsFmLCWu/3kU8IhGGx3yYDtnKMbVf78J05WIjNmsxprHJaeKZ+UonkqVA4lWwWYuJZWxyGpu1mLD2611EGh7zEU3gJUlWDKIcspUT6crFRt4E7de7iDQ85iOarqkCIQJRJFkxiHLIVs6baHjMRzRdUwUiCMQhyYpBlEO2ct4Ew2M+oumaKhCDQBKSrBi8wXRNFUhAIEWSrBi8QXRNFfhJcv8FuHE1LDLpvKsAAAAASUVORK5CYII='],
+ factory:['โรงงาน','อุตสาหกรรม','รายได้ +25 ต่อวินาทีต่อระดับ หยุดรับเงินเมื่อเกิดการประท้วง','data:image/png;base64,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'],
+ mine:['เหมือง','ทรัพยากร','ผลิตแร่ประจำประเทศ 1 หน่วยทุก 5 วินาทีต่อระดับ','data:image/png;base64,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'],
+ lab:['ศูนย์วิจัย','วิทยาศาสตร์','สะสมแต้มเพื่อวิจัยเทคโนโลยี 1 แห่งได้ 1 แต้มต่อนาที 4 แห่งได้ 2 แต้มต่อนาที','data:image/png;base64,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'],
  nuclear:['โรงงานนิวเคลียร์','พลังงาน','ผลิตนิวเคลียร์เข้าคลังเมื่อวิจัยสำเร็จ','data:image/png;base64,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'],
  shipyard:['อู่ต่อเรือ','คมนาคม','ผลิตเรือเพื่อส่งทหารระหว่างเขตชายฝั่ง','data:image/png;base64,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'],
  airport:['สนามบิน','คมนาคม','ส่งออกทรัพยากรให้ประเทศอื่นผ่านหน้าการทูต','data:image/png;base64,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']
@@ -894,7 +969,7 @@ function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
  b.level++;
- if(b.id==='house')civilians+=250;
+ if(b.id==='house'){civilians+=250;changeApproval(10)}
  if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
   skill=marshalSkills[commander];
   publish('กองทัพ','ค่ายทหารถึง LV 5 · พาสซีฟของจอมพล'+commanderName+' ทำงานแล้ว');
@@ -924,6 +999,7 @@ function showPrice(){
 el('upgradeSite').onclick=el('upgradeCamp').onclick=()=>{
  const b=designBuilding;
  if(!workshop.open||!b||!owned.has(site.id)||!sites.get(site.id)?.includes(b)||kind!==b.id)return;
+ settleIncome();
  if(!upgradeBuilding(b))return;
  inspected=b;
  selectDesign(kind);update();
@@ -995,7 +1071,7 @@ function selectDesign(id){
  el('model').src=src;
  text('sector',category);
  text('buildingName',name+(existing?' · LV '+existing.level:''));
- text('purpose',desc);
+ text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 ทุก 5 วินาทีต่อระดับ':desc);
  text('siteStatus',!site?'ปักธงก่อนสร้างอาคาร':id==='camp'?'กำลังพล '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' นาย':'วางซ้ำบนอาคารชนิดเดียวกันเพื่ออัปเกรด');
  text('construct',site?'เลือกจุดวาง'+name:'กลับไปเลือกจังหวัด');
  el('placeMove').hidden=!existing;
@@ -1048,6 +1124,7 @@ function cancelPlacement(){
 function placeHint(result){
  const message=result?.error|| (result?.upgrade
   ?'LV '+(result.upgrade.level+1)+' · ราคา '+formatCount(upgradeCost(result.upgrade))+' · มี '+formatCount(treasury)
+  :placement.id==='mine'?'แร่'+minerals[oreOf(result?.region||placement.origin)]+' · เลือกจุดว่างในเขตสีทอง'
   :placement.moving?'แตะจุดว่างในเขตสีทองเพื่อย้ายอาคาร':'แตะเขตสีทองเพื่อสร้าง · วางทับชนิดเดิมเพื่ออัปเกรด');
  const hint=el('placeHint');
  if(hint.textContent!==message)hint.textContent=message;
@@ -1103,7 +1180,8 @@ function commitBuilding({region,point,upgrade}){
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
  }
- if(id==='house'&&!moving&&!upgrade)civilians+=250;
+ if(id==='house'&&!moving&&!upgrade){civilians+=250;changeApproval(10)}
+ if(id==='lab'&&!moving&&!upgrade)accrueResearch(performance.now(),true);
  cancelPlacement();
  if(!selected||owned.has(selected.id))choose(region,false);
  else update();
@@ -1124,7 +1202,7 @@ function placeAtCenter(){
     if(x<left||x>=right||y<top||y>=bottom||!cam.isLand(x/4,y/4))continue;
     const point={x:x/4,y:y/4};
     if(lotAt(point,lotSize,moving)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
-    commitBuilding({region:r,point});
+    settleIncome();commitBuilding({region:r,point});
     fly(point.x,point.y,Math.max(20,cam.scale));
     return;
    }
@@ -1195,9 +1273,42 @@ function drawBuildings(ctx){
 </script>
 <script>
 'use strict';
-let civilians=0,treasury=0,training,incomeClock,lastIncome;
+let civilians=0,treasury=0,approval=80,training,incomeClock,lastIncome;
 const formatCount=n=>n.toLocaleString('en-US');
-const income=()=>Math.floor(civilians/100);
+const minerals={amber:'อำพัน',sapphire:'ไพลิน',ruby:'ทับทิม'};
+const oreKeys=Object.keys(minerals);
+const emptyOre={amber:0,sapphire:0,ruby:0};
+const supplies={food:120,fuel:60,...emptyOre},inventory={...supplies},mineWork={...emptyOre};
+const oreOf=r=>countries.get(r.cc).ore;
+function rollDeposits(){
+ const bag=[];
+ for(const country of countries.values()){
+  if(!bag.length)bag.push(...oreKeys);
+  country.ore=bag.splice(Math.floor(Math.random()*bag.length),1)[0];
+ }
+}
+const protesting=()=>approval<40;
+function changeApproval(delta){
+ const before=protesting();
+ approval=Math.max(0,Math.min(100,approval+delta));
+ if(before!==protesting())publish(protesting()?'ประท้วง':'เศรษฐกิจ',capital.country+
+  (protesting()?' เกิดการประท้วง รายได้หยุดชั่วคราว · สร้างบ้านเพื่อเพิ่มความพอใจ':' ยุติการประท้วงแล้ว รายได้กลับมาเป็นปกติ'));
+}
+function industry(){
+ const levels={factory:0,...emptyOre};
+ for(const [id,items] of sites)for(const b of items){
+  if(b.id==='factory')levels.factory+=b.level;
+  if(b.id==='mine')levels[oreOf(regions[id])]+=b.level;
+ }
+ return levels;
+}
+const income=(levels=industry())=>protesting()?0:Math.floor(civilians/100)+25*levels.factory;
+const economyPanel=el('economyPanel');
+el('openEconomy').onclick=()=>{
+ hideLists();economyPanel.showModal();updateEconomy();
+};
+el('closeEconomy').onclick=()=>economyPanel.close();
+el('housing').onclick=()=>{economyPanel.close();openBuildings();selectDesign('house')};
 function troopLimit(){
  let capacity=startingTroops+(skill.capacity||0);
  for(const items of sites.values())for(const b of items)if(b.id==='camp')capacity+=500*b.level;
@@ -1208,14 +1319,33 @@ function updateEconomy(){
  if(!capital)return;
  text('population',formatCount(civilians));
  text('treasury',formatCount(treasury));
- text('income','+'+formatCount(income())+'/วิ');
+ const levels=industry(),rate=income(levels);
+ text('income','+'+formatCount(rate)+'/วิ');
+ text('approval',(protesting()?'ประท้วง':'พอใจ')+' '+approval+'%');
+ el('economy').classList.toggle('protest',protesting());
+ el('approvalBar').value=approval;
+ if(economyPanel.open){
+  text('publicMood',(protesting()?'กำลังประท้วง':'ความพอใจรัฐบาล')+' · '+approval+'%');
+  text('revenue',protesting()?'หยุดรับรายได้':'+'+formatCount(rate)+' / วินาที');
+  text('tax',protesting()?'0':'+'+formatCount(Math.floor(civilians/100)));
+  text('output',protesting()?'0':'+'+formatCount(25*levels.factory));
+  for(const key of oreKeys)text(key,formatCount(inventory[key])+' (+'+levels[key]+')');
+ }
  el('trainees').hidden=!training;
  if(training)text('trainees','ฝึก '+training.count+' คน · '+Math.ceil((training.end-performance.now())/1000)+' วิ');
 }
 function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
  if(ticks>0){
-  treasury+=ticks*income();lastIncome+=ticks*1000;
+  const levels=industry();
+  treasury+=ticks*income(levels);lastIncome+=ticks*1000;
+  for(const key of oreKeys){
+   mineWork[key]+=ticks*levels[key];
+   inventory[key]+=Math.floor(mineWork[key]/5);
+   mineWork[key]%=5;
+  }
+  diplomacy.updateStock();
+  accrueResearch(now);
   if(workshop.open)showPrice();
   if(isPlacing())render();
  }
@@ -1237,6 +1367,8 @@ function settleProvince(){
 }
 function clearEconomy(){
  clearInterval(incomeClock);training=null;civilians=treasury=0;
+ approval=80;Object.assign(inventory,supplies);Object.assign(mineWork,emptyOre);
+ economyPanel.close();rollDeposits();
 }
 const batch=el('batch');
 function showTraining(visible){
@@ -1250,7 +1382,7 @@ function showTraining(visible){
 function updateBatch(){
  const n=batch.valueAsNumber;
  const valid=Number.isSafeInteger(n)&&n>0&&n<=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
- text('siteStatus','กำลังพล '+formatCount(troops)+' / '+formatCount(troopLimit())+' · พลเรือน '+formatCount(civilians));
+ text('siteStatus','กำลังพล '+formatCount(troops)+' / '+formatCount(troopLimit())+' · พอใจ '+approval+'%'+(valid?' → '+Math.max(0,approval-Math.ceil(n/50))+'%':''));
  text('placeRecruit',training?'กำลังฝึก '+training.count+' คน':!civilians?'ไม่มีพลเรือน':troops>=troopLimit()?'ค่ายเต็มแล้ว':valid?'ฝึก '+n+' คน · '+(skill.seconds||4)+' วิ':'ระบุ 1 ถึง '+batch.max+' คน');
  el('placeRecruit').disabled=!!training||!valid;
 }
@@ -1261,6 +1393,7 @@ el('placeRecruit').onclick=()=>{
  settleIncome();
  const count=batch.valueAsNumber;
  civilians-=count;
+ changeApproval(-Math.ceil(count/50));
  training={count,end:performance.now()+1000*(skill.seconds||4)};
  workshop.close();update();
  notice('ส่งพลเรือน '+count+' คนเข้าค่ายฝึก');
@@ -1347,13 +1480,17 @@ function populateRivals(){
   if(taken.has(r.cc)||!r.adj.length)return false;
   taken.add(r.cc);return true;
  }).slice(0,3);
+ // Every resource must have a trading partner, even on an island start.
+ for(const key of oreKeys){
+  if(!nearby.some(r=>oreOf(r)===key))nearby.push(byDistance.find(r=>r.cc!==capital.cc&&oreOf(r)===key));
+ }
  for(const cc of ['USA','BRA','FRA','JPN','AUS','ZAF','IND','EGY','CAN']){
   if(nearby.length>=names.length)break;
   if(cc!==capital.cc&&!nearby.some(r=>r.cc===cc))nearby.push(countries.get(cc).items[0]);
  }
  nearby.forEach((region,i)=>{
   const player={id:region.id,region,name:names[i],color:colors[i],pm:leaders[i],marshal:leaders[i+8],
-   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,ore:330-i*20,fuel:140+i*22}};
+   power:600+(i*370+120)%1400,ally:false,war:false,stock:{food:230+i*15,fuel:140+i*22,...emptyOre,[oreOf(region)]:330-i*20}};
   rivals.push(player);
   const pin=document.createElement('button');
   pin.className='nation';pin.dataset.rival=player.id;pin.style.setProperty('--nation',player.color);
@@ -1399,9 +1536,8 @@ function removeRival(r){
 <script>
 'use strict';
 const diplomacy=(()=>{
- const goods={food:'อาหาร',ore:'แร่',fuel:'เชื้อเพลิง'};
- const startingStock={food:120,ore:80,fuel:60};
- const stock={...startingStock},pending=new Map();
+ const goods={food:'อาหาร',fuel:'เชื้อเพลิง',...minerals};
+ const stock=inventory,pending=new Map();
  const fmt=n=>n.toLocaleString('en-US');
  let current=null;
 
@@ -1430,12 +1566,12 @@ const diplomacy=(()=>{
     <table aria-label="ทรัพยากรของทั้งสองฝ่าย">
      <thead><tr><th scope="col">คลัง</th>
       <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>อาหาร</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#8297c6" d="M1 8h2V5h2V2h5v2h2v3h1v5H1z"/><path fill="#b6d5f4" d="M3 5h2V2h5v4H8v3H6v2H1V8h2z"/><path fill="#f7fcff" d="M5 3h3v2H5zM3 6h2v2H3z"/><path fill="#4f6d94" d="M9 9h2V7h2v5H9z"/></svg>แร่</th>
       <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#e66c4a" d="M2 2h10v10H2z"/><path fill="#ffa164" d="M3 2h5v10H3z"/><path fill="#b8d6ea" d="M2 1h10v2H2zM2 6h10v2H2zM2 11h10v2H2z"/><path fill="#fff5cb" d="M4 1h3v2H4zM4 6h3v2H4zM4 11h3v2H4z"/></svg>เชื้อเพลิง</th>
+      ${oreKeys.map(k=>'<th scope="col" class="'+k+'">'+minerals[k]+'</th>').join('')}
      </tr></thead>
      <tbody>
-      <tr id="ourStock"><th scope="row">เรา</th><td></td><td></td><td></td></tr>
-      <tr id="theirStock"><th scope="row"></th><td></td><td></td><td></td></tr>
+      <tr id="ourStock"><th scope="row">เรา</th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
+      <tr id="theirStock"><th scope="row"></th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
      </tbody>
     </table>
     <div class="treatyActions">
@@ -1446,7 +1582,7 @@ const diplomacy=(()=>{
     </div>
     <div id="warChoice" hidden>
      <strong id="warTarget"></strong>
-     <span>จะขอเป็นพันธมิตร แลกเปลี่ยน หรือส่งออกให้ฝ่ายนี้ไม่ได้จนจบรอบ</span>
+     <span>ความพอใจลดลง 20% และจะขอเป็นพันธมิตร แลกเปลี่ยน หรือส่งออกให้ฝ่ายนี้ไม่ได้จนจบรอบ</span>
      <button id="warCancel">ยกเลิก</button><button id="warConfirm">ยืนยันประกาศสงคราม</button>
     </div>
     <form id="tradeForm" novalidate hidden>
@@ -1480,8 +1616,9 @@ const diplomacy=(()=>{
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
-  current.war=true;
+  settleIncome();current.war=true;
   publish('สงคราม',capital.country+' ประกาศสงครามกับ '+current.region.country+' ('+current.name+')');
+  changeApproval(-20);
   showWar(false);showRelations();update();
   status('ประกาศสงครามกับ '+current.name+' แล้ว');
  };
@@ -1511,7 +1648,7 @@ const diplomacy=(()=>{
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.setAttribute('aria-pressed',String(p===current));
-   row.querySelector('small').textContent=p.ally?'พันธมิตร':p.war?'คู่สงคราม':p.region.country;
+   row.querySelector('small').textContent=p.ally?'พันธมิตร':p.war?'คู่สงคราม':p.region.country+' · '+minerals[oreOf(p.region)];
    row.classList.toggle('atWar',!!p.war);
    row.classList.toggle('allied',p.ally);
   }
@@ -1537,7 +1674,7 @@ const diplomacy=(()=>{
   form.hidden=!visible;
   status('');
   if(visible){
-   give.value='food';receive.value='ore';amount.value=10;
+   give.value='food';receive.value=oreOf(current.region);amount.value=10;
    validate();
    form.scrollIntoView({block:'nearest'});
   }
@@ -1547,7 +1684,7 @@ const diplomacy=(()=>{
   current=p;
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
-  get('playerRegion').textContent=p.region.n+' · '+p.region.country;
+  get('playerRegion').textContent=p.region.n+' · '+p.region.country+' · แร่'+minerals[oreOf(p.region)];
   get('playerPower').textContent=fmt(p.power);
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
@@ -1590,7 +1727,6 @@ const diplomacy=(()=>{
   pending.clear();
   current=null;
   list.replaceChildren();
-  Object.assign(stock,startingStock);
  }
 
  ally.onclick=()=>{
@@ -1656,7 +1792,12 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset};
+ function updateStock(){
+  if(!panel.open||!active(current))return;
+  showStocks();
+  if(!form.hidden)validate();
+ }
+ return {open,refresh,reset,updateStock};
 })();
 
 </script>
@@ -1664,14 +1805,59 @@ const diplomacy=(()=>{
 'use strict';
 const tech={gun:0,armor:0,tank:0,nuclear:0,shipyard:0,equipped:0,tanks:0,stockpile:0,ships:0};
 const projects={
- gun:['ปืนทหาร',()=> 'เพิ่มพลังโจมตี '+(10+(skill.gun||0))+' ต่อขั้น · ยึดพื้นที่เร็วขึ้น','lab',4],
- armor:['เกราะทหาร','ทหารกลับมา 40 นายเมื่อยึดสำเร็จ','camp',1,'equipped','สร้างเกราะ'],
- tank:['รถถัง',()=> 'เพิ่มพลังโจมตี '+(25+(skill.tank||0))+' · ใช้ 1 คันต่อการยึด','factory',1,'tanks','สร้างรถถัง'],
- shipyard:['อู่ต่อเรือ','ขนทหารข้ามทะเลระหว่างเขตชายฝั่ง','shipyard',1,'ships','สร้างเรือ'],
- nuclear:['นิวเคลียร์','ปลดล็อกการผลิตเพื่อเก็บในคลัง','nuclear',1,'stockpile','สร้างนิวเคลียร์']
+ gun:['ปืนทหาร',()=> 'เพิ่มพลังโจมตี '+(10+(skill.gun||0))+' ต่อขั้น · ขั้น 2–4 ใช้แร่','lab',[1,3,6,10]],
+ armor:['เสื้อเกราะ','สวมให้ทหารอัตโนมัติ · กลับมา 40 นายเมื่อยึดสำเร็จ','camp',[3],'equipped','ผลิตเสื้อเกราะ'],
+ tank:['รถถัง',()=> 'เพิ่มพลังโจมตี '+(25+(skill.tank||0))+' · ใช้ 1 คันต่อการยึด','factory',[6],'tanks','สร้างรถถัง'],
+ shipyard:['อู่ต่อเรือ','ขนทหารข้ามทะเลระหว่างเขตชายฝั่ง','shipyard',[2],'ships','สร้างเรือ'],
+ nuclear:['นิวเคลียร์','ปลดล็อกการผลิตเพื่อเก็บในคลัง','nuclear',[15],'stockpile','สร้างนิวเคลียร์']
 };
 const lab=el('researchPanel');
-let project;
+const researchCost=id=>projects[id][3][tech[id]]??0;
+function mineralCost(id){
+ if(id==='gun')return [null,{amber:10},{sapphire:15},{ruby:20}][tech.gun]||{};
+ if(id==='tank'&&tech.tank)return {amber:5,sapphire:5};
+ return {};
+}
+let researchPoints=0,labCount=0,progress=0,measuredAt=0,project;
+function updateBadge(){
+ text('rpBadge',formatCount(researchPoints));
+ el('research').setAttribute('aria-label','ศูนย์วิจัยและการผลิต · '+researchPoints+' แต้มวิจัย');
+}
+function remaining(points){
+ const seconds=Math.ceil((points-progress)*60/Math.sqrt(labCount));
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+// Settle the elapsed time at the previous rate before adding a new lab.
+function accrueResearch(now,added=false){
+ if(!labCount&&!added)return;
+ progress+=(now-measuredAt)*Math.sqrt(labCount)/60000;
+ measuredAt=now;
+ const earned=Math.floor(progress);
+ researchPoints+=earned;progress-=earned;
+ if(added)labCount++;
+ if(earned||added)updateBadge();
+ if(lab.open)showFunding();
+}
+function showFunding(){
+ text('rpBalance',formatCount(researchPoints));
+ text('rpSource',labCount+' แห่ง · แต้มถัดไป '+remaining(1));
+ el('rpProgress').value=progress;
+ for(const b of lab.querySelectorAll('[data-project]')){
+  const id=b.dataset.project,cost=researchCost(id);
+  const materials=Object.entries(mineralCost(id));
+  const short=materials.some(([k,n])=>inventory[k]<n);
+  const ore=b.parentElement.querySelector('.materials');
+  ore.textContent=project?.id===id?'':materials.map(([k,n])=>minerals[k]+' '+formatCount(inventory[k])+'/'+n).join(' · ');
+  ore.classList.toggle('missing',short);
+  if(id==='tank'&&tech.tank)b.disabled=!!project||hasBuilding('factory')&&short;
+  if(!cost)continue;
+  const lack=cost-researchPoints,active=project?.id===id;
+  b.disabled=!!project||lack>0||short;
+  const desc=b.parentElement.querySelector('small');
+  desc.textContent=active?'กำลังวิจัย · ใช้ '+cost+' แต้ม':cost+' แต้ม'+(lack>0?' · รออีก '+remaining(lack):short?' · แร่ไม่พอ':' · พร้อมวิจัย');
+  desc.classList.toggle('unlocked',active||lack<=0&&!short);
+ }
+}
 function hasBuilding(id){
  for(const [region,items] of sites)if(owned.has(region)&&items.some(b=>b.id===id))return true;
  return false;
@@ -1681,20 +1867,34 @@ function attackPower(sea=false){
 }
 function resetResearch(){
  clearInterval(project?.timer);project=null;
+ researchPoints=labCount=progress=measuredAt=0;
+ updateBadge();
  for(const key in tech)tech[key]=0;
  lab.close();
 }
 function openResearch(){
  if(!hasBuilding('lab')||isPlacing())return;
+ accrueResearch(performance.now());
  workshop.close();hideLists();el('tip').hidden=true;
  showProjects();lab.showModal();
 }
 el('research').onclick=el('labAccess').onclick=openResearch;
 el('closeLab').onclick=()=>lab.close();
+art('vest',(r,p)=>{
+ for(const x of [6,19]){
+  p(ink,x,2,7,14,1);r('647d72',x+2,4,3,8);r('adbe8a',x+2,4,3,2);
+  r('233b40',x+1,7,5,3);r('d9b570',x+2,8,3);
+ }
+ p(ink,4,10,24,20,3);p('385651',6,12,20,16);r('789471',8,12,16,13);r('a3b783',8,12,16,2);
+ r('233c40',11,14,10,4);r('f3d783',13,15,6,2);
+ for(const x of [5,13,21]){
+  p(ink,x,19,7,8,1);r('526f56',x+1,20,5,6);r('92a567',x+1,20,5,2);r('dbcd88',x+3,22);
+ }
+});
 for(const [id,[name,,building]] of Object.entries(projects)){
  const row=document.createElement('section');
- row.innerHTML='<img alt=""><div><h3></h3><p></p><small></small></div><button></button>';
- row.querySelector('img').src=id==='gun'?iconBank.trooper:structures[building][3];
+ row.innerHTML='<img alt=""><div><h3></h3><p></p><small></small><span class="materials"></span></div><button></button>';
+ row.querySelector('img').src=id==='gun'?iconBank.trooper:id==='armor'?iconBank.vest:structures[building][3];
  row.querySelector('h3').textContent=name;
  row.lastChild.dataset.project=id;
  row.lastChild.onclick=()=>startProject(id);
@@ -1705,32 +1905,41 @@ function showProjects(){
  text('fleet','เรือพร้อมใช้ '+tech.ships);
  for(const b of lab.querySelectorAll('[data-project]')){
   const id=b.dataset.project;
-  const [,description,building,max,stock,produce]=projects[id],done=tech[id]===max;
+  const [,description,building,levels,stock,produce]=projects[id],done=tech[id]===levels.length;
   b.parentElement.querySelector('p').textContent=typeof description==='function'?description():description;
   const complete=done&&(!stock||id==='armor'&&tech.equipped);
   const needs=done&&stock&&!hasBuilding(building);
   const desc=b.parentElement.querySelector('small');
-  desc.textContent=id==='gun'?'ขั้น '+tech.gun+' / 4':!done?'ยังไม่วิจัย':
-   id==='armor'&&tech.equipped?'สวมเกราะแล้ว':!needs?'ปลดล็อกแล้ว · '+(id==='shipyard'?'เรือพร้อมใช้ ':'ในคลัง ')+tech[stock]:'ต้องมี'+structures[building][0];
-  desc.classList.toggle('unlocked',!!tech[id]);
+  if(done){
+   desc.textContent=needs?'ต้องมี'+structures[building][0]:id==='gun'?'ขั้นสูงสุด 4 / 4':
+    id==='armor'?(tech.equipped?'สวมเสื้อเกราะแล้ว':'พร้อมผลิตที่ค่ายทหาร'):
+    'ปลดล็อกแล้ว · '+(id==='shipyard'?'เรือพร้อมใช้ ':'ในคลัง ')+tech[stock];
+   desc.classList.add('unlocked');
+  }
   b.textContent=complete?'เสร็จแล้ว':needs?'สร้าง'+structures[building][0]:done?produce:id==='gun'?'วิจัยขั้น '+(tech.gun+1):'วิจัย';
   b.classList.toggle('gold',!done);
   b.disabled=!!complete||!!project;
  }
- if(!project)text('labStatus','เลือกวิจัยหรือผลิตได้ทีละรายการ · ปิดหน้าต่างระหว่างรอได้');
+ showFunding();
+ if(!project)text('labStatus','สะสมแต้มได้แม้ปิดหน้าต่าง · หาแร่จากเหมืองหรือการค้า');
  el('labProgress').hidden=!project;
 }
 function startProject(id){
- if(!lab.open||project||!hasBuilding('lab'))return;
- const [name,,building,max,stock,produce]=projects[id],make=tech[id]===max;
+ if(!lab.open||project||!hasBuilding('lab')||!Object.hasOwn(projects,id))return;
+ const [name,,building,levels,stock,produce]=projects[id],make=tech[id]===levels.length;
  if(make&&(!stock||id==='armor'&&tech.equipped))return;
  if(make&&!hasBuilding(building)){
   lab.close();openBuildings();selectDesign(building);return;
  }
+ accrueResearch(performance.now());
+ const cost=researchCost(id),materials=Object.entries(mineralCost(id));
+ if(researchPoints<cost||materials.some(([k,n])=>inventory[k]<n))return;
+ for(const [k,n] of materials)inventory[k]-=n;
+ researchPoints-=cost;updateBadge();
  const duration=make?2000:3000+(id==='gun'?tech.gun*1000:0);
  const label=make?produce:'วิจัย'+name+(id==='gun'?' ขั้น '+(tech.gun+1):'');
  const start=performance.now();
- project={timer:setInterval(tick,100)};
+ project={id,timer:setInterval(tick,100)};
  showProjects();tick();
  function tick(){
   const elapsed=performance.now()-start;
@@ -1918,22 +2127,48 @@ function tickMarch(now){
 </script>
 <script>
 'use strict';
+art('alarm',(r,p)=>{
+ p(ink,6,6,20,21,6);p('b52d48',8,8,16,18,5);p('ff644e',9,8,12,15,4);
+ r('fff1ad',14,11,4,7);r('fff1ad',14,20,4,3);
+ r(ink,3,24,26,6);r('9eb6d6',5,25,22,3);
+ r(gold,15,0,2,4);r(gold,3,6,3,3);r(gold,26,6,3,3);
+});
+art('coins',(r,p,s)=>{
+ for(const [x,y] of [[2,20],[2,15],[2,10],[14,21],[14,16]]){
+  p(brown,x,y,16,8);p('dc8426',x+1,y+1,14,6,1);p(cream,x+1,y+1,14,3,1);r(gold,x+3,y+4,3,3);
+ }
+ s(20,7);
+});
+art('treaty',(r,p,s)=>{
+ p(ink,5,7,23,21);p('61b4ad',6,8,21,19);p(ink,2,3,22,21);p('fff0c4',3,4,20,19);
+ r('a87341',6,8,13,2);r('a87341',6,12,10,2);r('a87341',6,16,6,2);
+ r('ac3437',17,23,4,7);r('ac3437',23,23,4,7);p('c3742b',15,13,14,13,4);p(gold,16,14,12,10,3);s(21,18);
+});
+const newsTypes={
+ ตั้งเมือง:[structures.house[3],'#ffd37d'],ดินแดน:[iconBank.flag,'#97d7ff'],กองทัพ:[iconBank.trooper,'#c2b6ff'],
+ สงคราม:[iconBank.alarm,'#ff9e91'],ประท้วง:[iconBank.alarm,'#ffb17a'],พันธมิตร:[iconBank.treaty,'#77ebc1'],
+ การค้า:[iconBank.coins,'#ffdc87'],เศรษฐกิจ:[structures.factory[3],'#92e9cc']
+};
+const newsGlobe=el('globe').cloneNode(true);
+newsGlobe.removeAttribute('id');
+el('newsPanel').firstElementChild.prepend(newsGlobe);
 function publish(category,headline){
- const feed=el('headlines'),item=document.createElement('li');
+ const feed=el('headlines'),item=document.createElement('li'),bar=el('newsBar');
  const elapsed=Math.floor((performance.now()-started)/1000);
- const time=[Math.floor(elapsed/60),elapsed%60].map(n=>String(n).padStart(2,'0')).join(':');
- item.innerHTML='<time></time><b></b><span></span>';
- item.firstChild.textContent=time;
+ const [src,color]=newsTypes[category];
+ item.innerHTML='<img alt=""><b></b><time></time><span></span>';
+ item.style.setProperty('--accent',color);
+ item.firstChild.src=src;
+ item.querySelector('time').textContent=[Math.floor(elapsed/60),elapsed%60].map(n=>String(n).padStart(2,'0')).join(':');
  item.querySelector('b').textContent=category;
  item.lastChild.textContent=headline;
  feed.prepend(item);
  if(feed.children.length>50)feed.lastChild.remove();
- const urgent=category==='สงคราม';
- item.classList.toggle('urgent',urgent);
- el('newsBar').hidden=false;
- el('newsBar').classList.toggle('urgent',urgent);
+ text('newsCount',feed.children.length+' เหตุการณ์ล่าสุดในรอบนี้');
+ bar.hidden=false;bar.style.setProperty('--accent',color);
+ el('newsIcon').src=src;
  text('headline',headline);
- el('newsBar').title=headline;
+ bar.title=headline;
 }
 el('newsBar').onclick=()=>{
  hideLists();el('newsPanel').showModal();el('headlines').scrollTop=0;
@@ -1955,6 +2190,7 @@ for(const r of all){
  countries.get(r.cc).items.push(r);
  r.keys=[r.n,r.en||'',r.iso||'',...r.merged].map(normalize);
 }
+rollDeposits();
 const canTake=r=>!!r&&(!capital||!owned.has(r.id)&&!missions.has(r.id)&&!rivalAt(r)?.ally&&(front.has(r.id)||!seaBlock(r)));
 const available=()=>[...front].map(id=>regions[id]).filter(canTake);
 function text(id,s){el(id).textContent=s}
@@ -2007,8 +2243,9 @@ function update(){
  text('owned',owned.size);text('goal',owned.size>=goal?all.length.toLocaleString('en-US'):goal);
  el('fill').style.width=Math.min(100,100*owned.size/goal)+'%';
  text('title',info?info.n:'เลือกจังหวัดเริ่มต้น');
- el('country').hidden=!info;
+ el('country').hidden=el('deposit').hidden=!info;
  text('country',info?.country||'');
+ text('deposit',info?minerals[oreOf(info)]:'');
  let detail='แตะจังหวัดบนแผนที่ หรือค้นหาชื่อประเทศและจังหวัด';
  if(r){
   if(!capital)detail=isolated?'ไม่มีเขตติดกันทางบก ขยายต่อทางเรือได้หากติดชายฝั่ง':'ปักธงที่นี่ หรือแตะจังหวัดอื่นเพื่อเปลี่ยนจุดเริ่มต้น';
@@ -2101,7 +2338,7 @@ function showCountry(country){
  const maxX=Math.max(...bounds.map(b=>b[2])),maxY=Math.max(...bounds.map(b=>b[3]));
  fly((minX+maxX)/8,(minY+maxY)/8,3.55*Math.min(cam.vw/(maxX-minX),cam.vh/(maxY-minY)));
  const list=el('results');
- listTitle(list,country.n+'  ·  '+items.length+' เขต');
+ listTitle(list,country.n+' · '+minerals[country.ore]+' · '+items.length+' เขต');
  for(const r of items.slice().sort((a,b)=>a.n.localeCompare(b.n,'th')))row(list,r,r.en||r.iso,()=>choose(r));
 }
 function suggestions(){
@@ -2112,8 +2349,8 @@ function suggestions(){
   :['THA','JPN','USA','BRA','FRA','AUS'].map(cc=>countries.get(cc));
  listTitle(list,!q?'ตัวอย่างประเทศ · พิมพ์เพื่อค้นหาเพิ่มเติม':matches.length?'ผลการค้นหา':'ไม่พบเขตนี้ ลองค้นหาชื่อประเทศหรือชื่อภาษาอังกฤษ');
  for(const r of matches){
-  if(r.items)row(list,r,r.items.length+' เขต',()=>showCountry(r));
-  else row(list,r,r.country,()=>choose(r));
+  if(r.items)row(list,r,r.items.length+' เขต · '+minerals[r.ore],()=>showCountry(r));
+  else row(list,r,r.country+' · '+minerals[oreOf(r)],()=>choose(r));
  }
 }
 search.onfocus=search.oninput=suggestions;
@@ -2124,7 +2361,7 @@ el('near').onclick=()=>{
  el('near').setAttribute('aria-expanded','true');
  const near=available().sort((a,b)=>a.n.localeCompare(b.n,'th'));
  listTitle(list,'เขตติดกัน · '+near.length+' เขต · ใช้ '+captureCost+' นายต่อเขต');
- for(const r of near)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
+ for(const r of near)row(list,r,r.country+' · '+minerals[oreOf(r)]+' · '+timeLabel(r),()=>choose(r));
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder,#frontier,#near'))hideLists()});
 el('confirm').onclick=()=>{
@@ -2142,10 +2379,12 @@ el('help').onclick=()=>{
   '1. แตะจังหวัดหรือค้นหาชื่อ แล้วกดปักธงเพื่อเริ่ม',
   '2. เขตสีทองเป็นของเรา แตะเขตสีมิ้นต์เพื่อส่งทหาร 200 นาย เขตใหญ่ใช้เวลานานขึ้น',
   '3. วางอาคารในเขตสีทอง อัปเกรดผ่านเมนูหรือวางทับชนิดเดิม จ่าย 100 × เลเวลปัจจุบัน² จากเงินคลัง',
-  '4. พลเรือนสร้างรายได้ กดกำลังพลเพื่อส่งคนเข้าค่ายฝึก ค่าย LV 5 เปิดพาสซีฟจอมพลอัตโนมัติ',
-  '5. สร้างศูนย์วิจัยเพื่อพัฒนากองทัพ วิจัยอู่ต่อเรือ สร้างอู่แล้วผลิตเรือเพื่อยึดเขตชายฝั่ง',
-  '6. แตะธงผู้เล่นหรือรูปคนเพื่อเจรจาหรือประกาศสงคราม สนามบินใช้ส่งออกทรัพยากร แตะข่าวโลกเพื่อดูประวัติ',
-  '7. ยึดให้ครบ '+goal+' เขต หรือ 1% ของจำนวนเขต แล้วเล่นต่อได้',
+  '4. พลเรือนและโรงงานสร้างรายได้ ความพอใจต่ำกว่า 40% จะหยุดรับเงิน สร้างบ้านเพื่อฟื้นความพอใจ',
+  '5. กดกำลังพลเพื่อส่งคนเข้าค่ายฝึก ค่าย LV 5 เปิดพาสซีฟจอมพลอัตโนมัติ',
+  '6. ศูนย์วิจัย 1 แห่งได้ 1 แต้มต่อนาที แร่สุ่มตามประเทศทุกรอบ เลือกเขตแล้วสร้างเหมือง หรือแลกแร่ผ่านการทูต',
+  '7. วิจัยอู่ต่อเรือ สร้างอู่แล้วผลิตเรือเพื่อยึดเขตชายฝั่ง',
+  '8. แตะธงผู้เล่นหรือรูปคนเพื่อเจรจาหรือประกาศสงคราม สนามบินใช้ส่งออกทรัพยากร แตะข่าวโลกเพื่อดูประวัติ',
+  '9. ยึดให้ครบ '+goal+' เขต หรือ 1% ของจำนวนเขต แล้วเล่นต่อได้',
   '', 'ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือจีบสองนิ้วเพื่อซูม',
   '', 'อิง Natural Earth Admin 1 รุ่น 5.1.1 ปรับเส้นเขตตามพิกเซล เขตเล็กกว่า 1,200 ตร.กม. รวมกับเขตข้างเคียงในประเทศเดียวกันเมื่อทำได้'
  ].join('\n'));

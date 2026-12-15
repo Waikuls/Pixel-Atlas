@@ -89,7 +89,7 @@ async function test(p,snap){
  await p.click('#trade');await p.fill('#amount','140');
  assert(await p.isDisabled('#exchange'));
  await p.fill('#amount','10');await p.click('#exchange');
- assert.deepEqual(await p.locator('#ourStock td').allTextContents(),['110','90','60']);
+ assert.deepEqual(await p.evaluate(()=>[inventory.food,inventory.fuel,inventory[oreOf(rivals.at(-1).region)]]),[110,60,10]);
  await p.click('#ally');await p.waitForFunction(()=>rivals.at(-1).ally);
  await p.click('#closeDiplomacy');
  await p.evaluate(()=>focusOn(capital));await p.waitForFunction(()=>!trip);
@@ -188,7 +188,14 @@ async function development(p){
  await p.click('#closeDiplomacy');
  await p.click('#build');await p.click('[data-type="shipyard"]');
  assert(await p.isDisabled('#construct'));await p.click('#closeBuild');
- await build('lab');await build('airport');
+ await p.clock.fastForward(120000);
+ assert(await p.evaluate(()=>researchPoints===0&&!labCount&&oreKeys.every(k=>rivals.some(r=>oreOf(r.region)===k))));
+ await build('lab');await p.click('#research');
+ assert(await p.isDisabled('[data-project="gun"]'));
+ assert(await p.evaluate(()=>{startProject('gun');return !project&&!researchPoints}));
+ await p.clock.fastForward(30000);assert.equal(await p.textContent('#rpBalance'),'0');
+ await p.clock.fastForward(31000);assert.equal(await p.textContent('#rpBalance'),'1');
+ await p.click('#closeLab');await build('airport');
  assert.deepEqual(await p.evaluate(()=>{
   const b=sites.get(capital.id).find(b=>b.id==='airport');
   const prices=[];
@@ -213,27 +220,51 @@ async function development(p){
  }),[[100,400,900,1600],500,3,true,899,true,true]);
  await p.click('#players');await p.click('#exportGoods');
  assert(await p.isHidden('#receive'));await p.fill('#amount','11');await p.click('#exchange');
- assert.deepEqual(await p.locator('#ourStock td').allTextContents(),['109','80','60']);
- assert.deepEqual(await p.locator('#theirStock td').allTextContents(),['241','330','140']);
- await p.click('#war');await p.click('#warCancel');assert(!await p.evaluate(()=>rivals[0].war));
+ assert.deepEqual(await p.locator('#ourStock td').allTextContents(),['109','60','0','0','0']);
+ assert.deepEqual(await p.evaluate(()=>[rivals[0].stock.food,rivals[0].stock[oreOf(rivals[0].region)]]),[241,330]);
+ const target=await p.evaluate(()=>rivals.findIndex(r=>rivals.some(b=>r!==b&&oreOf(r.region)===oreOf(b.region))));
+ await p.locator('#delegations button').nth(target).click();
+ await p.click('#war');await p.click('#warCancel');assert(await p.evaluate(()=>approval===80&&!rivals.some(r=>r.war)));
  await p.click('#war');await p.click('#warConfirm');
- assert(await p.evaluate(()=>rivals[0].war&&['ally','trade','exportGoods','war'].every(k=>el(k).disabled)));
+ assert(await p.evaluate(()=>approval===60&&rivals.some(r=>r.war)&&['ally','trade','exportGoods','war'].every(k=>el(k).disabled)));
  await p.click('#closeDiplomacy');
  assert.match(await p.textContent('#headline'),/ไทย ประกาศสงครามกับ/);
  await p.click('#newsBar');assert.equal(await p.locator('#headlines li').count(),3);
+ assert.deepEqual(await p.locator('#headlines b').allTextContents(),['สงคราม','การค้า','ตั้งเมือง']);
+ assert(await p.evaluate(()=>[...el('headlines').querySelectorAll('img')].every(img=>img.naturalWidth)));
  await p.click('#closeNews');
  await p.click('#research');
- const run=async id=>{
-  await p.click('[data-project="'+id+'"]');
-  assert(await p.evaluate(()=>!!project));
+ await p.clock.fastForward(46*60000);
+ const run=async (id,cost=0)=>{
+  assert(await p.isEnabled('[data-project="'+id+'"]'));
+  assert.equal(await p.evaluate(id=>{
+   accrueResearch(performance.now());
+   const before=researchPoints;
+   lab.querySelector('[data-project="'+id+'"]').click();
+   startProject(id);
+   return project?.id===id?before-researchPoints:null;
+  },id),cost);
   await p.clock.fastForward(7100);
   assert(await p.evaluate(()=>!project));
  };
- for(let i=1;i<=4;i++){
-  await run('gun');assert.equal(await p.evaluate(()=>attackPower()),100+10*i);
- }
+ await run('gun',1);
  assert(await p.isDisabled('[data-project="gun"]'));
- for(const id of ['armor','tank','nuclear','shipyard'])await run(id);
+ assert(await p.evaluate(()=>{const before=researchPoints;startProject('gun');return !project&&before===researchPoints}));
+ await p.click('#closeLab');await p.click('#players');
+ for(const [key,n] of Object.entries({amber:15,sapphire:20,ruby:20})){
+  const i=await p.evaluate(k=>rivals.findIndex(r=>!r.war&&oreOf(r.region)===k),key);
+  await p.locator('#delegations button').nth(i).click();
+  await p.click('#trade');assert.equal(await p.inputValue('#receive'),key);
+  await p.fill('#amount',String(n));await p.click('#exchange');
+  assert.equal(await p.evaluate(k=>inventory[k],key),n);
+ }
+ await p.click('#closeDiplomacy');await p.click('#research');
+ for(let i=2;i<=4;i++){
+  await run('gun',[0,1,3,6,10][i]);assert.equal(await p.evaluate(()=>attackPower()),100+10*i);
+ }
+ assert.deepEqual(await p.evaluate(()=>oreKeys.map(k=>inventory[k])),[5,5,0]);
+ assert(await p.isDisabled('[data-project="gun"]'));
+ for(const [id,cost] of Object.entries({armor:3,tank:6,nuclear:15,shipyard:2}))await run(id,cost);
  await p.click('#closeLab');
  await search(p,'Hokkaido');assert(await p.isHidden('#confirm'));
  for(const id of ['shipyard','camp','factory','nuclear'])await build(id);
@@ -241,6 +272,7 @@ async function development(p){
  await p.click('#research');
  for(const id of ['armor','tank','nuclear','shipyard'])await run(id);
  assert.deepEqual(await p.evaluate(()=>[tech.equipped,tech.tanks,tech.stockpile,tech.ships,attackPower()]),[1,1,1,1,165]);
+ assert.match(await p.textContent('#projects'),/สวมเสื้อเกราะแล้ว/);
  await p.click('#closeLab');
  await p.click('#strength');
  for(let i=0;i<3;i++)await p.click('#upgradeCamp');
@@ -261,11 +293,52 @@ async function development(p){
  await p.waitForFunction(()=>[...missions.values()][0].arrived);
  await p.clock.fastForward(18000);
  assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,855,5500]);
- await p.click('#research');await p.click('[data-project="tank"]');await p.click('#closeLab');
+ await p.click('#research');
+ assert(await p.isDisabled('[data-project="tank"]'));
+ assert(await p.evaluate(()=>{startProject('tank');return !project&&oreKeys.every(k=>inventory[k]===0)}));
+ await p.click('[data-project="shipyard"]');await p.click('#closeLab');
  await p.click('#strength');await p.click('#placeRecruit');
+ assert(await p.evaluate(()=>approval===50));
+ const deposits=await p.evaluate(()=>[...countries.values()].map(c=>c.ore));
  await p.click('#restart');await p.click('#yes');await p.clock.fastForward(10000);
+ assert.notDeepEqual(await p.evaluate(()=>[...countries.values()].map(c=>c.ore)),deposits);
+ assert(await p.evaluate(()=>!researchPoints&&!labCount&&!progress&&approval===80&&inventory.food===120));
  assert(await p.evaluate(()=>!project&&!training&&!rivals.length&&!el('headlines').childElementCount&&!civilians&&!treasury&&
   Object.values(tech).every(v=>!v)&&troops===startingTroops&&attackPower()===100));
+ await search(p,'California');await p.click('#confirm');
+ await build('lab');await p.click('#build');await p.click('#upgradeSite');
+ await p.click('#placeMove');await p.click('#placeCenter');await p.waitForFunction(()=>!trip);
+ assert(await p.evaluate(()=>labCount===1&&!researchPoints));
+ for(let i=0;i<3;i++)await build('lab');
+ await p.clock.fastForward(31000);
+ assert(await p.evaluate(()=>labCount===4&&researchPoints===1));
+ await build('factory');assert.equal(await p.evaluate(()=>income()),75);
+ await p.click('#build');await p.click('#upgradeSite');await p.click('#closeBuild');
+ assert.equal(await p.evaluate(()=>income()),100);
+ await build('mine');await p.clock.runFor(5500);
+ assert.equal(await p.evaluate(()=>inventory[oreOf(capital)]),1);
+ await p.click('#players');
+ for(let i=0;i<3;i++){
+  await p.locator('#delegations button').nth(i).click();await p.click('#war');await p.click('#warConfirm');
+ }
+ await p.click('#closeDiplomacy');
+ assert.match(await p.textContent('#headline'),/ประท้วง/);
+ const frozen=await p.evaluate(()=>treasury);
+ await p.clock.fastForward(30000);
+ assert.deepEqual(await p.evaluate(()=>[approval,income(),treasury,researchPoints]),[20,0,frozen,2]);
+ assert(await p.evaluate(()=>inventory[oreOf(capital)]>=7));
+ await p.click('#openEconomy');await p.click('#housing');await p.click('#construct');await p.click('#placeCenter');
+ assert.equal(await p.evaluate(()=>income()),0);
+ await p.click('#build');await p.click('#upgradeSite');await p.click('#closeBuild');
+ assert.deepEqual(await p.evaluate(()=>[approval,income()]),[40,105]);
+ await p.clock.runFor(5500);
+ assert(await p.evaluate(n=>treasury>=n-100+525,frozen));
+ await p.evaluate(()=>{
+  const foreign=all.find(r=>oreOf(r)!==oreOf(capital)&&r.km>100000);
+  claim(foreign);choose(foreign);
+ });
+ await build('mine');await p.clock.runFor(5500);
+ assert(await p.evaluate(()=>inventory[oreOf(last)]===1&&inventory[oreOf(capital)]>=8));
  console.log('economy, research, diplomacy, command and sea tests OK');
 }
 async function embedded(p,snap){

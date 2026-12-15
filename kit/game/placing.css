@@ -83,3 +83,23 @@
 }
 
 #upgradeSite{white-space:normal;padding:4px 6px}
+#openEconomy{grid-column:1/-1;pointer-events:auto;background:#193d4b;min-height:26px;justify-content:space-between;color:var(--mint);padding:2px 6px;border:1px solid #306569;border-radius:4px;margin-top:2px}
+#approvalBar{accent-color:var(--mint);width:44px;height:9px}
+#economy.protest #openEconomy{color:#ffd1b8;border-color:#b16958;background:#693537}
+.protest #approvalBar{accent-color:#ff805f}
+.protest #income,#game:has(.protest) :is(#publicMood,#revenue){color:#ffac90}
+#economyPanel{padding:0}
+#economyPanel section{padding:14px 19px;border-top:1px solid #36526a}
+#economyPanel section>div,#economyPanel h3{display:flex;align-items:center;gap:10px;margin:0}
+#economyPanel section>div{margin-top:6px}
+#economyPanel img{width:32px;height:28px;object-fit:contain}
+#economyPanel b,#economyPanel small{margin-left:auto;color:var(--gold)}
+#economyPanel small{font-size:11px;color:var(--muted)}
+#economyPanel p{font-size:13px;font-weight:500;color:#c0d9e8;margin:6px 0}
+#housing{width:100%;margin-top:10px;color:var(--mint);border-color:#42766b;background-color:#123f45}
+.ores span{flex:1;padding:6px 0;text-align:center;border-radius:4px;background:#0c2032}
+.ores b{display:block;font:700 14px var(--mono);padding-top:4px}
+.ores span:first-child,#diplomacy th.amber{color:#ffcf69}
+.ores span:nth-child(2),#diplomacy th.sapphire{color:#8eccff}
+.ores span:last-child,#diplomacy th.ruby{color:#ff9f9f}
+@media(max-width:365px){#approvalBar{width:32px}#economyPanel section{padding:12px}}

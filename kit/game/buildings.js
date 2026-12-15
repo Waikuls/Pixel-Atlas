@@ -4,12 +4,12 @@ let troops=startingTroops;
 const sites=new Map();
 const workshop=el('construction');
 const structures={
- house:['บ้าน','ชุมชน','เพิ่มพลเรือน 250 คนต่อระดับ','assets/buildings/house.png'],
+ house:['บ้าน','ชุมชน','เพิ่มพลเรือน 250 คนและความพอใจ 10% ต่อระดับ','assets/buildings/house.png'],
  fort:['ป้อม','กองทัพ','ป้อมประจำจังหวัดและจุดสังเกตการณ์','assets/buildings/fort.png'],
  camp:['ค่ายทหาร','กองทัพ','ฝึกพลเรือนครั้งละไม่เกิน 500 คน ความจุเพิ่ม 500 นายต่อระดับ','assets/buildings/camp.png'],
- factory:['โรงงาน','อุตสาหกรรม','แหล่งผลิตสินค้าของจังหวัด','assets/buildings/factory.png'],
- mine:['เหมือง','ทรัพยากร','แหล่งแร่และวัตถุดิบสำหรับโรงงาน','assets/buildings/mine.png'],
- lab:['ศูนย์วิจัย','วิทยาศาสตร์','วิจัยปืน เกราะ รถถัง อู่ต่อเรือ และนิวเคลียร์','assets/buildings/lab.png'],
+ factory:['โรงงาน','อุตสาหกรรม','รายได้ +25 ต่อวินาทีต่อระดับ หยุดรับเงินเมื่อเกิดการประท้วง','assets/buildings/factory.png'],
+ mine:['เหมือง','ทรัพยากร','ผลิตแร่ประจำประเทศ 1 หน่วยทุก 5 วินาทีต่อระดับ','assets/buildings/mine.png'],
+ lab:['ศูนย์วิจัย','วิทยาศาสตร์','สะสมแต้มเพื่อวิจัยเทคโนโลยี 1 แห่งได้ 1 แต้มต่อนาที 4 แห่งได้ 2 แต้มต่อนาที','assets/buildings/lab.png'],
  nuclear:['โรงงานนิวเคลียร์','พลังงาน','ผลิตนิวเคลียร์เข้าคลังเมื่อวิจัยสำเร็จ','assets/buildings/nuclear.png'],
  shipyard:['อู่ต่อเรือ','คมนาคม','ผลิตเรือเพื่อส่งทหารระหว่างเขตชายฝั่ง','assets/buildings/shipyard.png'],
  airport:['สนามบิน','คมนาคม','ส่งออกทรัพยากรให้ประเทศอื่นผ่านหน้าการทูต','assets/buildings/airport.png']
@@ -23,7 +23,7 @@ function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
  b.level++;
- if(b.id==='house')civilians+=250;
+ if(b.id==='house'){civilians+=250;changeApproval(10)}
  if(b.id==='camp'&&b.level===maxCamp&&skill!==marshalSkills[commander]){
   skill=marshalSkills[commander];
   publish('กองทัพ','ค่ายทหารถึง LV 5 · พาสซีฟของจอมพล'+commanderName+' ทำงานแล้ว');
@@ -53,6 +53,7 @@ function showPrice(){
 el('upgradeSite').onclick=el('upgradeCamp').onclick=()=>{
  const b=designBuilding;
  if(!workshop.open||!b||!owned.has(site.id)||!sites.get(site.id)?.includes(b)||kind!==b.id)return;
+ settleIncome();
  if(!upgradeBuilding(b))return;
  inspected=b;
  selectDesign(kind);update();
@@ -124,7 +125,7 @@ function selectDesign(id){
  el('model').src=src;
  text('sector',category);
  text('buildingName',name+(existing?' · LV '+existing.level:''));
- text('purpose',desc);
+ text('purpose',id==='mine'&&site?site.country+' · '+minerals[oreOf(site)]+' +1 ทุก 5 วินาทีต่อระดับ':desc);
  text('siteStatus',!site?'ปักธงก่อนสร้างอาคาร':id==='camp'?'กำลังพล '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' นาย':'วางซ้ำบนอาคารชนิดเดียวกันเพื่ออัปเกรด');
  text('construct',site?'เลือกจุดวาง'+name:'กลับไปเลือกจังหวัด');
  el('placeMove').hidden=!existing;
@@ -177,6 +178,7 @@ function cancelPlacement(){
 function placeHint(result){
  const message=result?.error|| (result?.upgrade
   ?'LV '+(result.upgrade.level+1)+' · ราคา '+formatCount(upgradeCost(result.upgrade))+' · มี '+formatCount(treasury)
+  :placement.id==='mine'?'แร่'+minerals[oreOf(result?.region||placement.origin)]+' · เลือกจุดว่างในเขตสีทอง'
   :placement.moving?'แตะจุดว่างในเขตสีทองเพื่อย้ายอาคาร':'แตะเขตสีทองเพื่อสร้าง · วางทับชนิดเดิมเพื่ออัปเกรด');
  const hint=el('placeHint');
  if(hint.textContent!==message)hint.textContent=message;
@@ -232,7 +234,8 @@ function commitBuilding({region,point,upgrade}){
   if(!sites.has(region.id))sites.set(region.id,[]);
   sites.get(region.id).push(building);
  }
- if(id==='house'&&!moving&&!upgrade)civilians+=250;
+ if(id==='house'&&!moving&&!upgrade){civilians+=250;changeApproval(10)}
+ if(id==='lab'&&!moving&&!upgrade)accrueResearch(performance.now(),true);
  cancelPlacement();
  if(!selected||owned.has(selected.id))choose(region,false);
  else update();
@@ -253,7 +256,7 @@ function placeAtCenter(){
     if(x<left||x>=right||y<top||y>=bottom||!cam.isLand(x/4,y/4))continue;
     const point={x:x/4,y:y/4};
     if(lotAt(point,lotSize,moving)||!hit.isPointInPath(r.path,x,y,'evenodd'))continue;
-    commitBuilding({region:r,point});
+    settleIncome();commitBuilding({region:r,point});
     fly(point.x,point.y,Math.max(20,cam.scale));
     return;
    }

@@ -11,6 +11,7 @@ for(const r of all){
  countries.get(r.cc).items.push(r);
  r.keys=[r.n,r.en||'',r.iso||'',...r.merged].map(normalize);
 }
+rollDeposits();
 const canTake=r=>!!r&&(!capital||!owned.has(r.id)&&!missions.has(r.id)&&!rivalAt(r)?.ally&&(front.has(r.id)||!seaBlock(r)));
 const available=()=>[...front].map(id=>regions[id]).filter(canTake);
 function text(id,s){el(id).textContent=s}
@@ -63,8 +64,9 @@ function update(){
  text('owned',owned.size);text('goal',owned.size>=goal?all.length.toLocaleString('en-US'):goal);
  el('fill').style.width=Math.min(100,100*owned.size/goal)+'%';
  text('title',info?info.n:'เลือกจังหวัดเริ่มต้น');
- el('country').hidden=!info;
+ el('country').hidden=el('deposit').hidden=!info;
  text('country',info?.country||'');
+ text('deposit',info?minerals[oreOf(info)]:'');
  let detail='แตะจังหวัดบนแผนที่ หรือค้นหาชื่อประเทศและจังหวัด';
  if(r){
   if(!capital)detail=isolated?'ไม่มีเขตติดกันทางบก ขยายต่อทางเรือได้หากติดชายฝั่ง':'ปักธงที่นี่ หรือแตะจังหวัดอื่นเพื่อเปลี่ยนจุดเริ่มต้น';
@@ -157,7 +159,7 @@ function showCountry(country){
  const maxX=Math.max(...bounds.map(b=>b[2])),maxY=Math.max(...bounds.map(b=>b[3]));
  fly((minX+maxX)/8,(minY+maxY)/8,3.55*Math.min(cam.vw/(maxX-minX),cam.vh/(maxY-minY)));
  const list=el('results');
- listTitle(list,country.n+'  ·  '+items.length+' เขต');
+ listTitle(list,country.n+' · '+minerals[country.ore]+' · '+items.length+' เขต');
  for(const r of items.slice().sort((a,b)=>a.n.localeCompare(b.n,'th')))row(list,r,r.en||r.iso,()=>choose(r));
 }
 function suggestions(){
@@ -168,8 +170,8 @@ function suggestions(){
   :['THA','JPN','USA','BRA','FRA','AUS'].map(cc=>countries.get(cc));
  listTitle(list,!q?'ตัวอย่างประเทศ · พิมพ์เพื่อค้นหาเพิ่มเติม':matches.length?'ผลการค้นหา':'ไม่พบเขตนี้ ลองค้นหาชื่อประเทศหรือชื่อภาษาอังกฤษ');
  for(const r of matches){
-  if(r.items)row(list,r,r.items.length+' เขต',()=>showCountry(r));
-  else row(list,r,r.country,()=>choose(r));
+  if(r.items)row(list,r,r.items.length+' เขต · '+minerals[r.ore],()=>showCountry(r));
+  else row(list,r,r.country+' · '+minerals[oreOf(r)],()=>choose(r));
  }
 }
 search.onfocus=search.oninput=suggestions;
@@ -180,7 +182,7 @@ el('near').onclick=()=>{
  el('near').setAttribute('aria-expanded','true');
  const near=available().sort((a,b)=>a.n.localeCompare(b.n,'th'));
  listTitle(list,'เขตติดกัน · '+near.length+' เขต · ใช้ '+captureCost+' นายต่อเขต');
- for(const r of near)row(list,r,r.country+' · '+timeLabel(r),()=>choose(r));
+ for(const r of near)row(list,r,r.country+' · '+minerals[oreOf(r)]+' · '+timeLabel(r),()=>choose(r));
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder,#frontier,#near'))hideLists()});
 el('confirm').onclick=()=>{
@@ -198,10 +200,12 @@ el('help').onclick=()=>{
   '1. แตะจังหวัดหรือค้นหาชื่อ แล้วกดปักธงเพื่อเริ่ม',
   '2. เขตสีทองเป็นของเรา แตะเขตสีมิ้นต์เพื่อส่งทหาร 200 นาย เขตใหญ่ใช้เวลานานขึ้น',
   '3. วางอาคารในเขตสีทอง อัปเกรดผ่านเมนูหรือวางทับชนิดเดิม จ่าย 100 × เลเวลปัจจุบัน² จากเงินคลัง',
-  '4. พลเรือนสร้างรายได้ กดกำลังพลเพื่อส่งคนเข้าค่ายฝึก ค่าย LV 5 เปิดพาสซีฟจอมพลอัตโนมัติ',
-  '5. สร้างศูนย์วิจัยเพื่อพัฒนากองทัพ วิจัยอู่ต่อเรือ สร้างอู่แล้วผลิตเรือเพื่อยึดเขตชายฝั่ง',
-  '6. แตะธงผู้เล่นหรือรูปคนเพื่อเจรจาหรือประกาศสงคราม สนามบินใช้ส่งออกทรัพยากร แตะข่าวโลกเพื่อดูประวัติ',
-  '7. ยึดให้ครบ '+goal+' เขต หรือ 1% ของจำนวนเขต แล้วเล่นต่อได้',
+  '4. พลเรือนและโรงงานสร้างรายได้ ความพอใจต่ำกว่า 40% จะหยุดรับเงิน สร้างบ้านเพื่อฟื้นความพอใจ',
+  '5. กดกำลังพลเพื่อส่งคนเข้าค่ายฝึก ค่าย LV 5 เปิดพาสซีฟจอมพลอัตโนมัติ',
+  '6. ศูนย์วิจัย 1 แห่งได้ 1 แต้มต่อนาที แร่สุ่มตามประเทศทุกรอบ เลือกเขตแล้วสร้างเหมือง หรือแลกแร่ผ่านการทูต',
+  '7. วิจัยอู่ต่อเรือ สร้างอู่แล้วผลิตเรือเพื่อยึดเขตชายฝั่ง',
+  '8. แตะธงผู้เล่นหรือรูปคนเพื่อเจรจาหรือประกาศสงคราม สนามบินใช้ส่งออกทรัพยากร แตะข่าวโลกเพื่อดูประวัติ',
+  '9. ยึดให้ครบ '+goal+' เขต หรือ 1% ของจำนวนเขต แล้วเล่นต่อได้',
   '', 'ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือจีบสองนิ้วเพื่อซูม',
   '', 'อิง Natural Earth Admin 1 รุ่น 5.1.1 ปรับเส้นเขตตามพิกเซล เขตเล็กกว่า 1,200 ตร.กม. รวมกับเขตข้างเคียงในประเทศเดียวกันเมื่อทำได้'
  ].join('\n'));

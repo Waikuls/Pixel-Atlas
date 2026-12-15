@@ -1,8 +1,7 @@
 'use strict';
 const diplomacy=(()=>{
- const goods={food:'อาหาร',ore:'แร่',fuel:'เชื้อเพลิง'};
- const startingStock={food:120,ore:80,fuel:60};
- const stock={...startingStock},pending=new Map();
+ const goods={food:'อาหาร',fuel:'เชื้อเพลิง',...minerals};
+ const stock=inventory,pending=new Map();
  const fmt=n=>n.toLocaleString('en-US');
  let current=null;
 
@@ -31,12 +30,12 @@ const diplomacy=(()=>{
     <table aria-label="ทรัพยากรของทั้งสองฝ่าย">
      <thead><tr><th scope="col">คลัง</th>
       <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>อาหาร</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#8297c6" d="M1 8h2V5h2V2h5v2h2v3h1v5H1z"/><path fill="#b6d5f4" d="M3 5h2V2h5v4H8v3H6v2H1V8h2z"/><path fill="#f7fcff" d="M5 3h3v2H5zM3 6h2v2H3z"/><path fill="#4f6d94" d="M9 9h2V7h2v5H9z"/></svg>แร่</th>
       <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#e66c4a" d="M2 2h10v10H2z"/><path fill="#ffa164" d="M3 2h5v10H3z"/><path fill="#b8d6ea" d="M2 1h10v2H2zM2 6h10v2H2zM2 11h10v2H2z"/><path fill="#fff5cb" d="M4 1h3v2H4zM4 6h3v2H4zM4 11h3v2H4z"/></svg>เชื้อเพลิง</th>
+      ${oreKeys.map(k=>'<th scope="col" class="'+k+'">'+minerals[k]+'</th>').join('')}
      </tr></thead>
      <tbody>
-      <tr id="ourStock"><th scope="row">เรา</th><td></td><td></td><td></td></tr>
-      <tr id="theirStock"><th scope="row"></th><td></td><td></td><td></td></tr>
+      <tr id="ourStock"><th scope="row">เรา</th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
+      <tr id="theirStock"><th scope="row"></th>${'<td></td>'.repeat(Object.keys(goods).length)}</tr>
      </tbody>
     </table>
     <div class="treatyActions">
@@ -47,7 +46,7 @@ const diplomacy=(()=>{
     </div>
     <div id="warChoice" hidden>
      <strong id="warTarget"></strong>
-     <span>จะขอเป็นพันธมิตร แลกเปลี่ยน หรือส่งออกให้ฝ่ายนี้ไม่ได้จนจบรอบ</span>
+     <span>ความพอใจลดลง 20% และจะขอเป็นพันธมิตร แลกเปลี่ยน หรือส่งออกให้ฝ่ายนี้ไม่ได้จนจบรอบ</span>
      <button id="warCancel">ยกเลิก</button><button id="warConfirm">ยืนยันประกาศสงคราม</button>
     </div>
     <form id="tradeForm" novalidate hidden>
@@ -81,8 +80,9 @@ const diplomacy=(()=>{
  get('warCancel').onclick=()=>{showWar(false);war.focus()};
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
-  current.war=true;
+  settleIncome();current.war=true;
   publish('สงคราม',capital.country+' ประกาศสงครามกับ '+current.region.country+' ('+current.name+')');
+  changeApproval(-20);
   showWar(false);showRelations();update();
   status('ประกาศสงครามกับ '+current.name+' แล้ว');
  };
@@ -112,7 +112,7 @@ const diplomacy=(()=>{
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.setAttribute('aria-pressed',String(p===current));
-   row.querySelector('small').textContent=p.ally?'พันธมิตร':p.war?'คู่สงคราม':p.region.country;
+   row.querySelector('small').textContent=p.ally?'พันธมิตร':p.war?'คู่สงคราม':p.region.country+' · '+minerals[oreOf(p.region)];
    row.classList.toggle('atWar',!!p.war);
    row.classList.toggle('allied',p.ally);
   }
@@ -138,7 +138,7 @@ const diplomacy=(()=>{
   form.hidden=!visible;
   status('');
   if(visible){
-   give.value='food';receive.value='ore';amount.value=10;
+   give.value='food';receive.value=oreOf(current.region);amount.value=10;
    validate();
    form.scrollIntoView({block:'nearest'});
   }
@@ -148,7 +148,7 @@ const diplomacy=(()=>{
   current=p;
   panel.style.setProperty('--flag',p.color);
   get('playerName').textContent=p.name;
-  get('playerRegion').textContent=p.region.n+' · '+p.region.country;
+  get('playerRegion').textContent=p.region.n+' · '+p.region.country+' · แร่'+minerals[oreOf(p.region)];
   get('playerPower').textContent=fmt(p.power);
   for(const role of ['pm','marshal']){
    get(role+'Name').textContent=p[role].name;
@@ -191,7 +191,6 @@ const diplomacy=(()=>{
   pending.clear();
   current=null;
   list.replaceChildren();
-  Object.assign(stock,startingStock);
  }
 
  ally.onclick=()=>{
@@ -257,5 +256,10 @@ const diplomacy=(()=>{
  };
  get('closeDiplomacy').onclick=()=>panel.close();
  panel.onkeydown=e=>e.stopPropagation();
- return {open,refresh,reset};
+ function updateStock(){
+  if(!panel.open||!active(current))return;
+  showStocks();
+  if(!form.hidden)validate();
+ }
+ return {open,refresh,reset,updateStock};
 })();
