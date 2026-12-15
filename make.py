@@ -1,0 +1,110 @@
+from base import *
+from collections import defaultdict
+TH={}
+for start,names in [
+ (10,'กรุงเทพมหานคร สมุทรปราการ นนทบุรี ปทุมธานี พระนครศรีอยุธยา อ่างทอง ลพบุรี สิงห์บุรี ชัยนาท สระบุรี ชลบุรี ระยอง จันทบุรี ตราด ฉะเชิงเทรา ปราจีนบุรี นครนายก สระแก้ว'),
+ (30,'นครราชสีมา บุรีรัมย์ สุรินทร์ ศรีสะเกษ อุบลราชธานี ยโสธร ชัยภูมิ อำนาจเจริญ บึงกาฬ หนองบัวลำภู ขอนแก่น อุดรธานี เลย หนองคาย มหาสารคาม ร้อยเอ็ด กาฬสินธุ์ สกลนคร นครพนม มุกดาหาร เชียงใหม่ ลำพูน ลำปาง อุตรดิตถ์ แพร่ น่าน พะเยา เชียงราย แม่ฮ่องสอน'),
+ (60,'นครสวรรค์ อุทัยธานี กำแพงเพชร ตาก สุโขทัย พิษณุโลก พิจิตร เพชรบูรณ์'),
+ (70,'ราชบุรี กาญจนบุรี สุพรรณบุรี นครปฐม สมุทรสาคร สมุทรสงคราม เพชรบุรี ประจวบคีรีขันธ์'),
+ (80,'นครศรีธรรมราช กระบี่ พังงา ภูเก็ต สุราษฎร์ธานี ระนอง ชุมพร'),
+ (90,'สงขลา สตูล ตรัง พัทลุง ปัตตานี ยะลา นราธิวาส')]:
+ for j,n in enumerate(names.split()):TH['TH-'+str(start+j)]=n
+def title(i):
+ r=rec[i]
+ return TH.get(r['iso'],r['n']) if r['cc']=='THA' else r['n']
+
+# Only absorb small neighbours sharing a boundary inside the same country.
+cut=1200
+own={i:i for i,r in rec.items() if r['km']>=cut}
+while True:
+ batch={}
+ for i,r in rec.items():
+  if i in own:continue
+  options=[(l,int(k)) for k,l in r['adj'].items() if int(k) in own and rec[int(k)]['cc']==r['cc']]
+  if options:batch[i]=own[max(options)[1]]
+ if not batch:break
+ own.update(batch)
+members=defaultdict(list)
+adj=defaultdict(set)
+lookup=np.zeros(max(rec)+1,np.uint16)
+for i,v in own.items():
+ lookup[i]=v
+ if i!=v:members[v].append(i)
+ for j in rec[i]['adj']:
+  u=own.get(int(j))
+  if u and v!=u:adj[v].add(u)
+
+# Match the coastline of the existing pixel texture. Don't invent adjacency here.
+unmatched=land&(raw==0)
+for _ in range(12):
+ y,x=np.where(unmatched)
+ vals=np.zeros(len(y),np.uint16)
+ for dy,dx in [(0,1),(1,0),(0,-1),(-1,0)]:
+  v=raw[y+dy,(x+dx)%W]
+  vals[vals==0]=v[vals==0]
+ raw[y,x]=vals
+ unmatched[y,x]=vals==0
+grid=lookup[raw]
+grid[~land]=0
+
+def outline(mask,dx,dy):
+ edges=defaultdict(list)
+ for vertical in (0,1):
+  y,x=np.where(mask[1:,1:]!=(mask[1:,:-1] if vertical else mask[:-1,1:]))
+  forward=mask[y+1,x+1] ^ bool(vertical)
+  for i,j,fw in zip(x.tolist(),y.tolist(),forward.tolist()):
+   a=(i,j);b=(i+1-vertical,j+vertical)
+   if fw:edges[a].append(b)
+   else:edges[b].append(a)
+ out=[]
+ while edges:
+  start=p=next(iter(edges))
+  out.append(f'M{start[0]+dx} {start[1]+dy}')
+  axis='';dist=0
+  while True:
+   q=edges[p].pop()
+   if not edges[p]:del edges[p]
+   x,y=q[0]-p[0],q[1]-p[1]
+   next_axis='h' if x else 'v'
+   if axis!=next_axis:
+    if axis:out.append(axis+str(dist))
+    dist=0;axis=next_axis
+   dist+=x+y;p=q
+   if p==start:break
+  out.append('Z')
+ return ''.join(out)
+
+def regions(grid):
+ for i,slices in enumerate(nd.find_objects(grid),1):
+  if not slices:continue
+  mask=grid[slices]==i
+  parts,n=nd.label(mask)
+  counts=np.bincount(parts.ravel());counts[0]=0
+  if counts.max()<12:continue
+  mask=counts[parts]>=4
+  y0,x0=[s.start for s in slices]
+  yy,xx=np.nonzero(mask)
+  x0+=int(xx.min());y0+=int(yy.min())
+  mask=mask[yy.min():yy.max()+1,xx.min():xx.max()+1]
+  h,w=mask.shape
+  m=np.pad(mask,1)
+  d=nd.distance_transform_edt(m)
+  y,x=np.unravel_index(d.argmax(),d.shape)
+  yield i,dict(x=float(x+x0-.5),y=float(y+y0-.5),box=[x0,y0,x0+w,y0+h],size=int(mask.sum()),path=outline(m,x0,y0))
+areas={}
+for i,shape in regions(grid):
+ r=rec[i]
+ areas[i]=dict(id=i,n=title(i),en=r['n'] if title(i)!=r['n'] else r['alt'],cc=r['cc'],a2=r['a2'],c=r['c'],iso=r['iso'],merged=[title(j) for j in members[i]],**shape)
+for i,r in areas.items():
+ r['adj']=sorted(adj[i]&areas.keys())
+ assert all(i in adj[j] for j in r['adj'])
+ assert grid[int(r['y']),int(r['x'])]==i
+countries={c:i for i,c in enumerate(sorted({r['cc'] for r in areas.values()}),1)}
+countryLUT=np.zeros(len(lookup),np.uint16)
+for i,v in areas.items():countryLUT[i]=countries[v['cc']]
+outlines=[shape for i,shape in regions(countryLUT[grid])]
+def dump(obj):return json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+Path('kit/game/regions.js').write_text('// Natural Earth Admin 1, v5.1.1. Four boundary units per map pixel.\nconst regions='+dump(areas)+', countryEdges='+dump(outlines)+';\n')
+print('total',len(areas),'countries/territories',len(countries),'merged',sum(len(r['merged']) for r in areas.values()),'isolated',sum(not r['adj'] for r in areas.values()))
+print('Thai',sum(r['cc']=='THA' for r in areas.values()),[(r['n'],r['merged']) for r in areas.values() if r['cc']=='THA' and r['merged']])
+print('bounds',[(r['n'],r['box'],r['size']) for r in areas.values() if r['n'] in ('เชียงใหม่','กรุงเทพมหานคร','California','Shan State','Tokyo')])

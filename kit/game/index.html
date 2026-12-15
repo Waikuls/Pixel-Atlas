@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102435">
+<title>Pixel Atlas · ศึกชิงจังหวัด</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main id="game">
+ <header>
+  <div class="brand">
+   <button id="leave" hidden><i data-i="back"></i>ล็อบบี้</button>
+   <svg id="globe" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg>
+   <svg id="wordmark" viewBox="0 0 66 7" shape-rendering="crispEdges" aria-label="Pixel Atlas"></svg>
+   <div id="profile" hidden><div id="face"></div><div><b id="name"></b><small id="mode"></small></div></div>
+  </div>
+  <div id="finder">
+   <label><i data-i="search"></i><input id="search" type="search" aria-label="ค้นหาประเทศหรือจังหวัด" placeholder="ค้นหาประเทศหรือจังหวัด" autocomplete="off" spellcheck="false" aria-controls="results"><kbd>/</kbd></label>
+   <section class="list" id="results" hidden></section>
+  </div>
+  <div class="tools">
+   <div class="score"><img id="cup" alt=""><div><span>ครองแล้ว <b id="owned">0</b> / <b id="goal">30</b> เขต</span><div class="progress"><div id="fill"></div></div></div></div>
+   <button id="restart" title="เริ่มใหม่" aria-label="เริ่มใหม่"><i data-i="restart"></i></button>
+   <button id="help" title="วิธีเล่น" aria-label="วิธีเล่น"><i data-i="help"></i></button>
+   <button id="full" title="เต็มหน้าจอ" aria-label="เต็มหน้าจอ"><i data-i="full"></i></button>
+  </div>
+ </header>
+ <section id="view">
+  <canvas id="map" aria-label="แผนที่จังหวัด ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือสองนิ้วซูม หรือเลือกจังหวัดผ่านช่องค้นหา"></canvas>
+  <div class="hud" id="key" hidden><span></span>เขตของเรา<span></span>ยึดได้</div>
+  <div class="hud" id="tip" hidden></div>
+  <div class="hud" id="toast" role="status" hidden></div>
+  <div class="hud" id="navigation">
+   <button id="home" title="กลับไปยังเขตของเรา" aria-label="กลับไปยังเขตของเรา" hidden><i data-i="aim"></i></button>
+   <button id="world" title="ดูทั้งโลก" aria-label="ดูทั้งโลก"><i data-i="world"></i></button>
+   <button id="plus" title="ซูมเข้า" aria-label="ซูมเข้า"><i data-i="plus"></i></button>
+   <button id="minus" title="ซูมออก" aria-label="ซูมออก"><i data-i="minus"></i></button>
+  </div>
+ </section>
+ <footer>
+  <button id="mini" title="เลื่อนไปยังจุดบนแผนที่ย่อ" aria-label="เลื่อนไปยังจุดบนแผนที่ย่อ"><canvas id="overview" width="400" height="200"></canvas></button>
+  <div class="info" aria-live="polite">
+   <img id="banner" alt="">
+   <div><div class="heading"><strong id="title"></strong><span id="country" hidden></span></div><p id="detail"></p></div>
+  </div>
+  <div class="actions">
+   <button id="cancel" hidden>ยกเลิก</button>
+   <button id="near" aria-expanded="false" aria-controls="frontier" hidden><i data-i="list"></i><span id="neighborCount"></span></button>
+   <button id="confirm" class="gold"></button>
+  </div>
+  <section id="frontier" class="list" hidden></section>
+ </footer>
+ <dialog id="question" aria-labelledby="heading">
+  <h2 id="heading"></h2><div id="explanation"></div>
+  <form method="dialog"><button value="cancel">ยกเลิก</button><button value="accept" class="gold" id="yes"></button></form>
+ </dialog>
+ <div id="load">กำลังเปิดแผนที่จังหวัด…</div>
+</main>
+<script src="land.js"></script>
+<script src="atlas.js"></script>
+<script src="regions.js"></script>
+<script src="logo.js"></script>
+<script src="display.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122036"><title>Pixel Atlas · ศึกชิงจังหวัด</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="lobby.css">
+</head>
+<body>
+<main id="lobby">
+ <header>
+  <button id="profile" data-act="profile" aria-label="โปรไฟล์และชื่อผู้เล่น">
+   <canvas id="avatar" width="112" height="104"></canvas>
+   <div><strong id="nick"></strong><i data-g="edit"></i><div class="xp"><b id="level"></b><span><i id="xp"></i></span></div></div>
+  </button>
+  <div class="brand" aria-label="Pixel Atlas"><svg id="globe" viewBox="0 0 20 20"></svg><svg id="wordmark" viewBox="0 0 66 7"></svg></div>
+  <div class="resources">
+   <button class="wallet" data-act="store" aria-label="เหรียญและแลกตั๋ว"><i data-art="coin"></i><b id="money"></b><i data-g="plus"></i></button>
+   <button class="wallet" data-act="store" aria-label="ตั๋วสุ่มสกิน"><i data-art="ticket"></i><b id="tickets"></b><i data-g="plus"></i></button>
+   <button class="sq" id="fullscreen" aria-label="เต็มหน้าจอ" data-act="full"><i data-g="full"></i></button>
+   <button class="sq" aria-label="ตั้งค่า" data-act="settings"><i data-g="settings"></i></button>
+  </div>
+ </header>
+ <section id="room" aria-label="ศึกชิงจังหวัด">
+  <canvas id="vista" aria-hidden="true"></canvas>
+  <button class="actor left" id="chief" data-act="wardrobe:player">
+   <canvas id="pm" width="112" height="128"></canvas>
+   <span class="plaque"><small>นายกฯ</small><b id="pmName"></b><i data-g="swap"></i></span>
+  </button>
+  <button class="actor right" id="commander" data-act="wardrobe:marshal">
+   <canvas id="general" width="112" height="128"></canvas>
+   <span class="plaque"><small>จอมพล</small><b id="marshalName"></b><i data-g="swap"></i></span>
+  </button>
+  <button id="speech" data-act="talk" aria-label="บทสนทนาถัดไป">
+   <b id="speaker"></b><span id="line"></span><i data-g="down"></i>
+  </button>
+ </section>
+ <footer>
+  <nav>
+   <button data-act="wardrobe"><i data-art="team"></i>ตัวละคร</button>
+   <button data-act="draw"><i data-art="chest"></i>สุ่มสกิน</button>
+   <button data-act="quests"><i data-art="task"></i>ภารกิจ<em id="badge" hidden></em></button>
+   <button data-act="stats"><i data-art="trophy"></i>สถิติ</button>
+   <button data-act="help"><i class="book" data-g="help"></i>วิธีเล่น</button>
+  </nav>
+  <div id="join">
+    <button id="mode" data-act="mode" aria-haspopup="dialog" title="เลือกโหมดการเล่น"><i id="modeIcon"></i><div><strong id="modeTitle"></strong><small id="place"></small></div><i data-g="edit"></i></button>
+    <button id="start" class="gold" data-act="play"><i data-g="arrow"></i>เริ่มเกม</button>
+  </div>
+ </footer>
+</main>
+<dialog id="modal" aria-labelledby="title"><div id="inside"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="load">กำลังเปิดศึกชิงจังหวัด…</div>
+<script src="brand.js"></script>
+<script src="npc.js"></script>
+<script src="effects.js"></script>
+<script src="portrait.js"></script>
+<script src="icons.js"></script>
+<script src="scene.js"></script>
+<script src="bundle.js"></script>
+<script src="lobby.js"></script>
+</body>
+</html>

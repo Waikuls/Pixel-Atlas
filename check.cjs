@@ -1,0 +1,90 @@
+const go=require('./go.cjs'),assert=require('node:assert/strict');
+async function search(p,s){
+ await p.fill('#search',s);
+ await p.locator('#results button').first().click();
+ await p.waitForTimeout(460);
+}
+async function test(p,snap){
+ const layers=()=>p.evaluate(()=>{
+  const {ctx}=cam,{stroke,fill,drawImage}=ctx;
+  const seen={borders:false,owned:false};
+  ctx.stroke=function(...args){seen.borders=true;stroke.apply(this,args)};
+  ctx.drawImage=function(image,...args){if(image!==cam.image)seen.borders=true;drawImage.call(this,image,...args)};
+  ctx.fill=function(path,...args){if(path===capital?.path)seen.owned=true;fill.call(this,path,...args)};
+  try{paint();return seen}
+  finally{delete ctx.stroke;delete ctx.drawImage;delete ctx.fill}
+ });
+ const stats=await p.evaluate(()=>{
+ const centers=all.filter(r=>!hit.isPointInPath(r.path,r.x,r.y,'evenodd')||!cam.isLand(r.x/4,r.y/4)).map(r=>r.n);
+ return [all.length,countries.size,countries.get('THA').items.length,centers,all.filter(a=>a.adj.some(b=>!regions[b].adj.includes(a.id)||b===a.id)).length];
+ });
+ assert.deepEqual(stats,[2955,172,70,[],0]);
+ assert.deepEqual(await layers(),{borders:false,owned:false});
+ await search(p,'ไทย');
+ assert.deepEqual(await layers(),{borders:true,owned:false});
+ assert.equal(await p.locator('#results button').count(),70);
+ await p.locator('#results button:has-text("เชียงใหม่")').first().click();
+ await p.waitForTimeout(500);
+ await p.click('#confirm');
+ assert.equal(await p.textContent('#owned'),'1');
+ const adjacent=await p.evaluate(()=>[...front].map(i=>regions[i].n));
+ assert(adjacent.includes('Shan State')&&adjacent.includes('ลำพูน')&&!adjacent.includes('กรุงเทพมหานคร'));
+ async function mapClick(name){
+  const at=await p.evaluate(n=>{
+   const r=all.find(v=>v.n===n);
+   const b=board.getBoundingClientRect(),q=cam.worldToScreen(r.x/4,r.y/4);
+   return [b.x+q.x,b.y+q.y];
+  },name);
+  await p.mouse.click(...at);
+  assert.equal(await p.textContent('#title'),name);
+  await p.click('#confirm');
+ }
+ await mapClick('ลำพูน');
+ await mapClick('ลำปาง');
+ await p.mouse.move(0,0);
+ await p.click('#near');
+ await p.click('#frontier button:has-text("เชียงราย")');
+ await p.waitForTimeout(390);
+ await p.click('#confirm');
+ await p.waitForTimeout(2100);
+ await snap('four');
+ await p.click('#world');
+ await p.waitForFunction(()=>!trip);
+ assert.deepEqual(await layers(),{borders:false,owned:true});
+ await search(p,'สมุทรปราการ');
+ assert.equal(await p.textContent('#title'),'กรุงเทพมหานคร');
+ assert((await p.textContent('#detail')).includes('สมุทรปราการ'));
+ assert.equal(await p.isVisible('#confirm'),false);
+ assert.equal(await p.textContent('#owned'),'4');
+ await search(p,'Shan State');
+ await p.click('#confirm');assert.equal(await p.textContent('#owned'),'5');
+ await p.click('#restart');await p.click('#yes');
+ await search(p,'California');await p.click('#confirm');
+ assert(await p.evaluate(()=>[...front].some(i=>regions[i].n==='Nevada')));
+ await p.click('#restart');await p.click('#yes');
+ await search(p,'Hokkaido');
+ assert((await p.textContent('#detail')).includes('ไม่มีเขต'));
+ await p.click('#confirm');
+ assert.equal(await p.textContent('#owned'),'1');assert.equal(await p.isVisible('#near'),false);
+ await p.click('#restart');await p.click('#yes');
+ await p.setViewportSize({width:375,height:740}); await snap('initialphone');
+ await search(p,'เชียงใหม่');await p.click('#confirm');await p.click('#near');
+ await p.click('#frontier button:has-text("ลำพูน")');await p.waitForTimeout(450);await p.click('#confirm');
+ assert.equal(await p.textContent('#owned'),'2');
+ console.log('map tests OK',stats);
+}
+async function embedded(p,snap){
+ await p.click('#start');const f=p.frameLocator('#match');
+ await f.locator('#search').fill('เชียงใหม่');
+ await f.locator('#results button').first().click();await p.waitForTimeout(500);
+ await f.locator('#confirm').click();await f.locator('#near').click();
+ await f.locator('#frontier button:has-text("ลำพูน")').click();
+ await p.waitForTimeout(500);await f.locator('#confirm').click();
+ await p.waitForTimeout(2200);
+ await snap('embedded');
+ await p.setViewportSize({width:390,height:800});await snap('phone');
+ await f.locator('#leave').click();await f.locator('#yes').click();
+ await p.waitForSelector('#start');assert.equal(await p.evaluate(()=>st.records[0].taken),2);
+ console.log('lobby tests OK');
+}
+(async()=>{await Promise.all([go(test,'province-map.html'),go(embedded)])})()
