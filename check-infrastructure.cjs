@@ -44,20 +44,19 @@ go(async p=>{
    return sites.get(plan.region.id).at(-1);
   }
   start('Chiang Mai');
-  const [first,second]=[...front].map(id=>regions[id]).filter(r=>!rivalAt(r)&&minimumTroops(r)<=200);
-  sendPercent=100;
-  troops=minimumTroops(first)-1;treasury=50000;choose(first,false);
+  const [first,second]=[...front].map(id=>regions[id]).filter(r=>!rivalAt(r));
+  troops=captureCost-1;treasury=50000;choose(first,false);
   check(el('confirm').disabled,'Money cannot replace missing troops');
   capture();
-  check(!missions.size&&treasury===50000&&troops===minimumTroops(first)-1,'Rejected dispatch leaves both accounts alone');
-  sendPercent=50;troops=400;treasury=0;update();
+  check(!missions.size&&treasury===50000&&troops===captureCost-1,'Rejected dispatch leaves both accounts alone');
+  troops=400;treasury=0;update();
   check(!el('confirm').disabled&&el('confirm').textContent==='Send troops · 200','Empty treasury is allowed');
   el('confirm').click();
-  check(missions.size===1&&readyTroops()===200&&treasury===0,'First order uses only troops');
-  sendPercent=100;choose(second,false);advance(1);
+  check(missions.size===1&&forceSize(0)===200&&treasury===0,'First order uses only troops');
+  choose(second,false);advance(1);
   check(el('confirm').textContent==='Send troops · 200'&&!el('confirm').disabled,'Income tick leaves order unchanged');
   treasury=12345;el('confirm').click();
-  check(missions.size===2&&readyTroops()===0&&treasury===12345,'Pending orders never increase or charge a fee');
+  check(missions.size===2&&forceSize(0)===0&&treasury===12345,'Pending orders never increase or charge a fee');
   report(false);
   const r=start('Colorado'),x=r.x/4,y=r.y/4;
   check(treasury===120&&Object.keys(structures).every(id=>buildPrice(id)>treasury),'Save for every building');

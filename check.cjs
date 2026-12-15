@@ -34,18 +34,7 @@ async function test(p,snap){
  });
  assert.deepEqual(stats,[2955,172,70,[],0]);
  assert(await p.evaluate(()=>all.every(r=>Number.isFinite(r.km)&&r.km>0)));
- // A larger area must never reduce the minimum or the loss range
- // for equal parties. Even a minimum-sized party must have survivors.
- assert(await p.evaluate(()=>{
-  let prev=0,prior={low:0,high:0};
-  for(const r of [...all].sort((a,b)=>a.km-b.km)){
-   const n=minimumTroops(r),range=lossRange(r,2000),small=lossRange(r,n);
-   if(n<prev||lossRange(r,n-1)||small.low<1||small.high<=small.low||small.high>=n||
-      range.low<prior.low||range.high<prior.high)return false;
-   prev=n;prior=range;
-  }
-  return true;
- }));
+ assert.equal(await p.locator('#troopShare').count(),0);
  assert.deepEqual(await layers(),{borders:false,owned:false});
  await p.click('#build');
  assert.equal(await p.locator('#catalog button').count(),9);
@@ -58,7 +47,7 @@ async function test(p,snap){
  await p.waitForTimeout(500);
  await p.click('#confirm');
  assert.equal(await p.textContent('#owned'),'1');
- assert(await p.isHidden('#troopShare'));
+ assert(await p.isVisible('#organize'));
  const adjacent=await p.evaluate(()=>[...front].map(i=>regions[i].n));
  assert(adjacent.includes('Shan State')&&adjacent.includes('Lamphun')&&!adjacent.includes('Bangkok'));
  async function mapClick(name){
@@ -69,14 +58,8 @@ async function test(p,snap){
   },name);
   await p.mouse.click(...at);
   assert.equal(await p.textContent('#title'),name);
-  assert.match(await p.textContent('#confirm'),/Send troops · 150$/);
-  for(const percent of [15,50,75,100,35]){
-   await p.click('#troopShare button[value="'+percent+'"]');
-   assert.equal(await p.textContent('#troopShare [aria-pressed=true]'),percent+'%');
-   assert.equal(await p.textContent('#confirm'),'Send troops · '+(percent*10).toLocaleString('en-US'));
-   assert.equal(await p.evaluate(()=>missions.size),0);
-  }
-  assert.match(await p.textContent('#detail'),/Min 64.*Est. losses 19–26 · 324–331 back/);
+  assert.equal(await p.textContent('#confirm'),'Send troops · 200');
+  assert.equal(await p.locator('#troopShare').count(),0);
   await p.click('#confirm');
  }
  assert.equal(await p.textContent('#troops'),'1,000');
@@ -123,29 +106,29 @@ async function test(p,snap){
  await p.click('#closeDiplomacy');
  await p.evaluate(()=>focusOn(capital));await p.waitForFunction(()=>!trip);
  await mapClick('Lamphun');
- assert.equal(await p.textContent('#readyCount'),'650 ready');
+ assert.equal(await p.textContent('#troops'),'800');
  const march=await p.evaluate(()=>{
   const m=[...missions.values()][0];
   const large=all.find(r=>r.n==='Shan State');
   choose(m.to,false);capture();
-  return {from:m.from.n,to:m.to.n,start:m.start,duration:m.duration,losses:m.losses,
-   single:missions.size===1&&missions.get(m.to.id)===m&&readyTroops()===650&&m.sent===350&&m.neutral&&m.losses>=19&&m.losses<=26,
-   larger:large.km>m.to.km&&captureTime(large)>m.duration,
-   pending:owned.size===1&&!owned.has(m.to.id)&&m.duration===captureTime(m.to)};
+  return {from:m.from.n,to:m.to.n,start:m.start,duration:m.duration,
+   single:missions.size===1&&missions.get(m.to.id)===m&&troops===800,
+   larger:large.km>m.to.km&&missionTiming(large).holdTime>m.holdTime,
+   pending:owned.size===1&&!owned.has(m.to.id)&&!m.sailingTime&&m.marchTime>=5000&&m.duration===m.marchTime+m.holdTime&&timeLabel(m.to)===(m.duration/1000).toFixed(1)+' s'};
  });
  assert.equal(march.from,'Chiang Mai');assert.equal(march.to,'Lamphun');
  assert(march.single&&march.larger&&march.pending&&march.duration>0);
- await p.waitForFunction(()=>troops<1000&&troops>981);
+ await p.waitForFunction(()=>el('operations').textContent.includes('Marching'));
+ assert(await p.evaluate(()=>el('operations').querySelector('i').style.transform==='scaleX(0)'));
+ await p.waitForFunction(()=>[...missions.values()][0]?.capturing,null,{timeout:15000});
  assert(await p.evaluate(()=>{
   const [m]=missions.values();
-  return readyTroops()===650&&m.remaining===troops-650&&el('operations').textContent.includes(m.remaining+' troops')&&el('troops').textContent===String(troops);
+  return performance.now()-m.start>=m.marchTime&&!owned.has(m.to.id)&&m.card.textContent.includes('Capturing');
  }));
  await p.waitForFunction(()=>missions.size===0,null,{timeout:12000});
  assert(await p.evaluate(({start,duration})=>performance.now()-start>=duration,march));
  assert.equal(await p.textContent('#owned'),'2');
- assert.equal(await p.textContent('#troops'),String(1000-march.losses));
- assert(await p.isHidden('#readyCount'));
- assert((await p.textContent('#toast')).includes((350-march.losses)+' returned, '+march.losses+' lost'));
+ assert.equal(await p.textContent('#troops'),'800');
  await earn(p,12);
  await search(p,'Lampang');await p.click('#confirm');await finishMissions(p);
  await p.mouse.move(0,0);
@@ -166,39 +149,16 @@ async function test(p,snap){
  assert.equal(await p.textContent('#owned'),'4');
  await search(p,'Shan State');
  assert(await p.evaluate(()=>Math.abs(cam.cx-selected.x/4)<1&&Math.abs(cam.cy-selected.y/4)<1));
- const initial=await p.evaluate(()=>troops);
- assert(await p.isDisabled('#confirm'));
- assert.match(await p.textContent('#detail'),/Min 394.*Choose 50% or more/);
- assert(await p.evaluate(()=>{capture();return !missions.size&&readyTroops()===troops}));
- await p.click('#troopShare [value="50"]');
+ assert.equal(await p.textContent('#confirm'),'Send troops · 200');
  await p.click('#confirm');
- await search(p,'Phrae');
- await p.click('#troopShare [value="75"]');
- const first=Math.floor(initial/2),second=Math.floor((initial-first)*.75);
- assert.equal(await p.textContent('#confirm'),'Send troops · '+second);
- await p.click('#confirm');
- assert.deepEqual(await p.evaluate(()=>[...missions.values()].map(m=>m.sent)),[first,second]);
- // Shan State is now an adjacent trading partner, Phrae is neutral.
- const [foreign,local]=await p.evaluate(()=>[...missions.values()].map(({neutral,losses})=>({neutral,losses})));
- assert.deepEqual(foreign,{neutral:false,losses:0});
- assert(local.neutral&&local.losses>0&&local.losses<second);
- const after=initial-first-local.losses;
- assert.deepEqual(await p.evaluate(()=>[missions.size,owned.size]),[2,4]);
- assert.equal(await p.evaluate(()=>readyTroops()),initial-first-second);
+ await search(p,'Phrae');await p.click('#confirm');
+ assert.deepEqual(await p.evaluate(()=>[missions.size,owned.size,troops,forceSize(0)]),[2,4,0,0]);
+ await search(p,'Phayao');
+ assert(await p.isVisible('#confirm')&&await p.isDisabled('#confirm'));
+ assert(await p.evaluate(()=>{capture();return missions.size===2&&troops===0}));
  await finishMissions(p);
  assert.equal(await p.textContent('#owned'),'6');
- assert.deepEqual(await p.evaluate(()=>[troops,readyTroops()]),[after,after]);
- // Sending everyone leaves no troops available for another march.
- await search(p,'Nan');
- await p.click('#troopShare [value="100"]');
- assert.equal(await p.textContent('#confirm'),'Send troops · '+after);
- await p.click('#confirm');
- assert.deepEqual(await p.evaluate(()=>[missions.size,readyTroops()]),[1,0]);
- await search(p,'Phayao');
  assert(await p.isDisabled('#confirm'));
- assert.deepEqual(await p.evaluate(()=>{capture();return [owned.size,missions.size]}),[6,1]);
- await finishMissions(p);
- assert(await p.evaluate(n=>troops>0&&troops<n&&readyTroops()===troops,after));
  await p.click('#strength');
  assert.equal(await p.textContent('#buildingName'),'Barracks');
  await p.click('#construct');
@@ -213,9 +173,9 @@ async function test(p,snap){
  assert(await p.evaluate(n=>treasury>n,before[1]));
  assert.equal(await p.evaluate(()=>troops),before[3]+500);
  await p.click('#confirm');
- assert.equal(await p.evaluate(()=>readyTroops()),0);
+ assert.equal(await p.evaluate(()=>forceSize(0)),300);
  await finishMissions(p);
- assert.equal(await p.textContent('#owned'),'8');
+ assert.equal(await p.textContent('#owned'),'7');
  await p.evaluate(()=>{choose(available().find(r=>!rivalAt(r)),false);capture()});
  assert.equal(await p.evaluate(()=>missions.size),1);
  await p.click('#restart');await p.click('#yes');
@@ -270,9 +230,7 @@ async function test(p,snap){
  await p.setViewportSize({width:375,height:740}); await snap('initialphone');
  await search(p,'Chiang Mai');await p.click('#confirm');await p.click('#near');
  await p.click('#frontier button:has-text("Lamphun")');await p.waitForTimeout(450);
- assert.equal(await p.textContent('#troopShare [aria-pressed=true]'),'15%');
- await p.click('#troopShare [value="75"]');
- assert.equal(await p.textContent('#confirm'),'Send troops · 750');
+ assert.equal(await p.textContent('#confirm'),'Send troops · 200');
  await p.click('#confirm');
  await finishMissions(p);
  assert.equal(await p.textContent('#owned'),'2');
@@ -346,10 +304,18 @@ async function development(p){
  await p.click('#closeLab');
  await search(p,'Hokkaido');assert(await p.isHidden('#confirm'));
  await earn(p,45);
- for(const id of ['shipyard','camp','factory','nuclear'])await build(id);
- assert(await p.isHidden('#confirm'));
+ await build('shipyard');
+ assert(await p.isEnabled('#confirm'));
+ assert.equal(await p.evaluate(()=>tech.ships),1);
+ await p.click('#build');await p.click('[data-type=shipyard]');await p.click('#upgradeSite');
+ await p.click('#placeMove');await p.click('#placeCenter');await p.waitForFunction(()=>!trip);
+ assert(await p.evaluate(()=>tech.ships===1&&sites.get(capital.id).find(b=>b.id==='shipyard').level===2));
+ await p.click('#near');await p.click('#frontier button:has-text("Coastal destinations")');
+ assert(await p.evaluate(()=>[...el('frontier').querySelectorAll('button b')].some(b=>b.textContent===selected.n)));
+ await p.keyboard.press('Escape');
+ for(const id of ['camp','factory','nuclear'])await build(id);
  await p.click('#research');
- for(const id of ['armor','tank','nuclear','shipyard'])await run(id);
+ for(const id of ['armor','tank','nuclear'])await run(id);
  assert.deepEqual(await p.evaluate(()=>[tech.equipped,tech.tanks,tech.stockpile,tech.ships,attackPower()]),[1,1,1,1,165]);
  await p.click('#closeLab');
  await p.click('#strength');
@@ -360,30 +326,91 @@ async function development(p){
  assert.equal(await p.evaluate(()=>attackPower()),175);
  await p.click('#closeBuild');
  assert(await p.evaluate(()=>!canTake(all.find(r=>r.n==='Chiang Mai'))));
- await p.click('#troopShare [value="50"]');
+ await p.click('#organize');await p.fill('#unitCount','300');await p.click('#moveUnits');
+ await search(p,'Hokkaido');
+ assert.equal(await p.inputValue('#unitSource'),await p.evaluate(()=>String(capital.id)));
  const beforeSailing=await p.evaluate(()=>{
   const cash=treasury;treasury=0;clearInterval(incomeClock);update();return cash;
  });
- assert.equal(await p.textContent('#confirm'),'Send ship · 500');
+ assert.equal(await p.textContent('#confirm'),'Send ship · 200');
  assert(await p.isEnabled('#confirm'));
  await p.click('#confirm');await p.waitForFunction(()=>!trip);
  assert(await p.evaluate(()=>{
   const [m]=missions.values();
   return m.route.length>10&&m.route.every(p=>!cam.isLand(p.x,p.y))&&m.back===55&&
-   tech.ships===0&&tech.tanks===0&&m.sent===500&&troops===500&&!canTake(all.find(r=>r.n==='California'));
+   tech.ships===0&&tech.tanks===0&&troops===800&&forceSize(capital.id)===100&&!canTake(all.find(r=>r.n==='California'));
  }));
  assert.equal(await p.evaluate(()=>treasury),0);
  await p.evaluate(cash=>{treasury=cash;incomeClock=setInterval(settleIncome,250)},beforeSailing);
- await p.clock.fastForward(5200);
- await p.waitForFunction(()=>[...missions.values()][0].arrived);
+ // Advance to the middle of each phase, regardless of how long the camera took.
+ const advancePhase=async phase=>{
+  const delta=await p.evaluate(phase=>{
+   const [m]=missions.values();
+   const offset=phase==='march'?m.marchTime/2:m.marchTime+m.holdTime/2;
+   return Math.ceil(m.start+m.sailingTime+offset-performance.now());
+  },phase);
+  assert(delta>0);
+  await p.clock.fastForward(delta);
+  await p.clock.runFor(48);
+ };
+ await advancePhase('march');
+ assert(await p.evaluate(()=>{
+  const [m]=missions.values();
+  return m.arrived&&!m.capturing&&m.card.textContent.includes('Marching')&&m.card.lastChild.style.transform==='scaleX(0)';
+ }));
+ await advancePhase('capture');
+ assert(await p.evaluate(()=>{
+  const [m]=missions.values();
+  return m.capturing&&m.card.textContent.includes('Capturing')&&!owned.has(m.to.id);
+ }));
  await p.clock.fastForward(18000);
- assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,555,5500]);
+ assert.deepEqual(await p.evaluate(()=>[owned.size,tech.ships,troops,civilians]),[2,1,855,5500]);
  await p.click('#research');await p.click('[data-project="tank"]');await p.click('#closeLab');
  await p.click('#strength');await p.click('#placeRecruit');
  await p.click('#restart');await p.click('#yes');await p.clock.fastForward(10000);
  assert(await p.evaluate(()=>!project&&!training&&!rivals.length&&!el('headlines').childElementCount&&!civilians&&!treasury&&
   Object.values(tech).every(v=>!v)&&troops===startingTroops&&attackPower()===100));
  console.log('economy, research, diplomacy, command and sea tests OK');
+}
+async function deployment(p){
+ await search(p,'Chiang Mai');
+ await p.click('#confirm');
+ await p.waitForFunction(()=>forceMarkers.length===1);
+ const home=await p.evaluate(()=>String(capital.id));
+ const mark=await p.evaluate(()=>{
+  const {x,y}=forceMarkers[0],b=board.getBoundingClientRect();
+  return [x+b.left,y+b.top];
+ });
+ await p.mouse.click(...mark);
+ assert(await p.isVisible('#armyPanel'));
+ for(const n of ['0','0.5','1001']){
+  await p.fill('#unitCount',n);assert(await p.isDisabled('#moveUnits'));
+  await p.evaluate(()=>el('transfer').requestSubmit());
+  assert(await p.evaluate(()=>!garrisons.size&&forceSize(0)===1000));
+ }
+ await p.click('#halfUnit');await p.click('#moveUnits');
+ assert.deepEqual(await p.evaluate(()=>[troops,forceSize(0),forceSize(capital.id)]),[1000,500,500]);
+
+ await search(p,'Lamphun');
+ assert.equal(await p.inputValue('#unitSource'),home);
+ await p.click('#confirm');
+ assert(await p.evaluate(()=>troops===800&&forceSize(0)===500&&forceSize(capital.id)===300));
+ await finishMissions(p);
+ const away=await p.evaluate(()=>String(last.id));
+ await p.click('#organize');await p.locator('#roster button').last().click();
+ await p.selectOption('#station',away);await p.click('#allUnits');await p.click('#moveUnits');
+ assert(await p.evaluate(()=>!garrisons.has(capital.id)&&forceSize(last.id)===300&&forceSize(0)===500));
+ await p.click('#organize');await p.click('#allUnits');await p.click('#moveUnits');
+ assert(await p.evaluate(()=>!forceSize(0)&&forceSize(last.id)===800));
+ await search(p,'Mae Hong Son');
+ assert(await p.isDisabled('#confirm'));
+ assert(await p.evaluate(()=>{capture();return !missions.size&&troops===800}));
+ await p.click('#organize');await p.selectOption('#station','0');await p.click('#oneUnit');await p.click('#moveUnits');
+ await search(p,'Chiang Rai');await p.selectOption('#unitSource','0');await p.click('#confirm');
+ assert(await p.evaluate(()=>missions.size===1&&troops===600&&!forceSize(0)&&forceSize(last.id)===600));
+ await p.click('#restart');await p.click('#yes');
+ assert(await p.evaluate(()=>!garrisons.size&&forceSize(0)===1000&&el('organize').hidden));
+ console.log('Army deployment, transfer and recall passed');
 }
 async function embedded(p,snap){
  await p.evaluate(()=>{st.recruited.push('silas');character(48)});await p.click('[data-act="wear:48"]');
@@ -414,4 +441,4 @@ async function embedded(p,snap){
  await p.waitForSelector('#start');assert.equal(await p.evaluate(()=>st.records[0].taken),2);
  console.log('lobby tests OK');
 }
-(async()=>{await Promise.all([go(test,'province-map.html'),go(embedded),go(development,'province-map.html')])})()
+(async()=>{await Promise.all([go(test,'province-map.html'),go(embedded),go(deployment,'province-map.html'),go(development,'province-map.html')])})()
