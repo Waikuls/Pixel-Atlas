@@ -1,4 +1,4 @@
-body{margin:0;background:#0c1a28;color:#f8f4e8;font:500 15px/1.5 Thonburi,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif}
+body{margin:0;background:#0c1a28;color:#f8f4e8;font:500 15px/1.5 system-ui,sans-serif}
 #collection{--line:#345068;--mute:#b5cbd9;--sand:#ffcf73;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--tint:#ff7882;--space:16px;--bar:70px;--wrap:min(1192px,94vw,calc(184dvh - 252px));background:radial-gradient(ellipse at top,#1b354b50,transparent 84%),#0c1a28;min-height:100dvh}
 #collection *,#collection *::before,#collection *::after{box-sizing:border-box}
 #collection [hidden],#collection[hidden]{display:none!important}

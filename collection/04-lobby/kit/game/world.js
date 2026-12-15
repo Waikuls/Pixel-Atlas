@@ -115,7 +115,7 @@ class Realm {
       old.edge.delete(i);old.size--;old.sx-=x;old.sy-=y;
       if(!old.size){
         old.troops=0;
-        if(f.human){this.taken++;this.note('ยึดเขตของ '+old.name+' ได้แล้ว','win')}
+        if(f.human){this.taken++;this.note('Captured territory from '+old.name,'win')}
       }
     }
     this.tiles[i]=f.id;f.size++;f.sx+=x;f.sy+=y;
@@ -180,7 +180,7 @@ class Realm {
     if(!o){
       o={who:f.id,to:target,left:0,original:0,px:f.ax,py:f.ay,x,y,flag:0};
       this.orders.push(o);
-      if(target===1)this.note(f.name+' กำลังบุกเขตของคุณ','danger');
+      if(target===1)this.note(f.name+' is invading your territory','danger');
     }
     o.x=x;o.y=y;o.left+=amount;o.original+=amount;return o;
   }

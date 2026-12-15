@@ -12,9 +12,9 @@ function updateEconomy(){
  if(!capital)return;
  text('population',formatCount(civilians));
  text('treasury',formatCount(treasury));
- text('income','+'+formatCount(income())+'/วิ');
+ text('income','+'+formatCount(income())+'/s');
  el('trainees').hidden=!training;
- if(training)text('trainees','ฝึก '+training.count+' คน · '+Math.ceil((training.end-performance.now())/1000)+' วิ');
+ if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
 function settleIncome(){
  const now=performance.now(),ticks=Math.floor((now-lastIncome)/1000);
@@ -25,7 +25,7 @@ function settleIncome(){
  }
  if(training&&now>=training.end){
   troops+=training.count;
-  notice('ฝึกสำเร็จ · กำลังพลเพิ่ม '+training.count+' นาย');
+  notice('Training complete · Gained '+training.count+' troops');
   training=null;
   if(workshop.open&&kind==='camp')selectDesign(kind);
   update();
@@ -54,8 +54,8 @@ function showTraining(visible){
 function updateBatch(){
  const n=batch.valueAsNumber;
  const valid=Number.isSafeInteger(n)&&n>0&&n<=Math.min(skill.batch||reinforcements,civilians,troopLimit()-troops);
- text('siteStatus','กำลังพล '+formatCount(troops)+' / '+formatCount(troopLimit())+' · พลเรือน '+formatCount(civilians));
- text('placeRecruit',training?'กำลังฝึก '+training.count+' คน':!civilians?'ไม่มีพลเรือน':troops>=troopLimit()?'ค่ายเต็มแล้ว':valid?'ฝึก '+n+' คน · '+(skill.seconds||4)+' วิ':'ระบุ 1 ถึง '+batch.max+' คน');
+ text('siteStatus','Troops '+formatCount(troops)+' / '+formatCount(troopLimit())+' · Civilians '+formatCount(civilians));
+ text('placeRecruit',training?'Training '+training.count+' people':!civilians?'No civilians':troops>=troopLimit()?'Barracks full':valid?'Train '+n+' people · '+(skill.seconds||4)+' s':'Enter 1 to '+batch.max+' people');
  el('placeRecruit').disabled=!!training||!valid;
 }
 batch.oninput=updateBatch;
@@ -67,5 +67,5 @@ el('placeRecruit').onclick=()=>{
  civilians-=count;
  training={count,end:performance.now()+1000*(skill.seconds||4)};
  workshop.close();update();
- notice('ส่งพลเรือน '+count+' คนเข้าค่ายฝึก');
+ notice('Send '+count+' civilians to train.');
 };

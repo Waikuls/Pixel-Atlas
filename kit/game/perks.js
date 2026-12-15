@@ -1,13 +1,13 @@
 'use strict';
 // Both the lobby and the map use the character ID, independent of the skin.
 const marshalSkills={
- alden:{text:'พลังโจมตี +20',power:20},
- vega:{text:'ลดเวลาฝึกจาก 4 เป็น 2 วินาที',seconds:2},
- soren:{text:'กำลังพลกลับมาเพิ่ม 30 นายต่อเขต',back:30},
- shion:{text:'พลังโจมตี +10 · กำลังพลกลับมาเพิ่ม 15 นายต่อเขต',power:10,back:15},
- dario:{text:'เพิ่มพลังโจมตีของรถถังอีก 40',tank:40},
- astra:{text:'ฝึกได้ครั้งละ 700 คนใน 3 วินาที',batch:700,seconds:3},
- tarek:{text:'รองรับกำลังพลเพิ่ม 500 นาย · พลังโจมตี +5',capacity:500,power:5},
- mira:{text:'พลังโจมตีเพิ่มอีก 6 ต่อขั้นของปืน',gun:6},
- silas:{text:'ลดเวลาเดินเรือเหลือ 3 วินาที · พลังโจมตีทางเรือ +20',voyage:3,sea:20}
+ alden:{text:'Power +20',power:20},
+ vega:{text:'Training time falls from 4 to 2 seconds',seconds:2},
+ soren:{text:'30 extra troops return per capture',back:30},
+ shion:{text:'Power +10 · 15 extra troops return per capture',power:10,back:15},
+ dario:{text:'Tank power increases by 40',tank:40},
+ astra:{text:'Train up to 700 people in 3 seconds',batch:700,seconds:3},
+ tarek:{text:'Extra troop capacity 500 troops · Power +5',capacity:500,power:5},
+ mira:{text:'Power increases by 6 per infantry level',gun:6},
+ silas:{text:'Sailing time drops to 3 seconds · Naval power +20',voyage:3,sea:20}
 };

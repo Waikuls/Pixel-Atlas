@@ -20,302 +20,302 @@
   "characters": [
     {
       "id": "mali",
-      "name": "มะลิ",
-      "role": "บาริสต้า",
+      "name": "Mali",
+      "role": "Barista",
       "category": "civilian"
     },
     {
       "id": "kham",
-      "name": "ลุงคำ",
-      "role": "ชาวนา",
+      "name": "Uncle Kham",
+      "role": "Farmer",
       "category": "civilian"
     },
     {
       "id": "dao",
-      "name": "ครูดาว",
-      "role": "ครูประถม",
+      "name": "Miss Dao",
+      "role": "Teacher",
       "category": "civilian"
     },
     {
       "id": "nathi",
-      "name": "นที",
-      "role": "ช่างภาพ",
+      "name": "Nathi",
+      "role": "Photographer",
       "category": "civilian"
     },
     {
       "id": "bua",
-      "name": "ป้าบัว",
-      "role": "แม่ค้าผลไม้",
+      "name": "Aunt Bua",
+      "role": "Fruit vendor",
       "category": "civilian"
     },
     {
       "id": "sing",
-      "name": "สิงห์",
-      "role": "ช่างซ่อมรถ",
+      "name": "Sing",
+      "role": "Mechanic",
       "category": "civilian"
     },
     {
       "id": "fah",
-      "name": "ฟ้า",
-      "role": "นักศึกษา",
+      "name": "Fah",
+      "role": "Student",
       "category": "civilian"
     },
     {
       "id": "wayu",
-      "name": "วายุ",
-      "role": "ไรเดอร์ส่งอาหาร",
+      "name": "Wayu",
+      "role": "Courier",
       "category": "civilian"
     },
     {
       "id": "ines",
-      "name": "อิเนส",
-      "role": "คนขายดอกไม้",
+      "name": "Ines",
+      "role": "Florist",
       "category": "civilian"
     },
     {
       "id": "kenji",
-      "name": "เคนจิ",
-      "role": "เจ้าของร้านบะหมี่",
+      "name": "Kenji",
+      "role": "Noodle shop owner",
       "category": "civilian"
     },
     {
       "id": "amara",
-      "name": "อามารา",
-      "role": "นักดนตรี",
+      "name": "Amara",
+      "role": "Musician",
       "category": "civilian"
     },
     {
       "id": "erik",
-      "name": "เอริก",
-      "role": "ชาวประมง",
+      "name": "Erik",
+      "role": "Fisherman",
       "category": "civilian"
     },
     {
       "id": "noor",
-      "name": "นูร์",
-      "role": "บรรณารักษ์",
+      "name": "Noor",
+      "role": "Librarian",
       "category": "civilian"
     },
     {
       "id": "tiago",
-      "name": "ติอาโก",
-      "role": "นักสเกต",
+      "name": "Tiago",
+      "role": "Skater",
       "category": "civilian"
     },
     {
       "id": "mei",
-      "name": "เหม่ย",
-      "role": "ช่างตัดเสื้อ",
+      "name": "Mei",
+      "role": "Tailor",
       "category": "civilian"
     },
     {
       "id": "luca",
-      "name": "ลูกา",
-      "role": "ช่างทำขนมปัง",
+      "name": "Luca",
+      "role": "Baker",
       "category": "civilian"
     },
     {
       "id": "yuna",
-      "name": "ยูนา",
-      "role": "คนเก็บใบชา",
+      "name": "Yuna",
+      "role": "Tea picker",
       "category": "civilian"
     },
     {
       "id": "omar",
-      "name": "โอมาร์",
-      "role": "คนเลี้ยงแกะ",
+      "name": "Omar",
+      "role": "Shepherd",
       "category": "civilian"
     },
     {
       "id": "fern",
-      "name": "เฟิร์น",
-      "role": "คนเลี้ยงผึ้ง",
+      "name": "Fern",
+      "role": "Beekeeper",
       "category": "civilian"
     },
     {
       "id": "moss",
-      "name": "มอส",
-      "role": "ช่างปั้นดินเผา",
+      "name": "Moss",
+      "role": "Potter",
       "category": "civilian"
     },
     {
       "id": "rita",
-      "name": "ริต้า",
-      "role": "ช่างทำผม",
+      "name": "Rita",
+      "role": "Hairdresser",
       "category": "civilian"
     },
     {
       "id": "ben",
-      "name": "เบน",
-      "role": "พนักงานออฟฟิศ",
+      "name": "Ben",
+      "role": "Office worker",
       "category": "civilian"
     },
     {
       "id": "zuri",
-      "name": "ซูรี",
-      "role": "ดีเจวิทยุ",
+      "name": "Zuri",
+      "role": "Radio DJ",
       "category": "civilian"
     },
     {
       "id": "paul",
-      "name": "พอล",
-      "role": "คนขับรถเมล์",
+      "name": "Paul",
+      "role": "Bus driver",
       "category": "civilian"
     },
     {
       "id": "kai",
-      "name": "ไค",
-      "role": "พลทหาร",
+      "name": "Kai",
+      "role": "Private",
       "category": "soldier"
     },
     {
       "id": "sena",
-      "name": "เซนา",
-      "role": "ทหารสื่อสาร",
+      "name": "Sena",
+      "role": "Signal officer",
       "category": "soldier"
     },
     {
       "id": "bram",
-      "name": "บราม",
-      "role": "ทหารช่าง",
+      "name": "Bram",
+      "role": "Engineer",
       "category": "soldier"
     },
     {
       "id": "liv",
-      "name": "ลีฟ",
-      "role": "พลทหาร",
+      "name": "Liv",
+      "role": "Private",
       "category": "soldier"
     },
     {
       "id": "noah",
-      "name": "โนอาห์",
-      "role": "ทหารขนส่ง",
+      "name": "Noah",
+      "role": "Transport officer",
       "category": "soldier"
     },
     {
       "id": "lin",
-      "name": "ลิน",
-      "role": "ทหารเสนารักษ์",
+      "name": "Lin",
+      "role": "Medic",
       "category": "soldier"
     },
     {
       "id": "rafi",
-      "name": "ราฟี",
-      "role": "พลทหาร",
+      "name": "Rafi",
+      "role": "Private",
       "category": "soldier"
     },
     {
       "id": "anya",
-      "name": "อันยา",
-      "role": "พลทหาร",
+      "name": "Anya",
+      "role": "Private",
       "category": "soldier"
     },
     {
       "id": "alden",
-      "name": "อัลเดน",
-      "role": "จอมพล",
+      "name": "Alden",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "vega",
-      "name": "เวกา",
-      "role": "จอมพล",
+      "name": "Vega",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "soren",
-      "name": "โซเรน",
-      "role": "จอมพล",
+      "name": "Soren",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "shion",
-      "name": "ชิออน",
-      "role": "จอมพล",
+      "name": "Shion",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "dario",
-      "name": "ดาริโอ",
-      "role": "จอมพล",
+      "name": "Dario",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "astra",
-      "name": "แอสตรา",
-      "role": "จอมพล",
+      "name": "Astra",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "tarek",
-      "name": "ทาเรก",
-      "role": "จอมพล",
+      "name": "Tarek",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "mira",
-      "name": "มิรา",
-      "role": "จอมพล",
+      "name": "Mira",
+      "role": "Marshal",
       "category": "marshal"
     },
     {
       "id": "silas",
-      "name": "ไซลัส",
-      "role": "จอมพลเรือ",
+      "name": "Silas",
+      "role": "Admiral",
       "category": "marshal"
     },
     {
       "id": "arin",
-      "name": "อาริน",
-      "role": "นายกรัฐมนตรี",
+      "name": "Arin",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "selene",
-      "name": "เซลีน",
-      "role": "นายกรัฐมนตรี",
+      "name": "Selene",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "idris",
-      "name": "อิดริส",
-      "role": "นายกรัฐมนตรี",
+      "name": "Idris",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "maeve",
-      "name": "เมฟ",
-      "role": "นายกรัฐมนตรี",
+      "name": "Maeve",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "lio",
-      "name": "ลีโอ",
-      "role": "นายกรัฐมนตรี",
+      "name": "Lio",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "nia",
-      "name": "เนีย",
-      "role": "นายกรัฐมนตรี",
+      "name": "Nia",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "oren",
-      "name": "โอเรน",
-      "role": "นายกรัฐมนตรี",
+      "name": "Oren",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "leila",
-      "name": "ไลลา",
-      "role": "นายกรัฐมนตรี",
+      "name": "Leila",
+      "role": "Prime Minister",
       "category": "player"
     },
     {
       "id": "ellis",
-      "name": "เอลลิส",
-      "role": "นายกรัฐมนตรี",
+      "name": "Ellis",
+      "role": "Prime Minister",
       "category": "player"
     }
   ]

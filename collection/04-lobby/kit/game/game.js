@@ -28,8 +28,8 @@ function setPhase(s){
   el('setup').hidden=!setup;el('playing').hidden=setup;
   el('pause').disabled=setup;el('start').disabled=!origin;
   el('home').disabled=!origin;
-  label('heading',origin?'ปักธงแล้ว':'เลือกจุดเริ่มต้น');
-  label('subtitle',origin?'แตะจุดใหม่เพื่อย้ายธง หรือกดเริ่มเกม':'คลิกพื้นที่ว่างบนบกเพื่อตั้งเมืองหลวง');
+  label('heading',origin?'Flag placed':'Choose a starting point');
+  label('subtitle',origin?'Tap to move the flag or press Start game.':'Click open land to place your capital.');
   el('pause').innerHTML=icon('pause');
   needsDraw=true;hud();
 }
@@ -74,12 +74,12 @@ function reset(){
 function start(){
   if(g.started||!origin)return;
   if(!g.begin(origin.x,origin.y,el('name').value)){
-    notice('เลือกพื้นที่ว่างบนบกอีกครั้ง');return;
+    notice('Choose another open spot on land.');return;
   }
   el('yourName').textContent=g.me.name;
-  label('objective',g.island?'เป้าทั้งเกาะ':'เป้า 1%');
+  label('objective',g.island?'Whole island':'Goal 1%');
   el('name').blur();simTime=0;setPhase('playing');camera.resize();
-  home();notice('คลิกพื้นว่างเพื่อขยายเขต • คลิกเขตที่ติดกันเพื่อยึด', '',4500);
+  home();notice('Click open land to expand • Click a neighboring region to capture it', '',4500);
 }
 function target(x,y){
   const a=camera.screenToWorld(x,y);
@@ -89,19 +89,19 @@ function target(x,y){
 function clickAt(x,y){
   if(dialogMode||phase==='over')return;
   const a=target(x,y);
-  if(a.id<0){notice('เลือกพื้นที่บนบก');return}
+  if(a.id<0){notice('Choose a spot on land.');return}
   if(!g.started){
     const p=g.location(a.x,a.y);
-    if(!p){notice('ตั้งเมืองตรงนี้ไม่ได้ ลองเลือกพื้นที่ว่างใกล้ ๆ');return}
+    if(!p){notice('No room here. Try an open spot nearby.');return}
     origin=p;zoomTrip=null;setPhase('setup');
     view.effect(p.x,p.y,'#fff6bb');notice('');needsDraw=true;return;
   }
-  if(a.id===1){notice('คลิกนอกเขตสีทองเพื่อขยายพื้นที่');return}
+  if(a.id===1){notice('Click outside your gold territory to expand.');return}
   if(!g.borders(g.me,a.id)){
-    notice(a.id?'ต้องมีชายแดนติดกันก่อน ลองขยายเข้าไปใกล้':'ไม่มีที่ว่างติดเขตแล้ว ลองคลิกเขตข้างเคียง');return;
+    notice(a.id?'You need a shared border. Expand closer first.':'No open land nearby. Try a neighboring region.');return;
   }
   const order=g.send(g.me,a.id,share,a.x,a.y);
-  if(!order){notice('กำลังไม่พอ รอให้กำลังเพิ่มอีกนิด');return}
+  if(!order){notice('Wait for more troops to arrive.');return}
   notice('');view.effect(a.x,a.y,a.id?'#ffefae':'#ffffff');
   hud();needsDraw=true;
 }
@@ -112,20 +112,20 @@ function tooltip(){
   if(a.id<0){tip.hidden=true;return}
   const f=g.factions[a.id],you=g.me;
   const who=el('who'),stats=el('stats'),action=el('action');
-  const name=f?(f.name+(f.human?' · คุณ':f.quiet?' · บอต':'')):'พื้นที่ว่าง';
+  const name=f?(f.name+(f.human?' · You':f.quiet?' · Bot':'')):'Open land';
   if(who.textContent!==name){
     who.replaceChildren(swatch(f?f.c:'#c5e7ae'),document.createTextNode(name));
   }
   const send=compact(Math.floor(you.troops*share/100));
   stats.hidden=!f||!g.started;
-  if(f)stats.textContent='กำลัง '+compact(f.troops)+'  ·  พื้นที่ '+pct(f.size);
+  if(f)stats.textContent='Troops '+compact(f.troops)+'  ·  Land '+pct(f.size);
   let text,type='';
-  if(!g.started){text=f?'พื้นที่นี้มีเจ้าของแล้ว':'คลิกเพื่อตั้งเมืองหลวง';type=f?'danger':''}
-  else if(a.id===1)text='เขตของคุณ';
+  if(!g.started){text=f?'Already claimed':'Click to place your capital';type=f?'danger':''}
+  else if(a.id===1)text='Your territory';
   else if(!g.borders(you,a.id)){
-    type='danger';text=a.id?'ต้องมีเขตแดนติดกันก่อน':'ไม่มีพื้นที่ว่างติดเขต';
+    type='danger';text=a.id?'No shared border':'No open land nearby';
   }
-  else {text=(a.id?'คลิกเพื่อยึด · ':'คลิกเพื่อขยาย · ')+send;type=a.id?'attack':''}
+  else {text=(a.id?'Click to capture · ':'Click to expand · ')+send;type=a.id?'attack':''}
   action.textContent=text;action.className=type;tip.hidden=false;
   const w=tip.offsetWidth,h=tip.offsetHeight;
   tip.style.left=(hover.x+w+25>camera.vw?hover.x-w-16:hover.x+17)+'px';
@@ -134,7 +134,7 @@ function tooltip(){
 function leaderboard(){
   const panel=el('leaders');if(panel.hidden)return;
   const list=g.factions.slice(1).filter(f=>f.size).sort((a,b)=>b.size-a.size);
-  const title=document.createElement('header');title.textContent='อันดับพื้นที่ · เหลือ '+list.length+' ฝ่าย';
+  const title=document.createElement('header');title.textContent='Land ranking · '+list.length+' left';
   panel.replaceChildren(title);
   const top=list.slice(0,6);if(!top.includes(g.me)&&g.me.size)top.push(g.me);
   for(const f of top){
@@ -152,12 +152,12 @@ function orders(){
     if(!o.box){
       const row=o.box=document.createElement('div');row.className='front'+(incoming?' incoming':'');
       const title=document.createElement('strong');
-      title.append(swatch(f?f.c:'#8fedbd'),document.createTextNode(!f?'ขยายเขต':(incoming?'รับมือ ':'ยึด ')+f.name));
+      title.append(swatch(f?f.c:'#8fedbd'),document.createTextNode(!f?'Expand':(incoming?'Defend against ':'Capture ')+f.name));
       row.append(title,document.createElement('b'));
       if(!incoming){
         const back=document.createElement('button');back.innerHTML=icon('undo');
-        back.title='ถอนกำลังที่เหลือ';back.setAttribute('aria-label',back.title);
-        back.onclick=()=>{if(o.left>0){g.cancel(o);hud();notice('ถอนกำลังที่เหลือกลับแล้ว')}};
+        back.title='Recall remaining troops';back.setAttribute('aria-label',back.title);
+        back.onclick=()=>{if(o.left>0){g.cancel(o);hud();notice('Troops recalled')}};
         row.append(back);
       }
       const bar=document.createElement('div');bar.className='bar';bar.append(document.createElement('div'));row.append(bar);
@@ -174,10 +174,10 @@ function hud(){
   if(!g.started)return;
   const m=g.me;peak=Math.max(peak,m.size/g.total*100);
   label('troops',compact(m.troops));label('cap','/ '+compact(g.cap(m)));
-  label('gain','+'+Math.round(g.income(m))+'/วิ');
+  label('gain','+'+Math.round(g.income(m))+'/s');
   el('supply').style.width=Math.min(100,100*m.troops/g.cap(m))+'%';
   label('amount',compact(Math.floor(m.troops*share/100)));
-  label('area',m.size.toLocaleString('en-US')+' ช่อง');
+  label('area',m.size.toLocaleString('en-US')+' tiles');
   label('percent',pct(m.size));label('clock',count(g.time));label('rank','#'+g.rank());
   el('fill').style.width=Math.min(100,m.size*100/g.goal)+'%';
   orders();leaderboard();
@@ -192,16 +192,16 @@ function modal(mode){
   dialogMode=mode;hover=null;el('tip').hidden=true;el('leaders').hidden=true;
   const over=mode==='over',win=mode==='win',restart=mode==='restart';
   const leave=mode==='leave';
-  const names={leave:'กลับล็อบบี้?',help:'วิธีเล่น',pause:'พักเกม',restart:'เริ่มเกมใหม่?',win:g.island?'ครองทั้งเกาะแล้ว!':'ครองพื้นที่ได้ 1% แล้ว!',over:'เสียเขตทั้งหมดแล้ว'};
+  const names={leave:'Return to lobby?',help:'How to play',pause:'Paused',restart:'Restart game?',win:g.island?'You control the island!':'You control 1% of the world!',over:'You lost all your land'};
   el('symbol').innerHTML=icon(win?'cup':restart?'restart':mode==='pause'?'pause':mode==='help'?'help':'flag');
   label('title',names[mode]);
-  const help='<p><b>1. ตั้งเมืองหลวง</b> คลิกพื้นที่ว่างบนบกเพื่อปักธง ย้ายธงได้จนกว่าจะกดเริ่มเกม</p><p><b>2. ขยายเขต</b> คลิกพื้นที่ว่าง สีทองจะค่อย ๆ แผ่จากชายแดนไปทางที่เลือก คลิกซ้ำเพื่อส่งกำลังเพิ่ม</p><p><b>3. ยึดพื้นที่</b> เมื่อชายแดนติดกัน คลิกเขตสีอื่นหรือเขตบอตสีเทา เลือกเปอร์เซ็นต์ด้านล่างเพื่อแบ่งกำลัง กดลูกศรในรายการเพื่อถอนกำลังที่เหลือ</p><p><b>เป้าหมาย</b> ครองแผ่นดินให้ถึง 1% หรือยึดทั้งเกาะหากเกาะเล็กกว่าเป้า จากนั้นเล่นต่อได้</p><p>ลากเพื่อเลื่อน ใช้ล้อเมาส์หรือสองนิ้วเพื่อซูม กด C กลับเขตตัวเอง และ Space เพื่อพักเกม</p>';
-  const stats='เวลา '+count(g.time)+' · ครองพื้นที่ '+pct(g.me.size)+'<br>ยึดเขตสำเร็จ '+g.taken+' ฝ่าย';
-  el('message').innerHTML=leave?'จบรอบและบันทึกสถิติทันที จะกลับมาเล่นรอบนี้ต่อไม่ได้<br><br>'+stats:mode==='help'?help:restart?'พื้นที่และกำลังรอบนี้จะถูกล้าง คุณจะกลับไปเลือกจุดเริ่มต้นอีกครั้ง':stats;
+  const help='<p><b>1. Place your capital</b> Click open land to plant your flag. You can move it until you press Start game.</p><p><b>2. Expand</b> Click open land. Your gold territory spreads toward that spot. Click again to send more troops.</p><p><b>3. Capture land</b> Click a neighboring territory, including gray bot territory. Set the percentage of troops to send at the bottom. Use the arrow in the list to recall the remaining troops.</p><p><b>Goal</b> Control 1% of the land or take the entire island if it is smaller. You can keep playing after you reach your goal.</p><p>Drag to pan. Scroll or pinch to zoom. Press C to return to your territory and Space to pause.</p>';
+  const stats='Time '+count(g.time)+' · Land '+pct(g.me.size)+'<br>Factions defeated '+g.taken;
+  el('message').innerHTML=leave?'End this round and save your stats? You cannot resume this round.<br><br>'+stats:mode==='help'?help:restart?'You will lose your land and troops and choose a new starting point.':stats;
   el('backLobby').hidden=parent===window||!(win||over||mode==='pause');
   el('backLobby').onclick=()=>{if(win||over)report(true);else{closeDialog();modal('leave')}};
-  el('ok').textContent=leave?'จบรอบ':over||restart?'เริ่มใหม่':mode==='help'?'เข้าใจแล้ว':'เล่นต่อ';
-  el('other').hidden=mode==='help'||over;el('other').textContent=restart||leave?'ยกเลิก':'เริ่มใหม่';
+  el('ok').textContent=leave?'End round':over||restart?'Restart':mode==='help'?'Got it':'Resume';
+  el('other').hidden=mode==='help'||over;el('other').textContent=restart||leave?'Cancel':'Restart';
   el('ok').onclick=()=>{if(leave){report(true);return}closeDialog();if(over||restart)reset()};
   el('other').onclick=()=>{closeDialog();if(!restart&&!leave)modal('restart')};
   if(mode==='pause')el('pause').innerHTML=icon('play');
@@ -261,7 +261,7 @@ function controls(){
   if(!document.fullscreenEnabled)el('full').hidden=true;
   el('full').onclick=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
-    catch{notice('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มหน้าจอ')}
+    catch{notice('This browser does not support full screen.')}
   };
   const overview=el('overview');
   const relocate=e=>{
@@ -375,8 +375,8 @@ terrain.onload=()=>{
       if(e.source!==parent||e.data?.type!=='lobby-init'||g.started)return;
       const {name,mode,difficulty,face}=e.data;
       if(typeof name==='string')el('name').value=name.slice(0,14);
-      const level=Number.isInteger(difficulty)&&['ง่าย','กลาง','ยาก'][difficulty];
-      label('modeName',mode==='pvp'?'ผู้เล่นอื่น · ตัวอย่าง':'บอต · '+(level||'กลาง'));
+      const level=Number.isInteger(difficulty)&&['Easy','Medium','Hard'][difficulty];
+      label('modeName',mode==='pvp'?'Multiplayer · Preview':'Bot · '+(level||'Medium'));
       if(typeof face==='string'&&(face.startsWith('data:image/png;base64,')||face.startsWith(new URL('../sheets/',document.baseURI).href))){
         for(const badge of document.querySelectorAll('.personal>i')){
           const portrait=new Image();portrait.src=face;portrait.alt='';
@@ -388,5 +388,5 @@ terrain.onload=()=>{
   }
   el('loading').hidden=true;requestAnimationFrame(loop);
 };
-terrain.onerror=()=>label('loading','เปิดแผนที่ไม่ได้');
+terrain.onerror=()=>label('loading','Could not load the map');
 terrain.src='assets/world.png';

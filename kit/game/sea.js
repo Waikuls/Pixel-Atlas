@@ -3,11 +3,11 @@ function portOfDeparture(){
  for(const id of owned)if(regions[id].port)return regions[id];
 }
 function seaBlock(r){
- if(!r.port)return 'เขตนี้ไม่ติดชายฝั่ง ต้องยึดต่อจากเขตข้างเคียง';
- if(!tech.shipyard)return 'วิจัยอู่ต่อเรือที่ศูนย์วิจัยก่อนส่งทหารทางเรือ';
- if(!hasBuilding('shipyard'))return 'สร้างอู่ต่อเรือในเขตของเราก่อน';
- if(!tech.ships)return 'ไม่มีเรือว่าง · สร้างเรือเพิ่มที่อู่ต่อเรือ';
- if(!portOfDeparture())return 'ต้องครองเขตชายฝั่งอย่างน้อยหนึ่งเขต';
+ if(!r.port)return 'This province is inland. Expand from a neighbor.';
+ if(!tech.shipyard)return 'Research shipyards at the lab to travel by sea.';
+ if(!hasBuilding('shipyard'))return 'Build a shipyard in your territory first.';
+ if(!tech.ships)return 'No ships available. · Build more ships at the shipyard.';
+ if(!portOfDeparture())return 'You need at least one coastal province.';
 }
 // Breadth-first search over the same pixel mask used by regionAt.
 function seaRoute(start,end){

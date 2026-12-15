@@ -1,6 +1,6 @@
 'use strict';
 const diplomacy=(()=>{
- const goods={food:'อาหาร',ore:'แร่',fuel:'เชื้อเพลิง'};
+ const goods={food:'Food',ore:'Ore',fuel:'Fuel'};
  const startingStock={food:120,ore:80,fuel:60};
  const stock={...startingStock},pending=new Map();
  const fmt=n=>n.toLocaleString('en-US');
@@ -11,51 +11,51 @@ const diplomacy=(()=>{
  panel.setAttribute('aria-labelledby','diplomacyTitle');
  panel.innerHTML=`
   <div class="workTop">
-   <div><h2 id="diplomacyTitle">การทูต</h2><span>ผู้เล่นจำลอง · เฉพาะเกมนี้</span></div>
-   <button id="closeDiplomacy" autofocus aria-label="ปิดหน้าการทูต">${icon('close')}</button>
+   <div><h2 id="diplomacyTitle">Diplomacy</h2><span>Simulated players · This round only</span></div>
+   <button id="closeDiplomacy" autofocus aria-label="Close diplomacy">${icon('close')}</button>
   </div>
   <div class="diplomacyBody">
-   <nav id="delegations" aria-label="เลือกผู้เล่น"></nav>
+   <nav id="delegations" aria-label="Choose player"></nav>
    <section class="delegation" aria-labelledby="playerName">
     <div class="rivalHead">
      <div>
       <h3>${icon('flag')}<span id="playerName"></span></h3>
       <span id="playerRegion"></span>
      </div>
-     <div class="rivalPower">กำลังพล<strong>${icon('units')}<span id="playerPower"></span></strong></div>
+     <div class="rivalPower">Troops<strong>${icon('units')}<span id="playerPower"></span></strong></div>
     </div>
     <div class="leaders">
-     <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>นายกรัฐมนตรี<b id="pmName"></b></figcaption></figure>
-     <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>จอมพล<b id="marshalName"></b></figcaption></figure>
+     <figure><img id="pmFace" width="112" height="128" alt=""><figcaption>Prime Minister<b id="pmName"></b></figcaption></figure>
+     <figure><img id="marshalFace" width="112" height="128" alt=""><figcaption>Marshal<b id="marshalName"></b></figcaption></figure>
     </div>
-    <table aria-label="ทรัพยากรของทั้งสองฝ่าย">
-     <thead><tr><th scope="col">คลัง</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>อาหาร</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#8297c6" d="M1 8h2V5h2V2h5v2h2v3h1v5H1z"/><path fill="#b6d5f4" d="M3 5h2V2h5v4H8v3H6v2H1V8h2z"/><path fill="#f7fcff" d="M5 3h3v2H5zM3 6h2v2H3z"/><path fill="#4f6d94" d="M9 9h2V7h2v5H9z"/></svg>แร่</th>
-      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#e66c4a" d="M2 2h10v10H2z"/><path fill="#ffa164" d="M3 2h5v10H3z"/><path fill="#b8d6ea" d="M2 1h10v2H2zM2 6h10v2H2zM2 11h10v2H2z"/><path fill="#fff5cb" d="M4 1h3v2H4zM4 6h3v2H4zM4 11h3v2H4z"/></svg>เชื้อเพลิง</th>
+    <table aria-label="Resources on both sides">
+     <thead><tr><th scope="col">Stock</th>
+      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ed7339" d="M2 5h10v6h-2v2H4v-2H2z"/><path fill="#ffc35d" d="M2 5h9v4H9v2H3V9H2z"/><path fill="#fff3bc" d="M3 6h3v2H3z"/><path fill="#97d884" d="M5 2H3V1h4v2h1V2h3V1h2v2h-2v1H8v2H6V4H5z"/></svg>Food</th>
+      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#8297c6" d="M1 8h2V5h2V2h5v2h2v3h1v5H1z"/><path fill="#b6d5f4" d="M3 5h2V2h5v4H8v3H6v2H1V8h2z"/><path fill="#f7fcff" d="M5 3h3v2H5zM3 6h2v2H3z"/><path fill="#4f6d94" d="M9 9h2V7h2v5H9z"/></svg>Ore</th>
+      <th scope="col"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#e66c4a" d="M2 2h10v10H2z"/><path fill="#ffa164" d="M3 2h5v10H3z"/><path fill="#b8d6ea" d="M2 1h10v2H2zM2 6h10v2H2zM2 11h10v2H2z"/><path fill="#fff5cb" d="M4 1h3v2H4zM4 6h3v2H4zM4 11h3v2H4z"/></svg>Fuel</th>
      </tr></thead>
      <tbody>
-      <tr id="ourStock"><th scope="row">เรา</th><td></td><td></td><td></td></tr>
+      <tr id="ourStock"><th scope="row">Us</th><td></td><td></td><td></td></tr>
       <tr id="theirStock"><th scope="row"></th><td></td><td></td><td></td></tr>
      </tbody>
     </table>
     <div class="treatyActions">
      <button id="ally"></button>
-     <button id="trade" aria-expanded="false" aria-controls="tradeForm">แลกทรัพยากร</button>
-     <button id="war" aria-expanded="false" aria-controls="warChoice">ประกาศสงคราม</button>
-     <button id="exportGoods" aria-expanded="false" aria-controls="tradeForm">ส่งออกทางอากาศ</button>
+     <button id="trade" aria-expanded="false" aria-controls="tradeForm">Trade resources</button>
+     <button id="war" aria-expanded="false" aria-controls="warChoice">Declare war</button>
+     <button id="exportGoods" aria-expanded="false" aria-controls="tradeForm">Air export</button>
     </div>
     <div id="warChoice" hidden>
      <strong id="warTarget"></strong>
-     <span>จะขอเป็นพันธมิตร แลกเปลี่ยน หรือส่งออกให้ฝ่ายนี้ไม่ได้จนจบรอบ</span>
-     <button id="warCancel">ยกเลิก</button><button id="warConfirm">ยืนยันประกาศสงคราม</button>
+     <span>Alliances, trades and exports with this player will be unavailable for the rest of the round.</span>
+     <button id="warCancel">Cancel</button><button id="warConfirm">Confirm declaration</button>
     </div>
     <form id="tradeForm" novalidate hidden>
-     <label>เราส่ง<select id="give"></select></label>
-     <label>เราได้รับ<select id="receive"></select></label>
-     <label><span id="amountLabel">จำนวนต่อฝ่าย</span><input id="amount" type="number" min="1" inputmode="numeric" step="1" value="10"></label>
+     <label>You send<select id="give"></select></label>
+     <label>You receive<select id="receive"></select></label>
+     <label><span id="amountLabel">Amount per side</span><input id="amount" type="number" min="1" inputmode="numeric" step="1" value="10"></label>
      <span id="tradeHint"></span>
-     <button class="gold" id="exchange">ยืนยันการแลก</button>
+     <button class="gold" id="exchange">Confirm trade</button>
     </form>
     <p id="diplomacyStatus" role="status"></p>
    </section>
@@ -68,7 +68,7 @@ const diplomacy=(()=>{
   choice.hidden=!visible;
   war.setAttribute('aria-expanded',String(visible));
   if(visible){
-   get('warTarget').textContent='ประกาศสงครามกับ '+current.name+' · '+current.region.country+' หรือไม่';
+   get('warTarget').textContent='Declare war on '+current.name+' · '+current.region.country+'?';
    get('warCancel').focus();choice.scrollIntoView({block:'nearest'});
   }
  }
@@ -82,9 +82,9 @@ const diplomacy=(()=>{
  get('warConfirm').onclick=()=>{
   if(choice.hidden||!canDeclare(current))return;
   current.war=true;
-  publish('สงคราม',capital.country+' ประกาศสงครามกับ '+current.region.country+' ('+current.name+')');
+  publish('War',capital.country+' declared war on '+current.region.country+' ('+current.name+')');
   showWar(false);showRelations();update();
-  status('ประกาศสงครามกับ '+current.name+' แล้ว');
+  status('War declared on '+current.name+'.');
  };
  let exporting=false;
  const canExport=()=>!current.war&&hasBuilding('airport')&&current.region.cc!==capital.cc;
@@ -112,29 +112,29 @@ const diplomacy=(()=>{
   for(const [i,p] of rivals.entries()){
    const row=list.children[i];
    row.setAttribute('aria-pressed',String(p===current));
-   row.querySelector('small').textContent=p.ally?'พันธมิตร':p.war?'คู่สงคราม':p.region.country;
+   row.querySelector('small').textContent=p.ally?'Allies':p.war?'Enemy':p.region.country;
    row.classList.toggle('atWar',!!p.war);
    row.classList.toggle('allied',p.ally);
   }
   war.disabled=!canDeclare(current);
-  war.textContent=current.war?'อยู่ในสงคราม':'ประกาศสงคราม';
+  war.textContent=current.war?'At war':'Declare war';
   trade.disabled=send.disabled=!!current.war;
   ally.disabled=!canAlly(current);
   ally.classList.toggle('gold',!ally.disabled);
   ally.classList.toggle('allied',current.ally);
-  ally.textContent=current.ally?'เป็นพันธมิตรแล้ว':pending.has(current)?'รอการตอบรับ':missions.has(current.region.id)?'กำลังยึดจังหวัด':'ขอเป็นพันธมิตร';
+  ally.textContent=current.ally?'Allied':pending.has(current)?'Pending':missions.has(current.region.id)?'Capture in progress':'Request alliance';
  }
  function toggleTrade(visible,outbound=false){
   showWar(false);
   exporting=visible&&outbound;
   send.setAttribute('aria-expanded',String(exporting));
-  send.textContent=exporting?'ปิดการส่งออก':'ส่งออกทางอากาศ';
+  send.textContent=exporting?'Close exports':'Air export';
   receive.parentElement.hidden=exporting;
   form.classList.toggle('exporting',exporting);
-  get('amountLabel').textContent=exporting?'จำนวนที่ส่ง':'จำนวนต่อฝ่าย';
-  get('exchange').textContent=exporting?'ยืนยันส่งออก':'ยืนยันการแลก';
+  get('amountLabel').textContent=exporting?'Amount to send':'Amount per side';
+  get('exchange').textContent=exporting?'Confirm export':'Confirm trade';
   trade.setAttribute('aria-expanded',String(visible&&!exporting));
-  trade.textContent=visible&&!exporting?'ปิดการแลก':'แลกทรัพยากร';
+  trade.textContent=visible&&!exporting?'Close trade':'Trade resources';
   form.hidden=!visible;
   status('');
   if(visible){
@@ -178,7 +178,7 @@ const diplomacy=(()=>{
   }
   if(player||lost||!current)select(player||rivals[0]);
   else showRelations();
-  if(lost)status('ผู้เล่นก่อนหน้าเสียจังหวัดแล้ว');
+  if(lost)status('This player has lost their province.');
  }
  function open(p=rivals[0]){
   if(!active(p))return;
@@ -204,26 +204,26 @@ const diplomacy=(()=>{
    if(!active(p))return refresh();
    if(canAlly(p)){
     p.ally=true;
-    publish('พันธมิตร',capital.country+' และ '+p.region.country+' ('+p.name+') เป็นพันธมิตรกันแล้ว');
+    publish('Allies',capital.country+' and '+p.region.country+' ('+p.name+') are now allies.');
     update();
-    if(panel.open&&current===p&&form.hidden)status(p.name+' ตอบรับคำขอเป็นพันธมิตรแล้ว');
+    if(panel.open&&current===p&&form.hidden)status(p.name+' accepted your alliance request.');
    }
    if(panel.open)showRelations();
   },900));
   showRelations();
-  status('ส่งคำขอถึง '+p.name+' แล้ว');
+  status('Request sent to '+p.name+'.');
  };
 
  function validate(){
   const max=exporting?stock[give.value]:Math.min(stock[give.value],current.stock[receive.value]);
   amount.max=max;
   const n=amount.valueAsNumber;
-  const error=exporting&&!canExport()?'ต้องมีสนามบินและเลือกประเทศอื่น':
-    !exporting&&give.value===receive.value?'เลือกทรัพยากรต่างชนิดกัน':
-    !Number.isSafeInteger(n)||n<1?'กรอกจำนวนเต็มตั้งแต่ 1 ขึ้นไป':
-    n>stock[give.value]?'เรามี'+goods[give.value]+'ไม่พอ':
-    !exporting&&n>current.stock[receive.value]?current.name+' มี'+goods[receive.value]+'ไม่พอ':'';
-  get('tradeHint').textContent=error||(exporting?'ส่งให้ '+current.name+' โดยไม่รับของตอบแทน':'อัตรา 1 ต่อ 1')+' · สูงสุด '+fmt(max);
+  const error=exporting&&!canExport()?'You need an airport and a foreign partner.':
+    !exporting&&give.value===receive.value?'Choose two different resources.':
+    !Number.isSafeInteger(n)||n<1?'Enter a whole number of 1 or more.':
+    n>stock[give.value]?'You need more '+goods[give.value].toLowerCase()+'.':
+    !exporting&&n>current.stock[receive.value]?current.name+' needs more '+goods[receive.value].toLowerCase()+'.':'';
+  get('tradeHint').textContent=error||(exporting?'Send to '+current.name+' without receiving anything in return.':'Rate 1 to 1')+' · Max '+fmt(max);
   get('tradeHint').classList.toggle('invalid',!!error);
   get('exchange').disabled=!!error;
   return !error;
@@ -233,7 +233,7 @@ const diplomacy=(()=>{
   if(!active(current))return refresh();
   if(!canExport()){
    toggleTrade(false);
-   return status(hasBuilding('airport')?'เลือกผู้เล่นในประเทศอื่น':'สร้างสนามบินในเขตของเราก่อนส่งออก');
+   return status(hasBuilding('airport')?'Select a player in another country.':'Build an airport in your territory to export resources.');
   }
   toggleTrade(!exporting,true);
  };
@@ -249,10 +249,10 @@ const diplomacy=(()=>{
   stock[from]-=n;current.stock[from]+=n;
   const outbound=exporting;
   if(!outbound){current.stock[to]-=n;stock[to]+=n}
-  publish('การค้า',capital.country+(outbound?' ส่งออก'+goods[from]+' '+fmt(n)+' ให้ ':' แลกเปลี่ยนทรัพยากรกับ ')+current.region.country);
+  publish('Trade',capital.country+(outbound?' exported '+goods[from]+' '+fmt(n)+' to ':' traded resources with ')+current.region.country);
   showStocks();toggleTrade(false);
-  status(outbound?'ส่งออก'+goods[from]+' '+fmt(n)+' ให้ '+current.name+' แล้ว':
-    'แลกสำเร็จ · ส่ง'+goods[from]+' '+fmt(n)+' รับ'+goods[to]+' '+fmt(n));
+  status(outbound?'Exported '+goods[from]+' '+fmt(n)+' to '+current.name+'.':
+    'Trade complete · Sent '+goods[from]+' '+fmt(n)+' · Received '+goods[to]+' '+fmt(n));
   (outbound?send:trade).focus();
  };
  get('closeDiplomacy').onclick=()=>panel.close();

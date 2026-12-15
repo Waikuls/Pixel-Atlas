@@ -7,10 +7,10 @@ const AtlasColors = (() => {
   ];
   // Vegetation, dry ground, snow, exposed polar soil.
   const choices = [
-    {id:'spring',title:'ใบไม้ผลิ',colors:['a8dba7','f5dfb6','f5f8f9','c9cac8']},
-    {id:'mint',title:'มิ้นต์',colors:['a0dcca','f7d6b9','f4f9fb','c8cdd0']},
-    {id:'sun',title:'แดดอ่อน',colors:['c3dfa3','f6d5a6','fbfaf5','d2cec7']},
-    {id:'classic',title:'สีเดิม',colors:[original[0],original[9],original[20],original[21]]}
+    {id:'spring',title:'Spring',colors:['a8dba7','f5dfb6','f5f8f9','c9cac8']},
+    {id:'mint',title:'Mint',colors:['a0dcca','f7d6b9','f4f9fb','c8cdd0']},
+    {id:'sun',title:'Sunlight',colors:['c3dfa3','f6d5a6','fbfaf5','d2cec7']},
+    {id:'classic',title:'Classic',colors:[original[0],original[9],original[20],original[21]]}
   ];
   const hex = n => Math.min(255,Math.max(0,Math.round(n))).toString(16).padStart(2,'0');
   const rgb = ink => ink.match(/../g).map(part=>parseInt(part,16));
@@ -23,8 +23,8 @@ const AtlasColors = (() => {
   }
   // Each entry is one native palette index, with separate bands for ice and exposed rock.
   const terrain = {
-    id:'terrain',title:'ภูมิประเทศ',
-    labels:['ป่าเขตร้อน','ทุ่งหญ้า','ป่าเขตหนาว','ทุ่งหญ้าแห้ง','ทะเลทราย','ดินแดง','ที่สูง','หิมะ','ดินขั้วโลก'],
+    id:'terrain',title:'Terrain',
+    labels:['Rainforest','Grassland','Boreal forest','Steppe','Desert','Red soil','Highlands','Snow','Polar soil'],
     colors:['70c79c','b0dc91','96cfb7','e2dc96','f8d18b','f1ac7d','dec4a8','f7fbff','bec1c3']
   };
   function regionInks(colors) {

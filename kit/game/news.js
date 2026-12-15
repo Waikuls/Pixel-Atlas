@@ -9,7 +9,7 @@ function publish(category,headline){
  item.lastChild.textContent=headline;
  feed.prepend(item);
  if(feed.children.length>50)feed.lastChild.remove();
- const urgent=category==='สงคราม';
+ const urgent=category==='War';
  item.classList.toggle('urgent',urgent);
  el('newsBar').hidden=false;
  el('newsBar').classList.toggle('urgent',urgent);

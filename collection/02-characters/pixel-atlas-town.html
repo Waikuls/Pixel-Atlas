@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102433">
-<title>Pixel Atlas · ตัวผู้เล่นและ NPC</title>
+<title>Pixel Atlas · Players & NPCs</title>
 <link rel="icon" href="data:,">
 <style>:root{color-scheme:dark;--ink:#10202c;--panel:#193442;--line:#375268;--muted:#afc8d3;--mint:#96e6c7;--gold:#ffc263;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--ink);color:#f8f5e7;margin:0;font:500 15px/1.5 Thonburi,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--ink);color:#f8f5e7;margin:0;font:500 15px/1.5 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,a{font:inherit;color:inherit;margin:0;border:0;padding:0;background:none;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button,a,.logo,.identity,.top,.identity>div,.transport,#moods,.backgrounds,h2{display:flex;align-items:center;gap:9px}
 button,a{justify-content:center;border-radius:4px;transition:background-color .12s;font-weight:650}
@@ -53,7 +53,7 @@ h2{margin:0 0 10px;font-size:15px;color:#e8f3ed;justify-content:space-between}
 #cast button:hover{background:#2d5066}
 #cast button.on{border-color:#ffc263;background:#37433d;box-shadow:inset 0 -3px #936b36;color:var(--gold)}
 #cast canvas{height:67px;width:56px;align-self:end;image-rendering:pixelated}
-#cast small{display:block;font-size:11px;font-weight:500;color:#c0d6de;margin-top:2px;white-space:nowrap}
+#cast small{display:block;font-size:11px;font-weight:500;color:#c0d6de;margin-top:2px;white-space:normal}
 #moods{border-radius:8px;padding:4px;gap:2px;background:#0e2334}
 #moods button{flex:auto;font-size:13px;padding:6px 4px;color:var(--muted);border-radius:5px}
 #moods button.on{color:#143334;background:var(--mint);box-shadow:0 2px #5ca892}
@@ -94,7 +94,7 @@ h2{margin:0 0 10px;font-size:15px;color:#e8f3ed;justify-content:space-between}
 #badge{position:absolute;inset:auto auto 0 0;transform:translateY(100%);display:none}
 .editor{display:grid;grid-template-columns:minmax(102px,1fr) 3fr;gap:14px;padding:13px 22px 16px}
 .editor label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px;font-weight:600;min-width:0}
-.editor textarea,.editor input{border:1px solid #38576a;border-radius:6px;padding:8px 12px;background:#0f2333;color:#f7f3e6;cursor:text;font:500 14px/1.45 Thonburi,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;resize:none;outline:0}
+.editor textarea,.editor input{border:1px solid #38576a;border-radius:6px;padding:8px 12px;background:#0f2333;color:#f7f3e6;cursor:text;font:500 14px/1.45 system-ui,sans-serif;resize:none;outline:0}
 .editor textarea:focus,.editor input:focus{border-color:#82d5b8}
 .editor input{color:var(--gold);font-weight:bold;min-width:0}
 .editor textarea{height:78px}
@@ -154,68 +154,73 @@ aside section:first-child h2{min-height:28px}
 #cast.nine small{display:none}
 @media(max-width:365px){#categories svg{display:none}#categories button{font-size:12px}}
 @media(max-width:795px),(max-height:780px){#cast.nine canvas{height:54px;width:46px}}
+
+#categories button{font-size:12px}
+@media(max-width:420px),(min-width:796px) and (max-width:1020px){#categories svg{display:none}}
+
+@media(max-width:480px){.modes button{padding-inline:4px;font-size:12px}}
 </style>
 </head>
 <body>
 <header>
 <div class="top">
 <div class="logo"><svg id="globe" viewBox="0 0 20 20" shape-rendering="crispEdges"></svg><svg id="wordmark" viewBox="0 0 66 7" shape-rendering="crispEdges"></svg><span>NPC STUDIO</span></div>
-<div class="save"><button id="still" title="บันทึกภาพที่แสดงอยู่เป็น PNG">บันทึกภาพ</button><a id="download" download title="ภาพ PNG พื้นใส รวมตาและปาก 36 เฟรม"><svg viewBox="0 0 20 20"><path d="M9 1h2v10h2V9h2V7h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V7h2v2h2v2h2zM2 15h2v2h12v-2h2v4H2z"/></svg><span>สไปรต์ </span>PNG</a></div>
+<div class="save"><button id="still" title="Save the current image as a PNG">Save image</button><a id="download" download title="Transparent PNG with 36 eye and mouth animation frames"><svg viewBox="0 0 20 20"><path d="M9 1h2v10h2V9h2V7h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V7h2v2h2v2h2zM2 15h2v2h12v-2h2v4H2z"/></svg><span>Sprite </span>PNG</a></div>
 </div>
 </header>
 <main>
 <div class="workspace">
  <section class="preview">
-  <div class="modes" role="group" aria-label="รูปแบบภาพ">
-   <button data-bg="dialogue" class="on">บทสนทนา</button>
-   <button data-bg="portrait">เฉพาะกรอบ</button>
-   <button data-bg="clear">พื้นใส</button>
-   <button data-bg="green">ฉากเขียว</button>
+  <div class="modes" role="group" aria-label="Image format">
+   <button data-bg="dialogue" class="on">Dialogue</button>
+   <button data-bg="portrait">Framed</button>
+   <button data-bg="clear">Transparent</button>
+   <button data-bg="green">Green screen</button>
   </div>
   <div class="stage">
-   <canvas id="actor" width="1024" height="640" aria-label="ตัวอย่างภาพเคลื่อนไหวของตัวละคร"></canvas>
+   <canvas id="actor" width="1024" height="640" aria-label="Animated character preview"></canvas>
    
   </div>
   <div class="editor">
-   <label><span id="nameLabel">ชื่อในกรอบ</span><input id="display" maxlength="16" autocomplete="off"></label>
-   <label>บทพูด<textarea id="lines" rows="3" maxlength="150" spellcheck="false"></textarea></label>
+   <label><span id="nameLabel">Display name</span><input id="display" maxlength="16" autocomplete="off"></label>
+   <label>Dialogue<textarea id="lines" rows="3" maxlength="150" spellcheck="false"></textarea></label>
   </div>
   <div class="transport">
-   <button id="play" aria-label="พักการเล่น"></button>
-   <div class="line"><canvas id="wave" width="1040" height="64"></canvas><input type="range" id="seek" aria-label="ตำแหน่งเสียง" min="0" max="10000" value="0"></div>
+   <button id="play" aria-label="Pause"></button>
+   <div class="line"><canvas id="wave" width="1040" height="64"></canvas><input type="range" id="seek" aria-label="Audio position" min="0" max="10000" value="0"></div>
    <output id="time">0:00 / 0:10</output>
-   <button id="loop" title="เล่นวนซ้ำ" aria-label="เล่นวนซ้ำ" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12V9q0-4 4-4h12l-3-3m3 3-3 3M20 12v3q0 4-4 4H4l3-3m-3 3 3 3"/></svg></button>
+   <button id="loop" title="Loop" aria-label="Loop" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12V9q0-4 4-4h12l-3-3m3 3-3 3M20 12v3q0 4-4 4H4l3-3m-3 3 3 3"/></svg></button>
   </div>
  </section>
  <aside>
   <section>
-    <h2><span id="castLabel">เลือกตัวละคร</span> <span id="groups" role="group" aria-label="ชุดตัวละคร"><button>ชุด 1</button><button>ชุด 2</button><button>ชุด 3</button></span></h2>
-    <div id="categories" role="group" aria-label="หมวดหมู่ตัวละคร">
-     <button data-category="civilian"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path d="M1 8h2V6h2V4h2V2h4v2h2v2h2v2h2v2h-2v6h-4v-5H7v5H3v-6H1z"/></svg>พลเรือน <small>24</small></button>
-     <button data-category="soldier"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M1 10h1V7h1V5h2V3h8v2h2v2h1v3h1v3H9v3H4v-3H1zM5 7H4v2h2V7h2V5H5z"/></svg>ทหาร <small>8</small></button>
-     <button data-category="marshal"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path d="M8 1h2v3h2v2h5v2h-2v2h-2v3h1v4h-2v-2h-2v-1H8v1H6v2H4v-4h1v-3H3V8H1V6h5V4h2z"/></svg>จอมพล <small>9</small></button>
-     <button data-category="player" title="นายกรัฐมนตรี · ตัวผู้เล่น"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M8 1h2v2h2v2h2v2h2v1h1v2h-2v2h-2v2h-2v2h-1v1H8v-1H7v-2H5v-2H3v-2H1V8h1V7h2V5h2V3h2zM8 6H6v5h2v2h2v-2h2V6h-2V5H8z"/></svg>นายกฯ <small>9</small></button>
+    <h2><span id="castLabel">Characters</span> <span id="groups" role="group" aria-label="Character sets"><button>Set 1</button><button>Set 2</button><button>Set 3</button></span></h2>
+    <div id="categories" role="group" aria-label="Character categories">
+     <button data-category="civilian"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path d="M1 8h2V6h2V4h2V2h4v2h2v2h2v2h2v2h-2v6h-4v-5H7v5H3v-6H1z"/></svg>Civilians <small>24</small></button>
+     <button data-category="soldier"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M1 10h1V7h1V5h2V3h8v2h2v2h1v3h1v3H9v3H4v-3H1zM5 7H4v2h2V7h2V5H5z"/></svg>Soldiers <small>8</small></button>
+     <button data-category="marshal"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path d="M8 1h2v3h2v2h5v2h-2v2h-2v3h1v4h-2v-2h-2v-1H8v1H6v2H4v-4h1v-3H3V8H1V6h5V4h2z"/></svg>Marshals <small>9</small></button>
+     <button data-category="player" title="Prime Minister · Player"><svg aria-hidden="true" viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M8 1h2v2h2v2h2v2h2v1h1v2h-2v2h-2v2h-2v2h-1v1H8v-1H7v-2H5v-2H3v-2H1V8h1V7h2V5h2V3h2zM8 6H6v5h2v2h2v-2h2V6h-2V5H8z"/></svg>PMs <small>9</small></button>
     </div>
     <div id="cast"></div>
   </section>
   <section>
-    <h2>สีหน้า</h2>
-    <div id="moods" role="group" aria-label="สีหน้า">
-      <button data-mood="auto" class="on">อัตโนมัติ</button><button data-mood="normal">ปกติ</button><button data-mood="smile">ยิ้ม</button><button data-mood="brow">สงสัย</button>
+    <h2>Expression</h2>
+    <div id="moods" role="group" aria-label="Expression">
+      <button data-mood="auto" class="on">Auto</button><button data-mood="normal">Neutral</button><button data-mood="smile">Smile</button><button data-mood="brow">Curious</button>
     </div>
   </section>
   <section id="audioarea">
-    <h2>เสียงพูด <button id="remove" hidden>ลบเสียง</button></h2>
+    <h2>Voice <button id="remove" hidden>Remove audio</button></h2>
     <input id="file" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
     <button id="pick">
      <svg viewBox="0 0 22 22"><path d="M1 9h2v5H1zm4-4h2v12H5zm4-4h2v20H9zm4 5h2v10h-2zm4 2h2v6h-2z"/></svg>
-     <b id="filename">เลือกหรือลากไฟล์เสียงมาวาง</b>
+     <b id="filename">Choose or drop an audio file</b>
      <small id="format">MP3 · WAV · M4A</small>
     </button>
   </section>
   <section class="export">
-   <button id="record" disabled><svg viewBox="0 0 20 20"><path d="M1 4h12v12H1zM14 8l5-3v10l-5-3z"/></svg><span>บันทึกวิดีโอพร้อมเสียง</span></button>
-   <div id="hint" role="status">นำเข้าเสียงพูด AI เพื่อให้ปากขยับตามเสียง</div>
+   <button id="record" disabled><svg viewBox="0 0 20 20"><path d="M1 4h12v12H1zM14 8l5-3v10l-5-3z"/></svg><span>Record video with audio</span></button>
+   <div id="hint" role="status">Import a voice clip to sync lip movement.</div>
   </section>
  </aside>
 </div>
@@ -262,302 +267,302 @@ for (let [key,color] of Object.entries({d:'#e7efd9',a:'#81d8e0',b:'#4097bf',c:'#
 const characters=[
   {
     "id": "mali",
-    "name": "มะลิ",
-    "role": "บาริสต้า",
+    "name": "Mali",
+    "role": "Barista",
     "category": "civilian"
   },
   {
     "id": "kham",
-    "name": "ลุงคำ",
-    "role": "ชาวนา",
+    "name": "Uncle Kham",
+    "role": "Farmer",
     "category": "civilian"
   },
   {
     "id": "dao",
-    "name": "ครูดาว",
-    "role": "ครูประถม",
+    "name": "Miss Dao",
+    "role": "Teacher",
     "category": "civilian"
   },
   {
     "id": "nathi",
-    "name": "นที",
-    "role": "ช่างภาพ",
+    "name": "Nathi",
+    "role": "Photographer",
     "category": "civilian"
   },
   {
     "id": "bua",
-    "name": "ป้าบัว",
-    "role": "แม่ค้าผลไม้",
+    "name": "Aunt Bua",
+    "role": "Fruit vendor",
     "category": "civilian"
   },
   {
     "id": "sing",
-    "name": "สิงห์",
-    "role": "ช่างซ่อมรถ",
+    "name": "Sing",
+    "role": "Mechanic",
     "category": "civilian"
   },
   {
     "id": "fah",
-    "name": "ฟ้า",
-    "role": "นักศึกษา",
+    "name": "Fah",
+    "role": "Student",
     "category": "civilian"
   },
   {
     "id": "wayu",
-    "name": "วายุ",
-    "role": "ไรเดอร์ส่งอาหาร",
+    "name": "Wayu",
+    "role": "Courier",
     "category": "civilian"
   },
   {
     "id": "ines",
-    "name": "อิเนส",
-    "role": "คนขายดอกไม้",
+    "name": "Ines",
+    "role": "Florist",
     "category": "civilian"
   },
   {
     "id": "kenji",
-    "name": "เคนจิ",
-    "role": "เจ้าของร้านบะหมี่",
+    "name": "Kenji",
+    "role": "Noodle shop owner",
     "category": "civilian"
   },
   {
     "id": "amara",
-    "name": "อามารา",
-    "role": "นักดนตรี",
+    "name": "Amara",
+    "role": "Musician",
     "category": "civilian"
   },
   {
     "id": "erik",
-    "name": "เอริก",
-    "role": "ชาวประมง",
+    "name": "Erik",
+    "role": "Fisherman",
     "category": "civilian"
   },
   {
     "id": "noor",
-    "name": "นูร์",
-    "role": "บรรณารักษ์",
+    "name": "Noor",
+    "role": "Librarian",
     "category": "civilian"
   },
   {
     "id": "tiago",
-    "name": "ติอาโก",
-    "role": "นักสเกต",
+    "name": "Tiago",
+    "role": "Skater",
     "category": "civilian"
   },
   {
     "id": "mei",
-    "name": "เหม่ย",
-    "role": "ช่างตัดเสื้อ",
+    "name": "Mei",
+    "role": "Tailor",
     "category": "civilian"
   },
   {
     "id": "luca",
-    "name": "ลูกา",
-    "role": "ช่างทำขนมปัง",
+    "name": "Luca",
+    "role": "Baker",
     "category": "civilian"
   },
   {
     "id": "yuna",
-    "name": "ยูนา",
-    "role": "คนเก็บใบชา",
+    "name": "Yuna",
+    "role": "Tea picker",
     "category": "civilian"
   },
   {
     "id": "omar",
-    "name": "โอมาร์",
-    "role": "คนเลี้ยงแกะ",
+    "name": "Omar",
+    "role": "Shepherd",
     "category": "civilian"
   },
   {
     "id": "fern",
-    "name": "เฟิร์น",
-    "role": "คนเลี้ยงผึ้ง",
+    "name": "Fern",
+    "role": "Beekeeper",
     "category": "civilian"
   },
   {
     "id": "moss",
-    "name": "มอส",
-    "role": "ช่างปั้นดินเผา",
+    "name": "Moss",
+    "role": "Potter",
     "category": "civilian"
   },
   {
     "id": "rita",
-    "name": "ริต้า",
-    "role": "ช่างทำผม",
+    "name": "Rita",
+    "role": "Hairdresser",
     "category": "civilian"
   },
   {
     "id": "ben",
-    "name": "เบน",
-    "role": "พนักงานออฟฟิศ",
+    "name": "Ben",
+    "role": "Office worker",
     "category": "civilian"
   },
   {
     "id": "zuri",
-    "name": "ซูรี",
-    "role": "ดีเจวิทยุ",
+    "name": "Zuri",
+    "role": "Radio DJ",
     "category": "civilian"
   },
   {
     "id": "paul",
-    "name": "พอล",
-    "role": "คนขับรถเมล์",
+    "name": "Paul",
+    "role": "Bus driver",
     "category": "civilian"
   },
   {
     "id": "kai",
-    "name": "ไค",
-    "role": "พลทหาร",
+    "name": "Kai",
+    "role": "Private",
     "category": "soldier"
   },
   {
     "id": "sena",
-    "name": "เซนา",
-    "role": "ทหารสื่อสาร",
+    "name": "Sena",
+    "role": "Signal officer",
     "category": "soldier"
   },
   {
     "id": "bram",
-    "name": "บราม",
-    "role": "ทหารช่าง",
+    "name": "Bram",
+    "role": "Engineer",
     "category": "soldier"
   },
   {
     "id": "liv",
-    "name": "ลีฟ",
-    "role": "พลทหาร",
+    "name": "Liv",
+    "role": "Private",
     "category": "soldier"
   },
   {
     "id": "noah",
-    "name": "โนอาห์",
-    "role": "ทหารขนส่ง",
+    "name": "Noah",
+    "role": "Transport officer",
     "category": "soldier"
   },
   {
     "id": "lin",
-    "name": "ลิน",
-    "role": "ทหารเสนารักษ์",
+    "name": "Lin",
+    "role": "Medic",
     "category": "soldier"
   },
   {
     "id": "rafi",
-    "name": "ราฟี",
-    "role": "พลทหาร",
+    "name": "Rafi",
+    "role": "Private",
     "category": "soldier"
   },
   {
     "id": "anya",
-    "name": "อันยา",
-    "role": "พลทหาร",
+    "name": "Anya",
+    "role": "Private",
     "category": "soldier"
   },
   {
     "id": "alden",
-    "name": "อัลเดน",
-    "role": "จอมพล",
+    "name": "Alden",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "vega",
-    "name": "เวกา",
-    "role": "จอมพล",
+    "name": "Vega",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "soren",
-    "name": "โซเรน",
-    "role": "จอมพล",
+    "name": "Soren",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "shion",
-    "name": "ชิออน",
-    "role": "จอมพล",
+    "name": "Shion",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "dario",
-    "name": "ดาริโอ",
-    "role": "จอมพล",
+    "name": "Dario",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "astra",
-    "name": "แอสตรา",
-    "role": "จอมพล",
+    "name": "Astra",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "tarek",
-    "name": "ทาเรก",
-    "role": "จอมพล",
+    "name": "Tarek",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "mira",
-    "name": "มิรา",
-    "role": "จอมพล",
+    "name": "Mira",
+    "role": "Marshal",
     "category": "marshal"
   },
   {
     "id": "silas",
-    "name": "ไซลัส",
-    "role": "จอมพลเรือ",
+    "name": "Silas",
+    "role": "Admiral",
     "category": "marshal"
   },
   {
     "id": "arin",
-    "name": "อาริน",
-    "role": "นายกรัฐมนตรี",
+    "name": "Arin",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "selene",
-    "name": "เซลีน",
-    "role": "นายกรัฐมนตรี",
+    "name": "Selene",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "idris",
-    "name": "อิดริส",
-    "role": "นายกรัฐมนตรี",
+    "name": "Idris",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "maeve",
-    "name": "เมฟ",
-    "role": "นายกรัฐมนตรี",
+    "name": "Maeve",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "lio",
-    "name": "ลีโอ",
-    "role": "นายกรัฐมนตรี",
+    "name": "Lio",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "nia",
-    "name": "เนีย",
-    "role": "นายกรัฐมนตรี",
+    "name": "Nia",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "oren",
-    "name": "โอเรน",
-    "role": "นายกรัฐมนตรี",
+    "name": "Oren",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "leila",
-    "name": "ไลลา",
-    "role": "นายกรัฐมนตรี",
+    "name": "Leila",
+    "role": "Prime Minister",
     "category": "player"
   },
   {
     "id": "ellis",
-    "name": "เอลลิส",
-    "role": "นายกรัฐมนตรี",
+    "name": "Ellis",
+    "role": "Prime Minister",
     "category": "player"
   }
 ];
@@ -631,63 +636,63 @@ else root.PixelNPC=api;
 const {characters,draw}=root.PixelNPC;
 const sizes={dialogue:[408,186],portrait:[160,186],clear:[112,128],green:[112,128]};
 const words=[
-  "วันนี้เอาเหมือนเดิมไหมคะ\nลาเต้เย็นหวานน้อย\nแล้วก็เพิ่มช็อตนึงใช่ไหม",
-  "ได้กลิ่นข้าวใหม่ไหมล่ะ\nลุงเพิ่งไปสีมาเมื่อเช้า\nเอาไปลองหุงสักถุงสิ",
-  "วันนี้เด็ก ๆ วาดรูปชุมชนกัน\nเชื่อไหม มีร้านไอศกรีม\nอยู่ในรูปทุกคนเลย",
-  "แสงช่วงนี้สวยที่สุดแล้ว\nขยับมาทางซ้ายอีกนิดครับ\nนั่นแหละ มองกล้องเลย",
-  "มะม่วงหวานเจี๊ยบเลยลูก\nป้าปอกให้ชิมก่อนนะ\nชอบค่อยซื้อกลับไป",
-  "รถเสร็จแล้วครับ\nเสียงที่ดังตอนผ่านลูกระนาด\nก็หายแล้ว ลองขับดูนะ",
-  "รถสายแปดเพิ่งผ่านไปเหรอ\nโธ่ อุตส่าห์วิ่งมาแล้วนะ\nวันนี้มีสอบด้วยสิ",
-  "ผมมาถึงหน้าตึกแล้วครับ\nถุงที่ผูกโบสีฟ้าเป็นชานม\nอีกถุงเป็นข้าวนะครับ",
-  "ดอกไม้ช่อนี้มีคนฝากไว้ค่ะ\nเขาบอกว่าถ้าคุณผ่านมา\nให้ยื่นให้เลย",
-  "มาได้จังหวะเลย\nน้ำซุปเพิ่งได้ที่พอดี\nเอาไข่เพิ่มเหมือนเดิมไหม",
-  "จำเพลงที่ลานเมืองได้ไหม\nฉันเจอแผ่นเก่าเข้าแล้ว\nมาฟังด้วยกันสิ",
-  "เช้านี้หมอกลงหนาเชียว\nพอแดดออกเท่านั้นแหละ\nเห็นฝูงโลมาเต็มอ่าวเลย",
-  "เล่มที่คุณจองมีคนคืนแล้วค่ะ\nฉันเก็บไว้ให้ที่เคาน์เตอร์\nแวะรับตอนเย็นก็ได้นะ",
-  "เมื่อก่อนตรงนี้เป็นลานจอดรถ\nพวกเราช่วยกันซ่อมพื้น\nเดี๋ยวนี้คนมาเล่นทุกเย็นเลย",
-  "กระดุมแบบนี้หาซื้อยากนะ\nลองดูในกล่องของฉันก่อน\nน่าจะเหลืออยู่สักเม็ด",
-  "ขนมปังเพิ่งออกจากเตาครับ\nลองฟังเสียงตอนหักดูสิ\nกรอบนอกนุ่มในกำลังดีเลย",
-  "ลองดมใบชาดูสิคะ\nรุ่นนี้เก็บตอนหมอกลง\nหอมเหมือนดอกไม้เลย",
-  "เห็นเจ้าตัวเล็กนี่ไหม\nมันชอบเดินตามฉันเข้าครัว\nนึกว่าตัวเองเป็นหมาละมั้ง",
-  "น้ำผึ้งรอบนี้สีอ่อนจัง\nช่วงนี้ดอกส้มบานเต็มสวน\nลองชิมดูสักช้อนสิ",
-  "เห็นรอยเล็ก ๆ ตรงนี้ไหม\nแมวผมเหยียบตอนดินยังนิ่ม\nผมเลยเก็บไว้เป็นลายเซ็น",
-  "วันนี้อยากลองทรงใหม่ไหม\nถ้ายังลังเลอยู่\nลองแสกข้างดูก่อนก็ได้",
-  "ผมว่าผมลืมอะไรสักอย่าง\nอ้อ กาแฟผมนี่เอง\nยังวางอยู่หน้าลิฟต์เลย",
-  "เพลงต่อไปมีคนขอมาค่ะ\nเขาฝากให้ทุกคนที่ยัง\nนั่งรถกลับบ้านอยู่ตอนนี้",
-  "ถ้าจะไปตลาดเย็น\nลงป้ายหลังสะพานนะครับ\nเดี๋ยวผมเรียกให้",
-  "ผมเพิ่งมาประจำที่นี่ครับ\nตอนเช้ามองออกไปจากค่าย\nเห็นหมอกเต็มหุบเขาเลย",
-  "ได้ยินเสียงฉันไหมคะ\nที่นี่ฝนตกทั้งคืน\nเพิ่งซาเมื่อเช้านี้เอง",
-  "สะพานซ่อมเสร็จแล้วครับ\nเด็ก ๆ จะได้เดินไปโรงเรียน\nไม่ต้องนั่งเรืออ้อมแล้ว",
-  "หิมะตกตั้งแต่เมื่อคืน\nโชคดีที่แม่ส่งผ้าพันคอมา\nอุ่นกว่าที่คิดเยอะเลย",
-  "ของจากในเมืองมาถึงแล้ว\nนอกจากข้าวกับน้ำดื่ม\nยังมีจดหมายถึงคุณด้วย",
-  "วันนี้คนไข้คนสุดท้าย\nได้กลับบ้านแล้วค่ะ\nญาติเขามารอแต่เช้าเลย",
-  "ลูกหมาตัวนี้ตามผมมา\nตั้งแต่หน้าค่าย\nตอนนี้หลับทับเป้ผมอยู่",
-  "เห็นไฟที่หน้าต่างไหมคะ\nเมื่อวานยังมืดทั้งตึกอยู่เลย\nคนเริ่มกลับบ้านกันแล้ว",
-  "ผมยังจำวันแรกที่มาที่นี่ได้\nตอนนั้นมีแค่ธงผืนเดียว\nดูสิ วันนี้เรามากันกี่คนแล้ว",
-  "พักให้เต็มที่เถอะค่ะ\nคนที่มารับช่วงต่อ\nรออยู่ที่ลานแล้ว",
-  "ยังมีที่ว่างอีกเยอะเลย\nถ้าไม่เชื่อผม ลองเปิดดู\nสมุดเล่มสีน้ำเงินนั่นสิ",
-  "บนแผนที่ตรงนี้ยังว่างอยู่\nถ้าคุณเป็นคนตั้งเมืองแรก\nจะตั้งชื่อว่าอะไรคะ",
-  "เมื่อวานผมยืนอยู่ที่นี่\nยังมองเห็นสุดเขตเราเลย\nวันนี้ต้องยืมกล้องคุณแล้ว",
-  "ฉันสัญญากับคนที่นี่ไว้\nว่าหน้าหนาวปีนี้\nทุกคนจะได้อยู่บ้านตัวเอง",
-  "ธงบนหอเปลี่ยนไปแล้ว\nแต่ชื่อเมืองยังเหมือนเดิม\nให้คนที่นี่เป็นคนเลือกเถอะ",
-  "คืนนี้ฉันจะไปรับพวกเขา\nที่สถานีด้วยตัวเอง\nคุณไปด้วยกันไหม",
-  "เห็นแสงที่ปลายแหลมไหม\nพอเห็นไฟดวงนั้นทีไร\nผมรู้ว่ากลับถึงบ้านแล้ว",
-  "ก่อนเริ่มประชุมวันนี้\nผมอยากฟังเสียงจากทุกเมือง\nใครจะเริ่มก่อนครับ",
-  "ฉันขอเดินไปเองค่ะ\nระหว่างทางจะได้แวะคุย\nกับคนที่ตลาดเช้าด้วย",
-  "ในสมุดเล่มนี้มีชื่อทุกคน\nที่เขียนจดหมายถึงผม\nวันนี้เราตอบถึงไหนแล้ว",
-  "ขอเวลาอีกห้านาทีค่ะ\nคนที่นั่งแถวหลังสุด\nยังไม่ได้พูดเลยสักคำ",
-  "เมื่อก่อนผมข้ามแม่น้ำสายนี้\nด้วยเรือเที่ยวแรกทุกเช้า\nวันนี้เราได้เดินข้ามแล้ว",
-  "พร้อมแล้วค่ะ เปิดไมค์เลย\nขอเริ่มจากคำถามที่ทุกคน\nส่งเข้ามาเมื่อคืนก่อนนะคะ",
-  "อากาศข้างนอกหนาวมาก\nเปิดโถงใหญ่ให้คนเข้ามานั่ง\nแล้วเอาชาร้อนไปด้วยนะ",
-  "ได้ยินเสียงหวูดเรือไหมคะ\nท่าเรือเปิดแล้ววันนี้\nฉันอยากไปต้อนรับพวกเขา",
-  "เห็นเส้นสีฟ้าเส้นนี้ไหมครับ\nถ้ารถไฟสายนี้เปิดเมื่อไหร่\nเราจะไปถึงกันในครึ่งชั่วโมง"
+  "The usual today?\nAn iced latte, less sugar,\nand an extra shot, right?",
+  "Smell that fresh rice?\nI milled it this morning.\nTake a bag home to try!",
+  "Today the children drew our town.\nGuess what? An ice cream shop\nwas in every picture!",
+  "The light is perfect now.\nA little to the left, please.\nThat’s it. Look at the lens!",
+  "These mangoes are sweet!\nLet me cut you a slice.\nTry before you buy.",
+  "Your car is ready.\nThat rattle over bumps\nis gone. Take it for a spin!",
+  "Did the number 8 just go by?\nOh no! I ran all this way.\nI have an exam today!",
+  "I’m outside your building.\nBlue ribbon for the milk tea,\nthe other bag for the rice.",
+  "Someone left you flowers.\nThey said if you came by,\nI should give them to you.",
+  "Perfect timing!\nThe broth is ready.\nExtra egg as usual?",
+  "Remember that song in the square?\nI found an old record.\nCome listen with me.",
+  "Thick fog this morning.\nThen the sun came out,\nand the bay was full of dolphins!",
+  "Your book is back.\nIt’s behind the desk.\nPick it up this evening.",
+  "This was a parking lot.\nWe fixed the pavement.\nNow we skate here every night.",
+  "Those buttons are rare.\nCheck my sewing box.\nI might have one left.",
+  "Fresh out of the oven!\nHear that crackle?\nCrisp crust, soft center.",
+  "Smell these tea leaves.\nWe picked them in the mist.\nSuch a floral scent!",
+  "See this little lamb?\nIt follows me into the kitchen.\nIt thinks it’s a dog!",
+  "This honey is so pale.\nThe orange trees are in bloom.\nTry a spoonful.",
+  "See that little print right here?\nMy cat stepped in the wet clay.\nI kept it as my signature.",
+  "Fancy a new haircut?\nIf you’re unsure,\ntry a side part first.",
+  "I’m forgetting something.\nOh! My coffee!\nIt’s still by the elevator.",
+  "This next song goes out\nto everyone still\non the ride home.",
+  "For the night market,\nget off past the bridge.\nI’ll call your stop.",
+  "I just got posted here.\nEvery morning from camp,\nI see fog fill the valley.",
+  "Can you hear me?\nIt rained all night.\nIt only let up this morning.",
+  "The bridge is fixed!\nThe children can walk to school\ninstead of taking the boat.",
+  "It’s been snowing all night.\nGood thing Mom sent a scarf.\nIt’s warmer than I expected.",
+  "Supplies came from town.\nAlong with rice and water,\nthere’s a letter for you.",
+  "Our last patient\nwent home today.\nThe family came at dawn.",
+  "This puppy followed me\nfrom the camp gate.\nNow it’s asleep on my pack.",
+  "See that light in the window?\nYesterday it was all dark.\nPeople are coming home.",
+  "I remember my first day.\nJust one flag stood here.\nLook how many of us there are now!",
+  "Get some rest.\nThe next shift\nis waiting in the square.",
+  "There’s plenty of room.\nDon’t believe me? Take a look\nin that blue book.",
+  "This spot is still blank.\nIf you founded the first city,\nwhat would you name it?",
+  "Yesterday, from here,\nI could see our entire border.\nToday I need binoculars!",
+  "I gave my word\nthat this winter\neveryone would be home.",
+  "The tower has a new flag.\nThe city still has its name.\nLet the people decide.",
+  "I’ll meet them tonight\nat the station myself.\nWill you come along?",
+  "See the light on the cape?\nWhenever I see it,\nI know I’m home.",
+  "Before we begin,\nlet’s hear from every city.\nWho wants to go first?",
+  "I’ll walk today.\nThat way I can chat\nwith people at the market.",
+  "This book lists everyone\nwho wrote to me.\nHow many have we answered?",
+  "Five more minutes, please.\nThe people in the back\nhaven’t had a chance to speak.",
+  "I used to cross this river\non the first ferry every day.\nToday we walk across.",
+  "Ready. Mic on, please.\nLet’s start with the questions\nyou sent in last night.",
+  "It’s freezing outside.\nOpen the hall for everyone.\nBring some hot tea, too.",
+  "Hear that ship’s horn?\nThe port reopened today.\nI want to welcome them back.",
+  "See that blue line?\nWhen the railway opens,\nwe’ll be half an hour apart."
 ];
 const textLayer=document.createElement('canvas'),pen=textLayer.getContext('2d',{willReadFrequently:true});
 let memo='';
-const split=new Intl.Segmenter('th',{granularity:'word'});
-const chars=new Intl.Segmenter('th',{granularity:'grapheme'});
+const split=new Intl.Segmenter('en',{granularity:'word'});
+const chars=new Intl.Segmenter('en',{granularity:'grapheme'});
 function typeset(text,x,y,w,h,size,center=false){
- const font=px=>'bold '+px+'px Thonburi, "Leelawadee UI", "Noto Sans Thai", sans-serif';
+ const font=px=>'bold '+px+'px Arial, sans-serif';
  let lines=[];
  do{
   pen.font=font(size);lines=[];
@@ -731,7 +736,7 @@ function render(canvas,media,id,face,mouth,mode='portrait',name=characters[id].n
   memo=key;textLayer.width=w*2;textLayer.height=h*2;
   typeset(name,(offset+80)*2,307,198,52,30,true);
   if(offset){typeset(characters[id].role,75,32,300,44,24);typeset(text,43,99,415,212,28)}
-  // The lettering uses a half-size pixel grid to retain Thai tone marks.
+  // The lettering uses a half-size pixel grid for crisp text.
   const pixels=pen.getImageData(0,0,w*2,h*2),data=pixels.data;
   for(let i=3;i<data.length;i+=4)data[i]=data[i]>=109?255:0;
   pen.putImageData(pixels,0,0);
@@ -764,10 +769,10 @@ const support=window.MediaRecorder&&canvas.captureStream;
 const msg=s=>el('hint').textContent=s;
 function update(){
  el('play').innerHTML='<svg viewBox="0 0 16 16"><path d="'+(playing?'M2 1h4v14H2zM10 1h4v14h-4z':'M3 1h2v2h3v2h3v2h3v2h-3v2H8v2H5v2H3z')+'"/></svg>';
- el('play').setAttribute('aria-label',playing?'พักการเล่น':'เล่น');
+ el('play').setAttribute('aria-label',playing?'Pause':'Play');
  el('loop').setAttribute('aria-pressed',String(repeat));
  el('record').disabled=!buffer||!support||loading;
- el('record').querySelector('span').textContent=record?'หยุดและบันทึก':'บันทึกวิดีโอพร้อมเสียง';
+ el('record').querySelector('span').textContent=record?'Stop and save':'Record video with audio';
  el('remove').hidden=!buffer;
  for(const x of document.querySelectorAll('button:not(#record),input,textarea'))x.disabled=!!record||loading;
  for(const b of document.querySelectorAll('[data-bg],[data-mood],#cast button'))b.setAttribute('aria-pressed',String(b.classList.contains('on')));
@@ -790,8 +795,8 @@ function choose(i){
  el("groups").hidden=category!=="civilian";
  if(category==="civilian")recent[group]=i;
  el("cast").classList.toggle("nine",category==="marshal"||category==="player");
- el("nameLabel").textContent=category==="player"?"ชื่อผู้เล่น":"ชื่อในกรอบ";
- el("castLabel").textContent=category==="player"?"เลือกตัวผู้เล่น":"เลือกตัวละคร";
+ el("nameLabel").textContent=category==="player"?"Player name":"Display name";
+ el("castLabel").textContent=category==="player"?"Choose player":"Characters";
  for(const b of el("categories").children)b.setAttribute("aria-pressed",b.dataset.category===category);
  [...el("groups").children].forEach((button,k)=>button.setAttribute("aria-pressed",k===group));
  id=i;
@@ -829,7 +834,7 @@ function play(from=position){
  silence();if(from>=duration())from=0;
  position=from;playing=true;
  if(buffer){
-  audio.resume().catch(()=>msg('กดเล่นอีกครั้งเพื่อเปิดเสียง'));
+  audio.resume().catch(()=>msg('Press Play again to enable sound.'));
   source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
   if(record)source.connect(record.destination);
   baseline=clock();source.onended=finished;source.start(0,from);
@@ -850,7 +855,7 @@ function tick(){
 }
 async function useFile(file){
  if(!file||record||loading)return;
- const wasPlaying=playing;pause();loading=true;update();msg('กำลังวิเคราะห์เสียงในเครื่อง…');
+ const wasPlaying=playing;pause();loading=true;update();msg('Analyzing audio locally…');
  try{
   if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
   await audio.resume();
@@ -858,17 +863,17 @@ async function useFile(file){
   if(!decoded.length)throw Error();
   const cues=analyze(decoded);
   buffer=decoded;cue=cues;position=0;repeat=false;
-  el('filename').textContent=file.name;el('format').textContent=fmt(decoded.duration)+' · เลือกไฟล์ใหม่';
-  msg(support?'กดบันทึกเพื่อเล่นและเก็บคลิปตั้งแต่ต้น':'เบราว์เซอร์นี้แสดงตัวอย่างได้ แต่บันทึกวิดีโอไม่ได้');
+  el('filename').textContent=file.name;el('format').textContent=fmt(decoded.duration)+' · Choose another file';
+  msg(support?'Press Record to capture the clip from the start.':'This browser supports previews only. Recording is unavailable.');
   play();
  }catch(e){
-  msg('เปิดไฟล์ไม่ได้ ลองใช้ไฟล์เสียง MP3 หรือ WAV');if(wasPlaying)play();
+  msg('Could not open the file. Try an MP3 or WAV.');if(wasPlaying)play();
  }finally{loading=false;el('file').value='';update()}
 }
 function resetAudio(){
  pause();buffer=cue=null;position=0;repeat=true;
- el('filename').textContent='เลือกหรือลากไฟล์เสียงมาวาง';el('format').textContent='MP3 · WAV · M4A';
- msg('ตัวอย่างไม่มีเสียง • ใส่เสียง AI เพื่อขยับปากตามเสียง');play();
+ el('filename').textContent='Choose or drop an audio file';el('format').textContent='MP3 · WAV · M4A';
+ msg('Silent preview. Add a voice clip to sync lip movement.');play();
 }
 function finishVideo(){
  const run=record;
@@ -895,15 +900,15 @@ function video(){
   r.onerror=()=>{failed=true;finishVideo()};
   r.onstop=()=>{
    stream.getTracks().forEach(t=>t.stop());record=null;
-   if(failed||!parts.length){msg('บันทึกไม่ได้ ลองเปิดใน Chrome');update();return}
+   if(failed||!parts.length){msg('Recording failed. Try Chrome.');update();return}
    const a=document.createElement('a');a.download=characters[id].id+'-'+mode+(mime.startsWith('video/mp4')?'.mp4':'.webm');
    a.href=URL.createObjectURL(new Blob(parts,{type:r.mimeType||mime}));a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),60000);msg('บันทึกคลิปพร้อมเสียงแล้ว');update();
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000);msg('Video saved with audio.');update();
   };
   r.start(500);play(0);
-  msg('กำลังบันทึก · เปิดหน้านี้ค้างไว้จนเสียงจบ');
+  msg('Recording. Keep this page open until the audio ends.');
  }catch{
-  if(stream)stream.getTracks().forEach(t=>t.stop());record=null;update();msg('บันทึกไม่ได้ ลองเปิดใน Chrome');
+  if(stream)stream.getTracks().forEach(t=>t.stop());record=null;update();msg('Recording failed. Try Chrome.');
  }
 }
 function boot(){
@@ -921,7 +926,7 @@ function boot(){
    buttons.forEach(x=>x.classList.toggle('on',x===b));
    if(key==='bg'){
     mode=b.dataset.bg;stage.className='stage '+(mode==='dialogue'?'':'single ')+mode;
-    msg(mode==='clear'?'วิดีโอบางเบราว์เซอร์อาจแสดงพื้นใสเป็นสีดำ':buffer?'กดบันทึกเพื่อเล่นและเก็บคลิปตั้งแต่ต้น':'ตัวอย่างไม่มีเสียง • ใส่เสียง AI เพื่อขยับปากตามเสียง');
+    msg(mode==='clear'?'Some browsers show transparent video backgrounds in black.':buffer?'Press Record to capture the clip from the start.':'Silent preview. Add a voice clip to sync lip movement.');
     fit();
    }else mood=b.dataset.mood;
    update();frame(true);
@@ -943,14 +948,14 @@ function boot(){
  el('still').onclick=()=>{
   const a=document.createElement('a');a.download=characters[id].id+'-'+mode+'.png';
   try{a.href=canvas.toDataURL('image/png');a.click()}
-  catch{msg('เปิดไฟล์ pixel-atlas-town.html แบบรวมไฟล์เพื่อบันทึกภาพ')}
+  catch{msg('Open the standalone pixel-atlas-town.html file to save images.')}
  };
  document.addEventListener('dragover',e=>{e.preventDefault();el('pick').classList.add('drag')});
  document.addEventListener('dragleave',e=>{el('pick').classList.remove('drag')});
  document.addEventListener('drop',e=>{e.preventDefault();el('pick').classList.remove('drag');useFile(e.dataTransfer.files[0])});
  new ResizeObserver(fit).observe(stage);fit();choose(byCategory.player);resetAudio();tick();
 }
-preload(asset).then(result=>{media=result;boot()}).catch(()=>msg('เปิดภาพไม่สำเร็จ ลองแตก ZIP ก่อนเปิด index.html'));
+preload(asset).then(result=>{media=result;boot()}).catch(()=>msg('Images failed to load. Extract the ZIP before opening index.html.'));
 
 </script>
 </body>

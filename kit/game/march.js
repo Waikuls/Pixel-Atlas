@@ -4,7 +4,7 @@ const soldiers=new Image(),still=matchMedia('(prefers-reduced-motion: reduce)');
 soldiers.src='assets/soldiers.png';
 const captureTime=(r,sea=false)=>100000/attackPower(sea)*(3+2.5*Math.log2(1+r.km/5000));
 const voyageTime=()=>1000*(skill.voyage||5);
-const timeLabel=r=>((front.has(r.id)?captureTime(r):captureTime(r,true)+voyageTime())/1000).toFixed(1)+' วิ';
+const timeLabel=r=>((front.has(r.id)?captureTime(r):captureTime(r,true)+voyageTime())/1000).toFixed(1)+' s';
 let marchFrame;
 function follow({from,to,route,start,sailingTime}){
  if(route){
@@ -20,12 +20,12 @@ function dispatch(to){
  const sea=!front.has(to.id);
  const from=sea?portOfDeparture():to.adj.filter(id=>owned.has(id)).map(id=>regions[id]).sort((a,b)=>distance(a,to)-distance(b,to))[0];
  const route=sea?seaRoute(from.port,to.port):null;
- if(sea&&!route){notice('ไม่พบเส้นทางเดินเรือ');return false}
+ if(sea&&!route){notice('No sea route found.');return false}
  const card=document.createElement('button');
  card.innerHTML='<img alt=""><strong></strong><small></small><span></span><i></i>';
  card.firstChild.src=sea?iconBank.vessel:iconBank.trooper;
  card.querySelector('strong').textContent=to.n;
- card.title='ดูเส้นทางจาก'+from.n+' ไป'+to.n;
+ card.title='View route from '+from.n+'  to '+to.n;
  const sailingTime=sea?voyageTime():0;
  const back=(tech.equipped?40:0)+(skill.back||0);
  const m={from,to,card,route,sailingTime,back,start:performance.now(),duration:captureTime(to,sea)+sailingTime};
@@ -64,9 +64,9 @@ function tickMarch(now){
   const sailing=m.route&&elapsed<sailingTime;
   const landProgress=m.route?(elapsed-sailingTime)/(duration-sailingTime):progress;
   const walking=landProgress<.55;
-  const countdown=Math.ceil((duration-elapsed)/1000)+' วิ';
+  const countdown=Math.ceil((duration-elapsed)/1000)+' s';
   if(card.children[2].textContent!==countdown)card.children[2].textContent=countdown;
-  const status=(sailing?'เดินเรือ':walking?'เดินทัพ':'กำลังยึด')+' · '+captureCost+' นาย';
+  const status=(sailing?'Sailing':walking?'Marching':'Capturing')+' · '+captureCost+' troops';
   if(card.children[3].textContent!==status)card.children[3].textContent=status;
   card.lastChild.style.transform='scaleX('+progress+')';
   if(sailing){sail(m,elapsed);continue}

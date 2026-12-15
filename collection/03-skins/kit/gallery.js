@@ -50,7 +50,7 @@ globalThis.startGallery=function(){
   options.forEach(({b,pic,label},i)=>{
    const s=list[i*6+selected.rank];
    label.textContent=s.name;
-   b.title=s.name+' · '+s.title+(s===selected?' · ฉากเดิม':'');
+   b.title=s.name+' · '+s.title+(s===selected?' · Original background':'');
    b.setAttribute('aria-label',b.title);
    b.setAttribute('aria-pressed',s.index===current);
    b.onclick=()=>applyScene(s.index);
@@ -74,7 +74,7 @@ globalThis.startGallery=function(){
   $('pair').hidden=!comparing;
   stage.classList.toggle('comparing',comparing);
   $('compare').setAttribute('aria-pressed',comparing);
-  $('compare').querySelector('span').textContent=comparing?'ดูชุดเดียว':'เทียบชุดเดิม';
+  $('compare').querySelector('span').textContent=comparing?'Single view':'Compare';
   $('compare').title=$('compare').getAttribute('aria-label');
   $('active').querySelector('b').textContent=selected.rarity;
   paint();
@@ -85,14 +85,14 @@ globalThis.startGallery=function(){
   $('background').hidden=rank<4;
   const alternate=rank>=4&&scene(index)!==index;
   $('background').classList.toggle('changed',alternate);
-  $('background').title=alternate?'ฉากของ'+list[scene(index)].name:'เปลี่ยนฉาก';
+  $('background').title=alternate?'Background by '+list[scene(index)].name:'Background';
   recent[category]=index-rank;
   reveal=t;
   root.style.setProperty('--tint',colors[rank]);
   for(const b of $('categories').children)b.setAttribute('aria-pressed',b.dataset.category===category);
   crown(rank);
   $('tier').textContent=rank?rarity:'Default';
-  $('title').textContent=rank?title:'ชุดดั้งเดิม';
+  $('title').textContent=rank?title:'Original outfit';
   $('identity').textContent=name+'  ·  '+role;
   const base=category==='marshal'?0:54;
   function assign(tile,i,text,tip){
@@ -108,7 +108,7 @@ globalThis.startGallery=function(){
   ranks.forEach((tile,k)=>{
    const i=index-rank+k,s=list[i];
    tile.b.style.setProperty('--tier',colors[k]);
-   assign(tile,i,s.rarity,k?s.rarity+' · '+s.title:'Default · ชุดดั้งเดิม');
+   assign(tile,i,s.rarity,k?s.rarity+' · '+s.title:'Default · Original outfit');
    draw(tile.pic,i,0,Infinity,2);
   });
   syncCompare();
@@ -123,7 +123,7 @@ globalThis.startGallery=function(){
  $('edit').onclick=()=>edit(selected.index);
  function motion(){
   const b=$('motion');
-  b.title=paused?'เล่นภาพเคลื่อนไหว':'พักภาพเคลื่อนไหว';
+  b.title=paused?'Play animation':'Pause animation';
   b.setAttribute('aria-label',b.title);
   b.querySelector('path').setAttribute('d',paused?'M4 2h3v2h3v2h3v2h2v2h-2v2h-3v2H7v2H4z':'M4 3h4v12H4zm6 0h4v12h-4z');
  }
