@@ -327,4 +327,46 @@ td,th{padding:12px;border-bottom:1px solid #415972}td+td,th+th{text-align:right}
 #modal.mode .lineup+p{margin-top:13px}
 @media(max-width:480px){.lineup{--face:14vw;height:100px}.lineup>div:nth-child(3){margin-inline:5px}.lineup>div{margin-inline:2px}#modal .sample{padding:3px 6px;font-size:11px}}
 @media(max-height:500px){.gameTypes{padding-bottom:10px;margin-bottom:9px}.gameTypes button{padding:5px;flex-direction:row}.gameTypes .ico{height:29px;width:29px}.stages{margin:8px 0}.stage{flex-direction:row;padding:8px}.lineup{--face:52px;height:75px}#modal.mode p{margin:10px 0}.mode .gold{padding-block:6px;font-size:15px}}
-.dressing .skillPreview{margin:6px 0 12px;color:#9ef0cd;font-size:14px}
+#modal .dressing .skillPreview{margin:6px 0 12px;color:#9ef0cd;font-size:14px}
+
+/* Roster and draw tabs */
+.person.locked:not(.selected) canvas{filter:grayscale(.85) brightness(.69)}
+.person .lock{top:12px;right:6px;bottom:auto}
+.person .free{position:absolute;top:4px;left:4px;padding:2px 5px;background:#103835;color:#84ffcf;border:1px solid #469784;border-radius:4px;font-size:11px;line-height:1.2}
+.charStatus,.drawcopy b{font-size:14px;color:var(--mint)}
+.draw .tabs{margin:10px auto;max-width:455px}
+.draw .tabs button{padding:5px}
+.draw .tabs img{width:27px;height:27px}
+.draw .banner{height:clamp(194px,33vh,355px)}
+.banner.characters{background:radial-gradient(ellipse at 50% 77%,#aefbe1,#358e94 23%,#1b4867 53%,#111e37 80%);border-color:#468b94}
+.features canvas:only-child{transform:none;width:32%;max-height:90%}
+.features canvas:nth-child(2):last-child{width:25%;max-height:75%}
+.drawcopy{margin:11px 0 16px}
+.results .gold .ico{width:21px;height:21px}
+@media(max-width:660px){
+ .heroCard canvas{height:clamp(130px,22vh,210px)}
+ #modal .dressing .skillPreview{margin:3px 0;font-size:12px}
+ .person .free{font-size:9px;padding:1px 3px;left:1px;top:2px}
+ .person .lock{top:8px;right:3px}
+ .draw .banner{height:min(60vw,265px)}
+ .draw .tabs button{gap:4px;font-size:13px}
+ .draw .tabs img{width:22px;height:22px}
+ .charStatus,.drawcopy b,.bar .collectionCount{font-size:12px}
+ .results .row button{padding-inline:8px;gap:4px;font-size:13px}
+}
+@media(max-height:540px){
+ .draw .banner{height:125px}
+ .draw .tabs{margin:4px auto}
+ .drawcopy{margin:4px 0 8px}
+}
+
+.charLevel{padding:2px 5px;background:#10263a;color:var(--mint);font:700 12px/1.2 var(--mono);border:1px solid #427e82;border-radius:4px}
+.plaque .charLevel{position:absolute;right:0;bottom:calc(100% - 3px);box-shadow:0 0 0 2px var(--ink)}
+.person .charLevel{position:absolute;bottom:29px;left:3px;font-size:11px}
+.prize.levelUp small{color:var(--gold);background:#172236;padding:3px 6px;border-radius:4px;line-height:1.3}
+.prize.levelUp small:before{content:'▲ ';color:var(--mint)}
+@media(max-width:660px){
+ .person .charLevel{bottom:26px;left:1px;font-size:10px;padding:1px 3px}
+ .plaque .charLevel{font-size:10px;padding:1px 4px}
+ .multi .prize.levelUp small{padding:2px 3px}
+}

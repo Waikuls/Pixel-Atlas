@@ -16,7 +16,7 @@
   <div class="brand" aria-label="Pixel Atlas"><svg id="globe" viewBox="0 0 20 20"></svg><svg id="wordmark" viewBox="0 0 66 7"></svg></div>
   <div class="resources">
    <button class="wallet" data-act="store" aria-label="Coins and ticket exchange"><i data-art="coin"></i><b id="money"></b><i data-g="plus"></i></button>
-   <button class="wallet" data-act="store" aria-label="Skin tickets"><i data-art="ticket"></i><b id="tickets"></b><i data-g="plus"></i></button>
+   <button class="wallet" data-act="store" aria-label="Draw tickets"><i data-art="ticket"></i><b id="tickets"></b><i data-g="plus"></i></button>
    <button class="sq" id="fullscreen" aria-label="Full screen" data-act="full"><i data-g="full"></i></button>
    <button class="sq" aria-label="Settings" data-act="settings"><i data-g="settings"></i></button>
   </div>
@@ -25,11 +25,11 @@
   <canvas id="vista" aria-hidden="true"></canvas>
   <button class="actor left" id="chief" data-act="wardrobe:player">
    <canvas id="pm" width="112" height="128"></canvas>
-   <span class="plaque"><small>PM</small><b id="pmName"></b><i data-g="swap"></i></span>
+   <span class="plaque"><small>PM</small><b id="pmName"></b><span class="charLevel" id="pmLevel"></span><i data-g="swap"></i></span>
   </button>
   <button class="actor right" id="commander" data-act="wardrobe:marshal">
    <canvas id="general" width="112" height="128"></canvas>
-   <span class="plaque"><small>Marshal</small><b id="marshalName"></b><i data-g="swap"></i></span>
+   <span class="plaque"><small>Marshal</small><b id="marshalName"></b><span class="charLevel" id="marshalLevel"></span><i data-g="swap"></i></span>
   </button>
   <button id="speech" data-act="talk" aria-label="Next line">
    <b id="speaker"></b><span id="line"></span><i data-g="down"></i>
@@ -38,7 +38,7 @@
  <footer>
   <nav>
    <button data-act="wardrobe"><i data-art="team"></i>Characters</button>
-   <button data-act="draw"><i data-art="chest"></i>Skin Draw</button>
+   <button data-act="draw" aria-haspopup="dialog"><i data-art="chest"></i>Draw</button>
    <button data-act="market" aria-haspopup="dialog"><i data-art="market"></i>Market</button>
    <button data-act="quests"><i data-art="task"></i>Missions<em id="badge" hidden></em></button>
    <button data-act="stats"><i data-art="trophy"></i>Stats</button>
