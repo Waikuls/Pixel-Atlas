@@ -105,15 +105,17 @@ function openDiplomacy(p){
 el('players').onclick=()=>openDiplomacy();
 function countryIntel(r){
  const mine=owned.has(r.id),country=countries.get(r.cc);
- const player=!mine&&rivals.find(p=>p.region.cc===r.cc);
  const remaining=country.items.filter(v=>!owned.has(v.id));
  const pending=remaining.filter(v=>missions.has(v.id)).length;
  const allied=remaining.some(v=>rivalAt(v)?.ally);
  const targets=remaining.length-pending-(allied?1:0)-(capital?0:1);
- const population=mine?formatCount(civilians):'≈'+formatCount(provincePopulation*remaining.length+(player?capitalPopulation-provincePopulation:0));
+ const cost=mine?'Owned':!capital?'Free start':missions.has(r.id)?'Sent':rivalAt(r)?.ally?'Allied':captureCost;
+ if(fallout.has(r.id))return {label:'Unclaimed',population:'0',power:'0',cost,targets,pending,allied};
+ const player=!mine&&rivals.find(p=>p.region.cc===r.cc);
+ const populated=remaining.filter(v=>!fallout.has(v.id)).length;
+ const population=mine?formatCount(civilians):'≈'+formatCount(provincePopulation*populated+(player?capitalPopulation-provincePopulation:0));
  const power=formatCount(mine?troops:player?.power||0);
  const label=mine?'Your nation':player?.name||'Unclaimed';
- const cost=mine?'Owned':!capital?'Free start':missions.has(r.id)?'Sent':rivalAt(r)?.ally?'Allied':captureCost;
  return {label,population,power,cost,targets,pending,allied};
 }
 function showIntel(r){

@@ -98,6 +98,7 @@ function paint(){
   mark(selected,null,valid?'#fff4bb':'#ecf8ff',w);
  }
  ctx.restore();
+ drawFields(ctx);
  // Prioritise the capital, current selection and frontier over neutral labels.
  const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id)||fallout.has(r.id);
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;

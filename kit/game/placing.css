@@ -43,7 +43,8 @@
 #economy b{font:700 16px var(--mono)}
 #economy #treasury{color:var(--gold)}
 #economy small,#trainees{color:var(--mint);font-size:12px}
-#trainees{grid-column:1/-1;border-top:1px solid #39566f;padding-top:4px}
+#trainees,#strikeClock{grid-column:1/-1;border-top:1px solid #39566f;padding-top:4px}
+#strikeClock{font-variant-numeric:tabular-nums;color:var(--gold)}
 #trainControls{display:grid;gap:6px;grid-column:1/-1;order:-1}
 #trainControls label{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:4px;color:var(--muted)}
 #batch{width:78px;background:#172f47;border:1px solid #456988;padding:6px 8px;border-radius:4px;color:#fff;font-size:16px}
@@ -58,6 +59,9 @@
 @media(max-width:365px){#economy{gap:3px 6px}#operations button{width:140px}}
 .designs{display:flex;flex-direction:column;gap:10px;min-width:0}
 #catalog{flex:1}
+#catalog button[data-type=sam]{grid-column:1/-1;flex-direction:row;padding:4px 10px;gap:12px}
+#catalog [data-type=sam] img{width:54px}
+#construction #siteStatus{font-variant-numeric:tabular-nums;white-space:pre-line}
 #marshalCard{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;border:1px solid #557b88;background:#0b2033;border-radius:6px;padding:8px 10px}
 #marshalCard strong{color:var(--gold)}
 #marshalCard #commanderSkill{font-size:13px}
@@ -66,6 +70,8 @@
 #commander{width:100%;display:block}
 #construction .workTop{position:sticky;top:0;z-index:1}
 @media(max-width:640px){
+ #catalog img,#catalog [data-type=sam] img{width:min(62%,7dvh,60px)}
+ #catalog button[data-type=sam]{padding-block:1px}
  #marshalCard{grid-template-columns:44px 1fr 78px;gap:6px;padding:6px;font-size:12px}
  .marshalFace{width:44px;height:48px}
  #marshalCard #commanderSkill{font-size:11px}

@@ -18,6 +18,7 @@ art('treaty',(r,p,s)=>{
 });
 const newsTypes={
  Nuclear:[structures.nuclear[3],'#baf686'],
+ Defense:[structures.sam[3],'#76ebff'],
  Settlement:[structures.house[3],'#ffd37d'],Territory:[iconBank.flag,'#97d7ff'],Military:[iconBank.trooper,'#c2b6ff'],
  War:[iconBank.alarm,'#ff9e91'],Protest:[iconBank.alarm,'#ffb17a'],Allies:[iconBank.treaty,'#77ebc1'],
  Trade:[iconBank.coins,'#ffdc87'],Economy:[structures.factory[3],'#92e9cc']

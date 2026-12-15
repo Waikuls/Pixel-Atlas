@@ -12,7 +12,7 @@ for(const r of all){
  r.keys=[r.n,r.en||'',r.iso||'',...r.merged,...(r.aliases||[])].map(normalize);
 }
 rollDeposits();
-const canTake=r=>!!r&&(!capital||!owned.has(r.id)&&!missions.has(r.id)&&!rivalAt(r)?.ally&&(front.has(r.id)||!seaBlock(r)));
+const canTake=r=>!!r&&r!==flight?.to&&(!capital||!owned.has(r.id)&&!missions.has(r.id)&&!rivalAt(r)?.ally&&(front.has(r.id)||!seaBlock(r)));
 const available=()=>[...front].map(id=>regions[id]).filter(canTake);
 function text(id,s){el(id).textContent=s}
 function notice(s){
@@ -87,6 +87,7 @@ function update(){
  if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
  if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
  if(r&&fallout.has(r.id))detail='Unclaimed · Capture to restore. '+detail;
+ if(r&&flight?.to===r)detail='Strike in progress · '+r.n;
  text('detail',detail);
  el('cancel').hidden=!r;
  el('near').hidden=!near.length;
@@ -133,7 +134,7 @@ function claim(r){
 function report(exit){
  const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
  if(parent!==window)parent.postMessage({type:'lobby-result',exit,round},'*');
- fallout.clear();cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();el('countryPanel').close();resetResearch();clearEconomy();skill={};
+ clearStrikes();cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();el('countryPanel').close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
  if(!exit){
@@ -215,12 +216,13 @@ el('help').onclick=()=>{
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
   '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
-  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Upgrade price is the base price × current level. Moving is free.',
+  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Check the price before confirming. Moving is free.',
   '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
   '5. Training costs 2 per civilian. Keep 100 civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
   '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
   '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '8. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
+  '9. Blue SAM circles protect territory. A dashed ring shows cooldown time. Upgrade SAMs and nuclear plants to level 5 for shorter cooldowns.',
   '', 'Drag to pan. Scroll or pinch to zoom.',
   '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Small neighboring provinces under 10,000 km² are grouped within each country. Search by any included province name.'
  ].join('\n'));

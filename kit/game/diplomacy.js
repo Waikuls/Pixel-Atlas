@@ -93,7 +93,7 @@ const diplomacy=(()=>{
   give.add(new Option(name,key));receive.add(new Option(name,key));
  }
  const active=p=>!!capital&&!!p&&rivals.includes(p);
- const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id);
+ const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id)&&flight?.to!==p.region;
  function status(s){
   const message=get('diplomacyStatus');
   message.textContent=s;

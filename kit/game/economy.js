@@ -70,6 +70,9 @@ function updateEconomy(){
   for(const key of oreKeys)text(key,formatCount(inventory[key])+' (+'+levels[key]+')');
  }
  el('trainees').hidden=!training;
+ const plant=tech.nuclear&&bestPlant(),left=plant&&remainingCD(plant);
+ el('strikeClock').hidden=!left;
+ if(left)text('strikeClock','Nuclear CD · '+left+'s');
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
 let reliefSeconds=0;
@@ -98,7 +101,7 @@ function settleIncome(){
   if(el('nationalStats').closest('dialog[open]'))showStrike(regions[el('nationalStats').dataset.region]);
   accrueResearch(now);
   if(workshop.open)showPrice();
-  if(isPlacing())render();
+  if(isPlacing()||fieldsCharging)render();
  }
  if(training&&now>=training.end){
   troops+=training.count;

@@ -341,7 +341,8 @@ dialog::backdrop{overflow:hidden}
 #economy b{font:700 16px var(--mono)}
 #economy #treasury{color:var(--gold)}
 #economy small,#trainees{color:var(--mint);font-size:12px}
-#trainees{grid-column:1/-1;border-top:1px solid #39566f;padding-top:4px}
+#trainees,#strikeClock{grid-column:1/-1;border-top:1px solid #39566f;padding-top:4px}
+#strikeClock{font-variant-numeric:tabular-nums;color:var(--gold)}
 #trainControls{display:grid;gap:6px;grid-column:1/-1;order:-1}
 #trainControls label{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:4px;color:var(--muted)}
 #batch{width:78px;background:#172f47;border:1px solid #456988;padding:6px 8px;border-radius:4px;color:#fff;font-size:16px}
@@ -356,6 +357,9 @@ dialog::backdrop{overflow:hidden}
 @media(max-width:365px){#economy{gap:3px 6px}#operations button{width:140px}}
 .designs{display:flex;flex-direction:column;gap:10px;min-width:0}
 #catalog{flex:1}
+#catalog button[data-type=sam]{grid-column:1/-1;flex-direction:row;padding:4px 10px;gap:12px}
+#catalog [data-type=sam] img{width:54px}
+#construction #siteStatus{font-variant-numeric:tabular-nums;white-space:pre-line}
 #marshalCard{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;border:1px solid #557b88;background:#0b2033;border-radius:6px;padding:8px 10px}
 #marshalCard strong{color:var(--gold)}
 #marshalCard #commanderSkill{font-size:13px}
@@ -364,6 +368,8 @@ dialog::backdrop{overflow:hidden}
 #commander{width:100%;display:block}
 #construction .workTop{position:sticky;top:0;z-index:1}
 @media(max-width:640px){
+ #catalog img,#catalog [data-type=sam] img{width:min(62%,7dvh,60px)}
+ #catalog button[data-type=sam]{padding-block:1px}
  #marshalCard{grid-template-columns:44px 1fr 78px;gap:6px;padding:6px;font-size:12px}
  .marshalFace{width:44px;height:48px}
  #marshalCard #commanderSkill{font-size:11px}
@@ -600,6 +606,7 @@ dialog::backdrop{overflow:hidden}
    <div><span>Treasury <small id="income"></small></span><b id="treasury"></b></div>
    <button id="openEconomy" aria-haspopup="dialog" title="Economy & minerals"><span id="approval"></span><progress id="approvalBar" aria-label="Approval" max="100"></progress>›</button>
    <span id="trainees" hidden></span>
+   <span id="strikeClock" hidden></span>
   </div>
   <div class="hud" id="tip" hidden></div>
   <div class="hud" id="toast" role="status" hidden></div>
@@ -1154,6 +1161,7 @@ function paint(){
   mark(selected,null,valid?'#fff4bb':'#ecf8ff',w);
  }
  ctx.restore();
+ drawFields(ctx);
  // Prioritise the capital, current selection and frontier over neutral labels.
  const inPlay=r=>r===selected||owned.has(r.id)||front.has(r.id)||fallout.has(r.id);
  const order=r=>r===selected?4:r===capital?3:owned.has(r.id)?2:front.has(r.id)?1:0;
@@ -1247,22 +1255,24 @@ const structures={
  factory:['Factory','Industry','Earns 15/s per level. Each new factory costs 750 more.','data:image/png;base64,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'],
  mine:['Mine','Resources','Produces 1 local mineral every 5s per level.','data:image/png;base64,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'],
  lab:['Research Lab','Science','One lab earns 1 research point per minute. Four labs earn 2 per minute.','data:image/png;base64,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'],
- nuclear:['Nuclear Plant','Energy','Research at a lab, then produce a unit. Open province Details or Diplomacy to spend 6,000 and reset a province.','data:image/png;base64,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'],
+ nuclear:['Nuclear Plant','Energy','Research and produce a unit. Each strike costs 6,000. The highest plant level sets the national cooldown.','data:image/png;base64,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'],
  shipyard:['Shipyard','Transport','Build ships to move troops between coastal provinces.','data:image/png;base64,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'],
- airport:['Airport','Transport','Export resources to other countries through Diplomacy.','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA4CAYAAABNGP5yAAAG8ElEQVR4Ae3BX2gb9wHA8e/Zhx46N91gZJwfRiEQZvcyP8goBHIoJ+8l7FhBFJU8BOIRSKCD+CEPazokJLokD36woKMWBBTiQKgbbnTTyEPqk4UCwUoMu/kWg0FQ+nDH2uIyJ91T0pt/xceuN8mS/Ce1ST4fXnrpxSaxRY+NX/lseLXyqcQ+1ccLro8tOvzZt/yr/BcOf/Yt+1kfL7g+doGipnxFTfnsA3284CS6pKgpnx55jiWxx0l0oKgpnw31aoVeaLqB4DmWxB4l0Yaipnw21KsVtkPTDQTPsST2GIkWFDXls861TbaruRojoOkGgudYEnuEzCYGR9LUqxW2S9MN9iqJNhQ15bMDDpw4jbA2P0PAcyyJPUKmg+mlO4SdP3KS6aU7RJ0/cpLppTuEnT9ykijPsST2EJkObi48JurmwmNaubnwmP1GZp9Q1JTPupXX+xAGPrmN8OTNtxBerXwqsQV9tOE5lsQeU69W2GkyHdw7myHq3tkMrdw7myFqbX6GgOdYEnuMTJeUeJat8BYL7KTDn32L51gS/T9mJ/SxCc+xJHaI51gSe5BEFxQ15bMH1KsVNN2gFc+xJLZAogeKmvLpUb1aYbdpukHAcyyJHkj0QFFT/srrfbTz8ZevEXjvm69ppV6tsFs03SDgOZZEFyR6oKgpf+X1Ptr5+MvXCLz3zdco8Sxhv/nlvymVi9SrFXaTphu04zmWRIjMLvnjj37CB3xfbiKJoOkGQr1aYTcp8Sxh3mKBKJkeDXxyG6G5GiPq8xt3CfPKBYRz4xcQ8lM1chNJhFK5iKYbuLbJdjRXY4RpuoGgxLN0Q+Y5y0/VyE0kyU0kyU/VGBxJ49om26HpBmFKPEuUt1jAcyyJCJkfQH6qhpCbSCIMjqTZqnPjFzhw4jTC2vwMSjxLWO76MfJn7tOOzHNQKhc5N36BqPxUjdxEEqFULiJML90h7I2vnvHPn/YT9sZXz/h1/iPW5mcIrM3PoMSzhOWuHyN/5j6bkenRkzffQvgZ/+/nX75Gr/JTNXITSYRSucj5Iyc5fm2WwJVDr3Bz4TFhVw69Qtja/AxKPEtY7vox8mfu00kfu+z4tVmEUrlIO/mpGrmJJK5tItw7m6FbpXKRqNz1Y+TP3CfgLRbwHEuiBZk9Ij9VQ3Btk/xUjdLZDN+pVuhEiWcJ5K4fI3/mPt2S6dHAJ7cRmqsxoj6/cZfvKRf5x82/0ov8VI3cRBKhVC6i6QYHTpzme3JvE1DiWQK568fIn7lPLyS6pKgpn3WubSI0V2NE3bxxl7BSuciBE6f5W+5tNN1AODd+gV6UykUE1zbppLkaQ8hcbBDmLRbwHEuiBYkOFDXlswNc2+R5aK7GEDIXGwjeYgHPsSTakGhDUVM+G+bMMmPpcc6NXyBQKhcJuLbJdg2OpBFc20QYHEkjuLaJMDiSRnBtk800V2MEMhcbeIsFBM+xJFqQiVDUlM+GObNMY2mFxtIKgVK5SMC1TdoZHEkjuLaJMDiSRnBtE2FwJI3g2iZblXnwlKgrh2IEZicTaDrfUdSUzzrPsSRCZDYoaspnw5xZprG0QmNphbBSuYjg2iaDI2l+ceHPBNbmZ3Btk+0aHEkTOH5tlsyDpwjHr80iZB48JdD80CEqA8xOJhA03SBKUVM+6zzHklgnsUFRU/6cWaaxtELUu7krCK5tEhgcSRPl2iabyTx4yr2zGaLq1Qphmm6gxLN0MjuZoBVNNwgbGh4l8MH77zCWHsdzLIl1MhE3PrpL2PKjhwiubRLm2iaBzIOnCJkHT9lM80MHwbVNmqsxWtF0A2F2MkEnmm6wmaHhUTqR6VJzNYbwbvM/RDU/dOhkdjKBtligG/VqBUHTDXoxNDxKr2Q2sfzoIUK9WiFzsUErs5MJmEzQLdc2aa7GaEXTDQRNN2hnaHiUnSSziaHhUZYfPUTTDYR6tcJmNN1gu4aGR9lNv/vDnwiT6WBoeBRh+dFDNN1gO1zbpLkaoxVNNxgaHuV5k+nS0PAoW7X86CGb0XSDH4pMSOHqNAcH+vniyTPC5m5dImzs1GXC5m5dImzs1GWilHiW+G//TtTsZALBtU0CY6cuEzZ36xJhY6cuEzZ36xJhY6cu08rBgX6EZf5HYoOipvxk4ihhXzx5xnYtP3qIoMSztOItFhCGhkfZLQcH+gmrNRbwHEtinUxIrbGAkEwcRTg40I/wxZNnbJe3WKCdoeFRdtoH779D4eo0YbXGAlEyLdQaCwjJxFGEgwP9CNnfn2c/KFydpnB1mkCtsUA7EhGKmvKJSCaOsh/VGgtEeY4lESLRhqKmfCKSiaPsB7XGAlGeY0m0INGBoqZ89jHPsSQ2IdElRU357COeY0m81Nl/Ac8haSw0pNVfAAAAAElFTkSuQmCC']
+ airport:['Airport','Transport','Export resources to other countries through Diplomacy.','data:image/png;base64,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'],
+ sam:['SAM','Defense','Automatically blocks one strike entering the blue circle. Each SAM recharges separately.','data:image/png;base64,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']
 };
 const maxCamp=5;
 let commander='shion',commanderName='Shion',skill={};
 let site,kind,designBuilding;
-const prices={house:200,fort:300,camp:500,factory:750,mine:400,lab:600,nuclear:1200,shipyard:650,airport:500};
+const prices={house:200,fort:300,camp:500,factory:750,mine:400,lab:600,nuclear:1200,shipyard:650,airport:500,sam:12000};
 function buildCost(id){
  if(id!=='factory')return prices[id];
  let n=1;
  for(const items of sites.values())for(const b of items)if(b.id===id)n++;
  return prices[id]*n;
 }
-const upgradeCost=b=>Math.round(prices[b.id]*b.level*(policy.upgrade||1));
-const maxLevel=b=>b.id==='camp'&&b.level>=maxCamp;
+const upgradePrices={...prices,nuclear:6000,sam:8000};
+const upgradeCost=b=>Math.round(upgradePrices[b.id]*b.level*(policy.upgrade||1));
+const maxLevel=b=>b.level>=(b.id==='camp'?maxCamp:cooldowns[b.id]?.length??Infinity);
 function upgradeBuilding(b){
  if(maxLevel(b)||treasury<upgradeCost(b))return false;
  treasury-=upgradeCost(b);
@@ -1289,6 +1299,7 @@ function showPrice(){
  text('budget',site?'Treasury '+formatCount(treasury):'');
  el('upgradeSite').hidden=!b||b.id==='camp';
  if(kind==='camp'&&b)updateBatch();
+ if(b&&cooldowns[b.id])text('siteStatus',cooldownStatus(b));
  if(!b)return;
  const button=el(b.id==='camp'?'upgradeCamp':'upgradeSite');
  const cost=upgradeCost(b);
@@ -1343,6 +1354,7 @@ document.querySelector('#game footer').insertAdjacentHTML('beforeend',`
 
 function openBuildings(training=false,region,building){
  if(isPlacing())return;
+ if(flight)return notice('Wait for the strike to finish.');
  hideLists();el('tip').hidden=true;
  trainingView=training;
  site=region||(selected&&owned.has(selected.id)?selected:last);
@@ -1377,7 +1389,9 @@ function selectDesign(id){
  if(id==='house')text('purpose','Adds '+houseGrowth()+' civilians and '+houseApproval()+' approval points per level.');
  if(id==='factory')text('purpose','Earns '+factoryIncome({factory:1})+'/s per level. Each new factory costs 750 more.');
  if(id==='lab'&&policy.research)text('purpose','One lab earns 1.2 RP per minute. Four labs earn 2.4 per minute.');
- text('siteStatus',!site?'Plant your flag to start building.':id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
+ if(!site)text('siteStatus','Plant your flag to start building.');
+ else if(cooldowns[id])text('siteStatus',cooldownStatus(existing||{id,level:1}));
+ else text('siteStatus',id==='camp'?'Troops '+troops.toLocaleString('en-US')+' / '+formatCount(troopLimit())+' troops':'Place over the same building type to upgrade.');
  text('construct',site?'Place '+name+' · '+formatCount(buildCost(id)):'Choose province');
  el('placeMove').hidden=!existing;
  text('placeMove',inspected===existing?'Move this building':'Move last building');
@@ -1449,7 +1463,7 @@ function planBuilding(x,y){
  const {id,moving}=placement;
  const target=lotAt(point,lotSize/2);
  if(!moving&&target?.building.id===id&&owned.has(target.region.id)){
-  if(maxLevel(target.building))return {error:'Barracks at maximum level.'};
+  if(maxLevel(target.building))return {error:structures[id][0]+' at maximum level.'};
   const cost=upgradeCost(target.building);
   if(treasury<cost)return {error:'Price '+formatCount(cost)+' · Need '+formatCount(cost-treasury)};
   return {region:target.region,point:target.building,upgrade:target.building};
@@ -1655,6 +1669,9 @@ function updateEconomy(){
   for(const key of oreKeys)text(key,formatCount(inventory[key])+' (+'+levels[key]+')');
  }
  el('trainees').hidden=!training;
+ const plant=tech.nuclear&&bestPlant(),left=plant&&remainingCD(plant);
+ el('strikeClock').hidden=!left;
+ if(left)text('strikeClock','Nuclear CD · '+left+'s');
  if(training)text('trainees','Train '+training.count+' people · '+Math.ceil((training.end-performance.now())/1000)+' s');
 }
 let reliefSeconds=0;
@@ -1683,7 +1700,7 @@ function settleIncome(){
   if(el('nationalStats').closest('dialog[open]'))showStrike(regions[el('nationalStats').dataset.region]);
   accrueResearch(now);
   if(workshop.open)showPrice();
-  if(isPlacing())render();
+  if(isPlacing()||fieldsCharging)render();
  }
  if(training&&now>=training.end){
   troops+=training.count;
@@ -1847,15 +1864,17 @@ function openDiplomacy(p){
 el('players').onclick=()=>openDiplomacy();
 function countryIntel(r){
  const mine=owned.has(r.id),country=countries.get(r.cc);
- const player=!mine&&rivals.find(p=>p.region.cc===r.cc);
  const remaining=country.items.filter(v=>!owned.has(v.id));
  const pending=remaining.filter(v=>missions.has(v.id)).length;
  const allied=remaining.some(v=>rivalAt(v)?.ally);
  const targets=remaining.length-pending-(allied?1:0)-(capital?0:1);
- const population=mine?formatCount(civilians):'≈'+formatCount(provincePopulation*remaining.length+(player?capitalPopulation-provincePopulation:0));
+ const cost=mine?'Owned':!capital?'Free start':missions.has(r.id)?'Sent':rivalAt(r)?.ally?'Allied':captureCost;
+ if(fallout.has(r.id))return {label:'Unclaimed',population:'0',power:'0',cost,targets,pending,allied};
+ const player=!mine&&rivals.find(p=>p.region.cc===r.cc);
+ const populated=remaining.filter(v=>!fallout.has(v.id)).length;
+ const population=mine?formatCount(civilians):'≈'+formatCount(provincePopulation*populated+(player?capitalPopulation-provincePopulation:0));
  const power=formatCount(mine?troops:player?.power||0);
  const label=mine?'Your nation':player?.name||'Unclaimed';
- const cost=mine?'Owned':!capital?'Free start':missions.has(r.id)?'Sent':rivalAt(r)?.ally?'Allied':captureCost;
  return {label,population,power,cost,targets,pending,allied};
 }
 function showIntel(r){
@@ -2000,7 +2019,7 @@ const diplomacy=(()=>{
   give.add(new Option(name,key));receive.add(new Option(name,key));
  }
  const active=p=>!!capital&&!!p&&rivals.includes(p);
- const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id);
+ const canAlly=p=>canDeclare(p)&&!missions.has(p.region.id)&&flight?.to!==p.region;
  function status(s){
   const message=get('diplomacyStatus');
   message.textContent=s;
@@ -2494,7 +2513,8 @@ function tickMarch(now){
   }
   units.restore();
  }
- if(missions.size)marchFrame=requestAnimationFrame(tickMarch);
+ if(flight||burst)drawStrike(units,now);
+ if(missions.size||flight||burst)marchFrame=requestAnimationFrame(tickMarch);
 }
 
 </script>
@@ -2659,6 +2679,7 @@ art('treaty',(r,p,s)=>{
 });
 const newsTypes={
  Nuclear:[structures.nuclear[3],'#baf686'],
+ Defense:[structures.sam[3],'#76ebff'],
  Settlement:[structures.house[3],'#ffd37d'],Territory:[iconBank.flag,'#97d7ff'],Military:[iconBank.trooper,'#c2b6ff'],
  War:[iconBank.alarm,'#ff9e91'],Protest:[iconBank.alarm,'#ffb17a'],Allies:[iconBank.treaty,'#77ebc1'],
  Trade:[iconBank.coins,'#ffdc87'],Economy:[structures.factory[3],'#92e9cc']
@@ -2693,12 +2714,39 @@ el('closeNews').onclick=()=>el('newsPanel').close();
 <script>
 'use strict';
 const fallout=new Set(),strikePrice=6000;
+const cooldowns={nuclear:[60,50,42,35,30],sam:[75,60,50,40,32]};
+const fieldRadius=level=>Math.min(5,3+.5*(level-1));
+let lastLaunch=-Infinity,fieldsCharging=false,flight,burst;
+function clearStrikes(){
+ fallout.clear();flight=burst=null;lastLaunch=-Infinity;fieldsCharging=false;
+}
+function bestPlant(){
+ let plant;
+ for(const items of sites.values())for(const b of items)
+  if(b.id==='nuclear'&&(!plant||b.level>plant.level))plant=b;
+ return plant;
+}
+function remainingCD(b,now=performance.now()){
+ const used=b.id==='sam'?b.usedAt??-Infinity:lastLaunch;
+ return Math.max(0,Math.ceil(cooldowns[b.id][b.level-1]-(now-used)/1000));
+}
+function cooldownStatus(b){
+ const {id,level}=b,cd=cooldowns[id],next=level<cd.length;
+ const left=remainingCD(id==='sam'?b:bestPlant()||b);
+ const radius=id==='sam'?'Radius '+fieldRadius(level)+(next?' → '+fieldRadius(level+1):'')+' tiles · ':'';
+ return radius+'CD '+cd[level-1]+'s'+(next?' → '+cd[level]+'s':'')+'\n'+
+   (id==='sam'?'SAM':'National')+' · '+(left?'Ready in '+left+'s':'Ready');
+}
 function strikeBlock(r){
- if(!capital||!tech.nuclear||!hasBuilding('nuclear'))return 'Research and build a nuclear plant first';
+ const plant=bestPlant();
+ if(!capital||!tech.nuclear||!plant)return 'Research and build a nuclear plant first';
  if(r===capital)return 'Your capital is protected';
  if(rivalAt(r)?.ally)return 'Allied province protected';
  if(missions.has(r.id))return 'Capture in progress';
  if(fallout.has(r.id))return 'Already cleared · Capture to restore';
+ if(flight)return 'Strike in progress';
+ const left=remainingCD(plant);
+ if(left)return 'Nuclear cooldown · '+left+'s';
  if(!tech.stockpile)return 'Produce a nuclear unit in Research';
  if(treasury<strikePrice)return 'Need '+formatCount(strikePrice-treasury)+' more';
 }
@@ -2713,8 +2761,8 @@ function showStrike(r){
 el('strike').onclick=()=>{
  const r=regions[el('nationalStats').dataset.region];
  if(!r||strikeBlock(r))return;
- text('heading','Reset '+r.n+'?');
- text('explanation','Spend '+formatCount(strikePrice)+' and 1 nuclear unit. This province turns green and loses its owner and buildings. It must be captured again.');
+ text('heading','Strike '+r.n+'?');
+ text('explanation','Spend '+formatCount(strikePrice)+' and 1 nuclear unit. A hit clears ownership and buildings. If a SAM intercepts, the province stays intact. No refund.\nNational cooldown · '+cooldowns.nuclear[bestPlant().level-1]+'s');
  el('yes').previousElementSibling.hidden=false;
  text('yes','Confirm');
  el('yes').onclick=()=>{
@@ -2723,25 +2771,187 @@ el('strike').onclick=()=>{
   settleIncome();
   treasury-=strikePrice;tech.stockpile--;
   el('nationalStats').closest('dialog').close();
-  removeRival(r);
-  if(owned.delete(r.id)){
-   const lost=sites.get(r.id)||[];
-   accrueResearch(performance.now());
-   labCount-=lost.filter(b=>b.id==='lab').length;
-   sites.delete(r.id);garrisons.delete(r.id);
-   if(![...sites.values()].some(items=>items.some(maxLevel)))skill={};
-   civilians=Math.max(100,civilians-provincePopulation-(policy.growth||0)-
-    lost.filter(b=>b.id==='house').reduce((sum,b)=>sum+b.level*houseGrowth(),0));
-   if(last===r)last=capital;
-   front.clear();
-   for(const id of owned)for(const adj of regions[id].adj)if(!owned.has(adj))front.add(adj);
-  }
-  fallout.add(r.id);
-  publish('Nuclear',r.n+' · Control lost. Green provinces must be captured again.');
-  choose(r);
+  lastLaunch=performance.now();
+  startFlight(bestPlant(),r);
  };
  dialog.showModal();
 };
+function clearProvince(r){
+ settleIncome();
+ removeRival(r);
+ if(owned.delete(r.id)){
+  const lost=sites.get(r.id)||[];
+  accrueResearch(performance.now());
+  labCount-=lost.filter(b=>b.id==='lab').length;
+  sites.delete(r.id);garrisons.delete(r.id);
+  if(![...sites.values()].some(items=>items.some(b=>b.id==='camp'&&maxLevel(b))))skill={};
+  civilians=Math.max(100,civilians-provincePopulation-(policy.growth||0)-
+   lost.filter(b=>b.id==='house').reduce((sum,b)=>sum+b.level*houseGrowth(),0));
+  if(last===r)last=capital;
+  front.clear();
+  for(const id of owned)for(const adj of regions[id].adj)if(!owned.has(adj))front.add(adj);
+ }
+ fallout.add(r.id);
+ publish('Nuclear',r.n+' · Control lost. Green provinces must be captured again.');
+ notice(r.n+' is now unclaimed.');
+}
+function startFlight(from,to){
+ const dx=to.x/4-from.x,dy=to.y/4-from.y,d=Math.hypot(dx,dy);
+ const height=Math.max(8,d*.38+Math.abs(dy)*.35);
+ const bend=Math.max(0,4-Math.abs(dx));
+ // The sprite and the shield circles share the same map coordinates at every zoom.
+ const point=t=>{
+  const u=t*t*(3-2*t),arc=4*t*(1-t);
+  return {x:from.x+dx*u+bend*arc,y:from.y+dy*u-height*arc};
+ };
+ const start=lastLaunch+400,duration=3200;
+ const shields=[];
+ for(const items of sites.values())for(const b of items)if(b.id==='sam')shields.push(b);
+ let end=1,sam;
+ const steps=Math.max(120,Math.ceil((d+height*2)*4));
+ let prev=from;
+ for(let i=1;i<=steps&&shields.length;i++){
+  const t=i/steps,pos=point(t);
+  sam=shields.find(b=>!remainingCD(b,start+t*duration)&&distance(pos,b)<=fieldRadius(b.level)&&distance(prev,b)>fieldRadius(b.level));
+  if(sam){end=t;break}
+  prev=pos;
+ }
+ const at=point(end),stop=start+end*duration;
+ flight={to,point,start,duration,end,stop,sam,at};
+ choose(to,false);
+ const zoom=Math.min(cam.vw*.66/(Math.abs(dx)+bend+4),cam.vh*.62/(Math.abs(dy)+height+3));
+ fly(from.x+(dx+bend)/2,from.y+(dy-height)/2,zoom);
+ if(!marchFrame)marchFrame=requestAnimationFrame(tickMarch);
+}
+function finishFlight(){
+ const {to,at,sam,stop}=flight;
+ flight=null;
+ burst={at,blocked:!!sam,start:stop+(sam?400:0)};
+ if(sam){
+  sam.usedAt=stop;
+  publish('Defense','SAM intercepted · '+to.n+' is safe.');
+  notice('Intercepted · '+to.n+' is safe.');
+ }else clearProvince(to);
+ diplomacy.refresh();
+ choose(to,false);
+}
+
+</script>
+<script>
+'use strict';
+const tau=Math.PI*2;
+function circle(c,x,y,r,color,w=0){
+ c.beginPath();c.arc(x,y,r,0,tau);
+ if(w){c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+ else{c.fillStyle=color;c.fill()}
+}
+function drawFields(c){
+ c.save();
+ fieldsCharging=false;
+ const now=performance.now();
+ function field(pos,level,left){
+  const {x,y}=pos,r=fieldRadius(level)*cam.scale;
+  if(x+r<0||y+r<0||x-r>cam.vw||y-r>cam.vh)return;
+  if(left)fieldsCharging=true;
+  const tint=left?'#ffce72':'#8cffff';
+  circle(c,x,y,r,left?'#ffac3914':'#0079cd28');
+  c.setLineDash(left?[6,5]:[]);
+  circle(c,x,y,r,'#10335cc9',4);
+  circle(c,x,y,r,tint,2);
+  c.setLineDash([]);
+  if(r<26)return;
+  for(let i=0;i<4;i++){
+   const a=i*tau/4;
+   circle(c,x+r*Math.cos(a),y+r*Math.sin(a),4,'#122b44');
+   circle(c,x+r*Math.cos(a),y+r*Math.sin(a),2,tint);
+  }
+  if(left){
+   c.fillStyle='#122b44';c.fillRect(x-23,y-r-10,46,20);
+   c.fillStyle=tint;c.textAlign='center';c.font='bold 12px monospace';c.fillText(left+'s',x,y-r+4);
+  }
+ }
+ for(const items of sites.values())for(const b of items)if(b.id==='sam'&&b!==placement?.moving)
+  field(cam.worldToScreen(b.x,b.y),b.level,remainingCD(b,now));
+ if(placement?.id==='sam'){
+  const plan=placePointer&&planBuilding(placePointer.x,placePointer.y);
+  const {moving,origin}=placement;
+  const b=plan?.upgrade||moving;
+  const pos=placePointer||(moving?cam.worldToScreen(moving.x,moving.y):cam.worldToScreen(origin.x/4,origin.y/4));
+  if(!plan?.error)field(pos,plan?.upgrade?b.level+1:b?.level||1,b?remainingCD(b,now):0);
+ }
+ c.restore();
+}
+function drawStrike(c,now){
+ const screen=p=>cam.worldToScreen(p.x,p.y);
+ c.save();
+ c.imageSmoothingEnabled=false;
+ if(flight&&now>=flight.stop+(flight.sam?400:0))finishFlight();
+ if(flight&&now>=flight.start&&!still.matches){
+  const {point,start,stop,end,sam,at,duration}=flight;
+  const t=Math.min(end,(now-start)/duration),pos=screen(point(t));
+  const aim=screen(point(1)),r=19+3*Math.sin(t*24);
+  circle(c,aim.x,aim.y,r,'#782e25',4);circle(c,aim.x,aim.y,r,'#ffe4a0',2);
+  for(let i=40;i>0;i--){
+   const p=screen(point(Math.max(0,t-i*.007))),s=3+Math.floor((40-i)/7)*2;
+   c.globalAlpha=(41-i)/41;
+   c.fillStyle=i>19?'#fff8d8':i>6?'#ff873b':'#ffe479';
+   c.fillRect(Math.round(p.x)-s/2,Math.round(p.y)-s/2,s,s);
+  }
+  c.globalAlpha=1;
+  const prev=screen(point(t-.002));
+  c.save();c.translate(pos.x,pos.y);c.rotate(Math.atan2(pos.y-prev.y,pos.x-prev.x)+Math.PI/2);
+  const pixel=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x*2,y*2,w*2,h*2)};
+  pixel('#ff7334',-2,7,4,6);pixel('#fff6a6',-1,7,2,4);
+  pixel('#17233e',-5,3,10,5);pixel('#17233e',-3,-6,6,13);
+  pixel('#17233e',-2,-8,4,2);pixel('#17233e',-1,-9,2,1);
+  pixel('#e64342',-4,4,8,3);pixel('#e64342',-2,-6,4,4);pixel('#ff7355',-1,-8,2,4);
+  pixel('#fafff8',-2,-2,4,8);pixel('#9ebad7',1,-2,1,8);pixel('#ffb33d',-2,2,4,1);
+  c.restore();
+  if(sam&&now>=stop){
+   const a=screen(sam),b=screen(at),u=(now-stop)/400;
+   const x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u;
+   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(x,y);
+   c.strokeStyle='#0959b5';c.lineWidth=7;c.stroke();
+   c.strokeStyle='#95ffff';c.lineWidth=3;c.stroke();
+   circle(c,x,y,9,'#55f5ff');circle(c,x,y,5,'#ffffff');
+  }
+ }
+ if(burst){
+  const {at,blocked,start}=burst,t=(now-start)/1200;
+  if(t>=1||still.matches)burst=null;
+  else{
+   const {x,y}=screen(at),s=Math.min(1,cam.vh/390);
+   c.translate(x,y);c.scale(s,s);
+   c.globalAlpha=1-t*t;
+   const col=blocked?'#66faff':'#ffc945';
+   circle(c,0,0,12+102*Math.sqrt(t),blocked?'#176cc355':'#ed723745');
+   circle(c,0,0,12+102*Math.sqrt(t),col,5*(1-t));
+   for(let i=0;i<24;i++){
+    const angle=i*2.4,d=(i%4*21+60)*Math.sqrt(t);
+    c.fillStyle=i%2?col:'#fffbd8';
+    c.fillRect(Math.round(Math.sin(angle)*d),Math.round(Math.cos(angle)*d+t*t*45),6,6);
+   }
+   if(!blocked){
+    const rise=1-(1-t)**4;
+    function puff(x,y,r){
+     for(const [dy,k,color] of [[0,1,'#773043'],[-3,.88,'#e8492b'],[-6,.72,'#ff943a'],[-10,.48,'#ffe585']]){
+      const w=Math.round(r*k/4);
+      c.fillStyle=color;
+      for(let j=-w;j<w;j++){
+       const h=Math.round(Math.sqrt(w*w-j*j));
+       c.fillRect(Math.round(x)+j*4,Math.round(y+dy)-h*4,4,h*8);
+      }
+     }
+    }
+    for(let i=-2;i<=2;i++)puff(i*24*rise,0,18+4*rise);
+    for(let i=1;i<=4;i++)puff(0,-20*i*rise,16+t*6);
+    for(const i of [-1,1,0])puff(i*33*rise,(-100+Math.abs(i)*15)*rise,18+rise*(24-Math.abs(i)*11));
+   }
+   if(t<.28)circle(c,0,0,40*(1-t/.28),'#fffde3');
+  }
+ }
+ c.restore();
+}
 
 </script>
 <script>
@@ -2759,7 +2969,7 @@ for(const r of all){
  r.keys=[r.n,r.en||'',r.iso||'',...r.merged,...(r.aliases||[])].map(normalize);
 }
 rollDeposits();
-const canTake=r=>!!r&&(!capital||!owned.has(r.id)&&!missions.has(r.id)&&!rivalAt(r)?.ally&&(front.has(r.id)||!seaBlock(r)));
+const canTake=r=>!!r&&r!==flight?.to&&(!capital||!owned.has(r.id)&&!missions.has(r.id)&&!rivalAt(r)?.ally&&(front.has(r.id)||!seaBlock(r)));
 const available=()=>[...front].map(id=>regions[id]).filter(canTake);
 function text(id,s){el(id).textContent=s}
 function notice(s){
@@ -2834,6 +3044,7 @@ function update(){
  if(troops<cost)detail='Not enough troops. Tap Troops to open the barracks.';
  if(info?.merged.length&&!cost)detail=(info.merged.length>3?'Includes '+info.merged.length+' provinces':'Includes '+info.merged.join(' · '))+'  ·  '+detail;
  if(r&&fallout.has(r.id))detail='Unclaimed · Capture to restore. '+detail;
+ if(r&&flight?.to===r)detail='Strike in progress · '+r.n;
  text('detail',detail);
  el('cancel').hidden=!r;
  el('near').hidden=!near.length;
@@ -2880,7 +3091,7 @@ function claim(r){
 function report(exit){
  const round=capital?{time:Math.floor((performance.now()-started)/1000),peak:100*owned.size/all.length,taken:owned.size,won:owned.size>=goal}:null;
  if(parent!==window)parent.postMessage({type:'lobby-result',exit,round},'*');
- fallout.clear();cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();el('countryPanel').close();resetResearch();clearEconomy();skill={};
+ clearStrikes();cancelPlacement();clearMissions();garrisons.clear();armyPanel.close();el('countryPanel').close();resetResearch();clearEconomy();skill={};
  el('headlines').replaceChildren();el('newsBar').hidden=true;
  diplomacy.reset();rivals.length=0;el('rivalMarks').replaceChildren();
  if(!exit){
@@ -2962,12 +3173,13 @@ el('help').onclick=()=>{
  text('explanation',[
   '1. Tap a province or search by name, then plant your flag.',
   '2. Gold provinces are yours. Tap a mint-green province to send 200 troops. Larger provinces take longer.',
-  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Upgrade price is the base price × current level. Moving is free.',
+  '3. Build in gold territory. Use the menu or place the same type on top to upgrade. Check the price before confirming. Moving is free.',
   '4. Civilians and factories earn money. Below 40% approval, protests stop income. Build houses to restore it.',
   '5. Training costs 2 per civilian. Keep 100 civilians. Level 5 barracks activate the marshal’s skill. Use Army to station or recall troops.',
   '6. One lab earns 1 research point per minute. Mine a province’s mineral or trade for it. Research and build shipyards to produce ships.',
   '7. Tap a flag or player icon to negotiate or declare war. Airports enable exports. Tap World News for past events.',
   '8. Control '+goal+' provinces or 1% of all provinces. You can keep playing.',
+  '9. Blue SAM circles protect territory. A dashed ring shows cooldown time. Upgrade SAMs and nuclear plants to level 5 for shorter cooldowns.',
   '', 'Drag to pan. Scroll or pinch to zoom.',
   '', 'Based on Natural Earth Admin 1 version 5.1.1. Borders follow the pixel grid. Small neighboring provinces under 10,000 km² are grouped within each country. Search by any included province name.'
  ].join('\n'));

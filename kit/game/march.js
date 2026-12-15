@@ -96,5 +96,6 @@ function tickMarch(now){
   }
   units.restore();
  }
- if(missions.size)marchFrame=requestAnimationFrame(tickMarch);
+ if(flight||burst)drawStrike(units,now);
+ if(missions.size||flight||burst)marchFrame=requestAnimationFrame(tickMarch);
 }
