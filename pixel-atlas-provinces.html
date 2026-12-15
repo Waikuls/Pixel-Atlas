@@ -2047,7 +2047,14 @@ function equip(i){
  const s=list[i];if(!s||!unlocked(s))return;
  st.worn[s.character]=i;st[s.category]=i;save();chime();dismiss();talk('The team is ready. Let’s check the map!');toast('Equipped '+s.name+' · '+(s.rank?s.title:'Default outfit'))
 }
-const odds=[45,30,16,7,2],dupes=[30,60,120,300,600];
+// Integer weights keep the smallest tier at exactly one of 20,000 outcomes.
+const skinWeights=[16579,3000,400,20,1],dupes=[30,60,120,300,600];
+const skinTotal=skinWeights.reduce((sum,n)=>sum+n,0);
+function skinTier(roll){
+ let k=0;
+ while(k<skinWeights.length-1&&roll>=skinWeights[k])roll-=skinWeights[k++];
+ return k
+}
 let drawMode='characters';
 const drawTabs=()=>tabs([['draw:characters',icon('team')+'Characters'],['draw:skins',icon('chest')+'Skins']],'draw:'+drawMode);
 function drawPool(){
@@ -2081,8 +2088,8 @@ function rates(){
   show('info','Character odds','<p>'+msg+'</p><p>Arin and Dario are free. Every new character comes with a default outfit.</p>'+back);
   return
  }
- const html=odds.map((n,i)=>'<tr><td>'+rank(list[i+1])+'</td><td>'+n+'%</td><td>'+dupes[i]+'</td></tr>').join('');
- show('info','Skin odds','<table><thead><tr><th>Tier</th><th>Chance</th><th>Coins per duplicate</th></tr></thead><tbody>'+html+'</tbody></table><p>Each draw rolls a tier, then picks one of your '+size+' unlocked characters with equal odds. Duplicate skins turn into coins.</p><p>Skins only change how characters look.</p>'+back)
+ const html=skinWeights.map((n,i)=>'<tr><td>'+rank(list[i+1])+'</td><td>'+n*100/skinTotal+'%</td><td>'+dupes[i]+'</td></tr>').join('');
+ show('info','Skin odds','<table><thead><tr><th>Tier</th><th>Chance</th><th>Coins per duplicate</th></tr></thead><tbody>'+html+'</tbody></table><p>Each draw is independent. Mythic has a 1 in '+coins(skinTotal)+' chance per draw, with no guaranteed drop.</p><p>All '+size+' unlocked characters are equally likely. Duplicate skins turn into coins.</p>'+back)
 }
 function drawHistory(){
  const lines=st.draws.map(r=>{
@@ -2103,8 +2110,7 @@ function pull(n){
    st.recruited.push(pool[pick].character);
    pool.splice(pick,1)
   }else{
-   let r=Math.random()*100,k=0;
-   while(k<odds.length-1&&r>=odds[k])r-=odds[k++];
+   const k=skinTier(Math.floor(Math.random()*skinTotal));
    i+=k+1;dup=st.owned.includes(i);
    if(dup)st.coins+=dupes[k];else st.owned.push(i)
   }

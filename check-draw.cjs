@@ -33,6 +33,14 @@ async function testDraw(p){
  assert.equal((await names())[0],'Dario');
  await p.click('.suits [data-act="view:25"]');
  await click('draw:skins');
+ await click('rates');
+ assert.deepEqual(await p.locator('tbody td:nth-child(2)').allTextContents(),['82.895%','15%','2%','0.1%','0.005%']);
+ assert.deepEqual(await p.evaluate(()=>{
+  const counts=[0,0,0,0,0];
+  for(let roll=0;roll<skinTotal;roll++)counts[skinTier(roll)]++;
+  return counts
+ }),[16579,3000,400,20,1]);
+ await click('draw');
  // First unlocked character and first tier, followed by the same skin again.
  await p.evaluate(()=>{Math.random=()=>0});
  await click('pull:1');
